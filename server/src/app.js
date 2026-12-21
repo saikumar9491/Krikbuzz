@@ -3,6 +3,7 @@ import cors from 'cors';
 import helmet from 'helmet';
 import { createAuthMiddleware } from './middleware/auth.js';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler.js';
+import { createRequestLogger } from './middleware/requestLogger.js';
 import { createHealthRouter } from './routes/health.js';
 import { createAuthRouter } from './routes/auth.js';
 import { createMatchesRouter } from './routes/matches.js';
@@ -42,6 +43,7 @@ export function createApp({
   );
 
   app.use(express.json({ limit: '64kb' }));
+  app.use(createRequestLogger({ enabled: env.nodeEnv !== 'test' && !env.isTest }));
 
   // Required exact contract: GET /api/health -> { "status": "ok" }
   app.use('/api/health', createHealthRouter());

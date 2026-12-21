@@ -1,35 +1,36 @@
 # Krikbuzz Live — Progress Tracker
 
 ## Current Status
-**All 11 phases implemented and verified locally.** Ready for live MongoDB Atlas + Gemini `.env` configuration and deployment.
+**All 11 phases implemented and verified locally.** Running live on `http://localhost:5173/` (frontend) and `http://127.0.0.1:4000/` (backend + always-live `"demo"` match backed by local MongoDB).
 
 ## Checklist
 
 ### Completed
-- [x] **Phase 1:** Workspace initialized at `c:\Users\balis\OneDrive\Desktop\react\krikbuzz-live` with isolated Git repo, `ASSIGNMENT.md`, `ARCHITECTURE.md`, `API_CONTRACT.md`, `IMPLEMENTATION_PLAN.md`, `.gitignore`, `.env.example`
+- [x] **Phase 1:** Isolated repo at `c:\Users\balis\OneDrive\Desktop\react\krikbuzz-live`, consistent ES modules (`"type": "module"` in root, `server/`, `client/`), React + Vite + Tailwind frontend, Node.js + Express backend, MongoDB connection, CORS, Helmet, `64kb` JSON limit, centralized error handler, structured request logger (`server/src/middleware/requestLogger.js`), graceful shutdown (`SIGINT`/`SIGTERM`), exact `GET /api/health` → `{"status":"ok"}`, `VITE_API_BASE_URL` / `VITE_WS_BASE_URL`, root `dev`/`test` scripts (`scripts/dev.mjs`), `.gitignore`, `.env.example`, and documentation suite (`ARCHITECTURE.md`, `API_CONTRACT.md`, `IMPLEMENTATION_PLAN.md`, `PROGRESS.md`, `TEST_REPORT.md`, `README.md`)
 - [x] **Phase 2 (M1):** Mongoose schemas + unique indexes, bcrypt + JWT auth, `fan`/`admin` roles enforced server-side, `seedAdmin.js`
-- [x] **Phase 3 (M2):** Deterministic `scoringEngine.js`, atomic `lastSeq` persistence across innings/cycles/restarts, always-live `"demo"` simulator (`<= 3s`/ball), admin-only `POST /api/matches/:id/simulate`
+- [x] **Phase 3 (M2):** Deterministic `scoringEngine.js`, atomic `lastSeq` persistence across innings/cycles/restarts, always-live `"demo"` simulator (`2500ms`/ball), admin-only `POST /api/matches/:id/simulate`
 - [x] **Phase 4 (M3):** Native `ws` hub at `/ws?matchId=<id>&since=<seq>`, single JSON serialization per broadcast, buffered gap-free/duplicate-free reconnect replay, `GET /api/matches/:id/balls?since=<seq>`
 - [x] **Phase 5 (M4):** Atomic prediction locking & duplicate prevention, idempotent `10`/`3`/`0` settlement, live leaderboard endpoint & WS broadcast
 - [x] **Phase 6 (M5):** Realtime fan chat, `5` messages / `10s` sliding-window rate limiter (`429` + `Retry-After`), rule + AI moderation (`422`)
-- [x] **Phase 7 (M6):** Configurable Gemini provider abstraction, non-blocking async 1-line commentary worker with fallback, grounded `POST /api/matches/:id/ask` with out-of-scope refusal
+- [x] **Phase 7 (M6):** Configurable Gemini provider abstraction (string-override bug fixed in `server.js`), non-blocking async 1-line commentary worker with fallback, grounded `POST /api/matches/:id/ask` with out-of-scope refusal
 - [x] **Phase 8 (M7):** Mobile-first React + Vite + Tailwind UI (`ScoreHeader`, `BallFeed`, `ScorecardPanel`, `PredictionPanel`, `LeaderboardPanel`, `FanChatPanel`, `AskAIPanel`, `AdminControls`, Auth pages), loading/empty/offline/error states, ARIA & keyboard basics
-- [x] **Phase 9:** Server Vitest + Supertest + WS replay + 50-client test (`18/18` pass), client Vitest (`1/1` pass), Vite production build (`dist/` clean), `TEST_REPORT.md`
+- [x] **Phase 9:** Server Vitest + Supertest + WS replay + 50-client test (`18/18` pass), live standalone 50-client WS load test (`6.05 ms` max spread), client Vitest (`1/1` pass), Vite production build (`dist/` clean), `TEST_REPORT.md`
 - [x] **Phase 10 (G1, G2, Bonus):** Redis Pub/Sub adapter & distributed rate limiter (G1), 3-highlight AI/deterministic innings summary (G2), PWA manifest + offline scorecard `sw.js`, opt-in wicket notifications, Web Speech voice Ask AI
-- [x] **Phase 11:** Deployment configs (`client/vercel.json`, `render.yaml`, `server/Dockerfile`), `README.md`, Git commit
+- [x] **Phase 11:** Deployment configs (`client/vercel.json`, `render.yaml`, `server/Dockerfile`), `README.md`, Git commits
 
-### Remaining (Requires User Credentials / Live Deployment)
-- [ ] Populate local `.env` with MongoDB Atlas `MONGODB_URI`, strong `JWT_SECRET`, and optional `GEMINI_API_KEY`
-- [ ] Run `npm run seed:admin` and live smoke test against MongoDB Atlas + Gemini
-- [ ] Run standalone `npm run loadtest:ws` and `npm run test:e2e` against the running stack
-- [ ] Deploy `client/` to Vercel and `server/` to Render or Railway
+### Remaining (Requires Cloud Credentials / Deployment)
+- [ ] Configure `GEMINI_API_KEY` + `AI_PROVIDER=gemini` in `.env` (currently `AI_PROVIDER=none` locally using grounded deterministic fallbacks)
+- [ ] Run Playwright E2E (`npm run test:e2e`) against live localhost stack
+- [ ] Configure MongoDB Atlas `MONGODB_URI` and deploy `client/` to Vercel and `server/` to Render or Railway
 
 ## Known Issues
 - `mongodb-memory-server` requires running outside sandbox on Windows when executing `server/tests/api.test.js` and `aiNonBlocking.test.js`.
-- Gemini live LLM calls and Redis 2-instance scaling were designed and abstracted cleanly, but not executed against live cloud credentials in this environment.
+- Live Gemini API calls and 2-instance Redis Pub/Sub scaling have not been exercised against cloud credentials in this environment.
 
-## Test Results
-- Server (`npm --prefix server test`): **3/3 files, 18/18 tests passed** (`16.11s`)
-- Client (`npm --prefix client test`): **1/1 file, 1/1 test passed** (`15.70s`)
-- Client Build (`npm --prefix client run build`): **Success** (`17.18s`, `248.02 kB` JS / `75.79 kB` gzip)
+## Test Results (Latest Verified)
+- Server (`npm --prefix server test`): **3/3 files, 18/18 tests passed** (`31.77s`)
+- Client (`npm --prefix client test`): **1/1 file, 1/1 test passed** (`17.38s`)
+- Live `GET http://127.0.0.1:4000/api/health`: **200 OK**, exact `{"status":"ok"}`
+- Live `GET http://localhost:5173/`: **200 OK**
+- Live 50-client WS Load Test (`loadTestWs.js`): **PASS**, `50/50` clients, `0` incomplete/duplicates/errors, **max spread `6.05 ms`**
 - Details recorded in [TEST_REPORT.md](./TEST_REPORT.md).
