@@ -3,23 +3,39 @@ services:
     name: krikbuzz-live-api
     runtime: node
     rootDir: server
+    # Always-on paid starter plan prevents free-tier spin-down from stopping the demo simulator or dropping WebSockets
     plan: starter
     buildCommand: npm ci --omit=dev
     startCommand: npm start
     healthCheckPath: /api/health
+    autoDeploy: true
     envVars:
       - key: NODE_ENV
         value: production
+      - key: HOST
+        value: 0.0.0.0
       - key: SIMULATOR_AUTOSTART
         value: "true"
       - key: SIMULATOR_INTERVAL_MS
         value: "2500"
       - key: DEMO_MATCH_ID
         value: demo
+      - key: DEMO_OVERS_PER_INNINGS
+        value: "20"
       - key: AI_PROVIDER
         value: gemini
       - key: GEMINI_MODEL
         value: gemini-2.5-flash
+      - key: AI_TIMEOUT_MS
+        value: "6000"
+      - key: AI_COMMENTARY_ENABLED
+        value: "true"
+      - key: AI_MODERATION_ENABLED
+        value: "true"
+      - key: CHAT_RATE_LIMIT_MAX
+        value: "5"
+      - key: CHAT_RATE_LIMIT_WINDOW_MS
+        value: "10000"
       - key: MONGODB_URI
         sync: false
       - key: JWT_SECRET
@@ -27,6 +43,10 @@ services:
       - key: GEMINI_API_KEY
         sync: false
       - key: CORS_ORIGIN
+        sync: false
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
         sync: false
       - key: REDIS_URL
         sync: false

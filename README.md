@@ -1,86 +1,246 @@
-# Krikbuzz Live
+# Krikbuzz Live — Real-Time AI-Powered Cricket Match Centre
 
-Real-time, mobile-first AI-powered cricket match centre built with **React + Vite + Tailwind CSS**, **Node.js + Express + Mongoose**, **native `ws` WebSockets**, **Google Gemini**, and optional **Redis Pub/Sub**.
+A mobile-first, real-time cricket match centre engineered for **sub-second WebSocket fan-out**, **gap-free reconnect replay**, **race-safe over predictions**, **moderated realtime fan chat**, and **grounded, non-blocking AI commentary & Q&A**.
 
-## What's Implemented
+---
 
-| Requirement | Status | Implementation |
-|---|---|---|
-| **M1** Auth & Roles (`fan`, `admin`) | Implemented | JWT + bcrypt, public signup always assigns `fan`, `POST /api/matches/:id/simulate` requires `admin` (`401`/`403`) |
-| **M2** Live Feed & Scorecard | Implemented | Pure deterministic `scoringEngine.js` (legal-ball-only overs, run rate, extras, wickets, strike rotation, cycle rollover), strictly increasing `seq` persisted on MongoDB |
-| **M3** Realtime & Replay | Implemented | Native `ws` hub on `/ws?matchId=<id>&since=<seq>`, single JSON serialization per broadcast, buffered catch-up replay before live events |
-| **M4** Predictions & Leaderboard | Implemented | Buckets `0-5`, `6-10`, `11+`, unique index prevents duplicates, locked once over starts, idempotent `10`/`3`/`0` scoring, live leaderboard push |
-| **M5** Fan Chat & Moderation | Implemented | Realtime chat, sliding-window rate limit (`5` messages / `10s` → `429`), rule + AI moderation (`422`) |
-| **M6** Grounded AI | Implemented | Non-blocking async 1-line commentary per ball (`fallback` + Gemini), grounded `POST /api/matches/:id/ask` that refuses out-of-scope questions |
-| **M7** Product Quality | Implemented | Mobile-first dark stadium UI, loading/empty/offline/error states, skip link, ARIA live regions, semantic tabs, focus rings |
-| **G1** Multi-Instance WS Scaling | Implemented | Optional Redis Pub/Sub adapter (`REDIS_URL`) + distributed Redis rate limiter |
-| **G2** AI Innings Summary | Implemented | 3-highlight summary emitted & persisted when each innings completes |
-| **Bonus** | Implemented | PWA (`manifest.json` + offline scorecard `sw.js`), opt-in wicket browser notifications, Web Speech voice input for Ask AI |
+## Deployment URLs
 
-## Quick Start (Local Development)
+> **Status:** All production deployment configs (`client/vercel.json`, `render.yaml`, `railway.json`, `server/Dockerfile`, `server/.dockerignore`) are prepared and tested locally. Live cloud URLs will be added here **only after** you connect your cloud accounts and verify the deployed services.
 
-### 1. Environment Variables
-```bash
-cp .env.example .env
+- **Live Frontend URL (Vercel):** *(Pending deployment — requires Vercel login + production backend URL)*
+- **Live Backend URL (Render / Railway):** *(Pending deployment — requires MongoDB Atlas URI + Gemini API key + Render/Railway account)*
+- **Live WebSocket URL:** `wss://<your-backend-domain>/ws?matchId=demo&since=0` *(Pending deployment)*
+
+---
+
+## Screenshots (Captured from Live Localhost Stack)
+
+### Desktop — Match List (`/`)
+![Krikbuzz Live Desktop Matches](./docs/screenshots/desktop-matches.png)
+
+### Desktop — 3-Column Live Match Centre (`/matches/demo`)
+![Krikbuzz Live Desktop Match Centre](./docs/screenshots/desktop-match-centre.png)
+
+### Mobile — Match Centre (`390×844`)
+![Krikbuzz Live Mobile Match Centre](./docs/screenshots/mobile-match-centre.png)
+
+---
+
+## Technology Stack
+
+- **Frontend:** React 18, Vite 6, Tailwind CSS 3, React Router 7, Lucide React
+- **Backend:** Node.js 22 (ES Modules), Express 4, Zod validation, Helmet, CORS
+- **Database:** MongoDB (Mongoose 8) — MongoDB Atlas in production, local MongoDB or `mongodb-memory-server` in dev/tests
+- **Auth:** JWT (`jsonwebtoken`) + bcrypt (`bcryptjs`) with `fan` and `admin` roles
+- **Realtime:** Native `ws` WebSocket library attached to the Express HTTP server
+- **AI:** Google Gemini via configurable server-side REST provider abstraction (with retry/backoff, timeout, validation, and deterministic fallback)
+- **Optional Scaling:** Redis Pub/Sub & distributed rate limiting (`ioredis`)
+- **Testing:** Vitest, Supertest, React Testing Library, Playwright (Chromium), native `ws` load test script
+- **Deployment:** Vercel (frontend SPA), Render or Railway (always-on backend Docker/Node container — **not** serverless)
+
+---
+
+## Architecture Diagram
+
+```mermaid
+flowchart LR
+    Client["React + Vite Client<br/>(Mobile-first PWA)"]
+    REST["Express REST API<br/>(JWT, Zod, RBAC, Helmet)"]
+    WS["WebSocket Hub (/ws)<br/>(8-step Replay + Fan-out)"]
+    Sim["Persistent Simulator<br/>(demo match, 2.5s/ball)"]
+    Engine["Deterministic Scoring Engine<br/>(Pure Functions)"]
+    Pred["Prediction & Leaderboard Service"]
+    Chat["Chat Service<br/>(5 msg / 10s + Moderation)"]
+    AI["AI Worker Queue & Q&A<br/>(Gemini Provider Abstraction)"]
+    Mongo[("MongoDB Atlas<br/>(Persistent Store)")]
+    Redis[("Redis Pub/Sub<br/>(Optional G1 Scaling)")]
+
+    Client -->|"HTTPS /api/*"| REST
+    Client <-->|"WSS /ws?matchId=demo&since=seq"| WS
+    REST --> Mongo
+    REST --> Pred
+    REST --> Chat
+    REST --> AI
+    Sim --> Engine
+    Sim -->|"1. Persist Ball + Match"| Mongo
+    Sim -->|"2. Broadcast Ball"| WS
+    Sim -.->|"3. Async Commentary / Summary"| AI
+    AI -->|"Validated enrichment"| Mongo
+    AI -->|"commentary / innings_summary"| WS
+    WS <-->|"Multi-instance fan-out"| Redis
 ```
-Fill in `MONGODB_URI`, `JWT_SECRET`, and (optionally) `GEMINI_API_KEY`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`, and `REDIS_URL`.
 
-### 2. Install Dependencies
+---
+
+## Local Setup Instructions
+
 ```bash
+# 1. Configure environment variables
+cp .env.example .env
+# Edit .env with your MONGODB_URI, JWT_SECRET, ADMIN_EMAIL, ADMIN_PASSWORD, and optional GEMINI_API_KEY
+
+# 2. Install dependencies
 npm --prefix server install
 npm --prefix client install
-```
 
-### 3. Seed Admin Account (Optional, for `/simulate` Controls)
-```bash
+# 3. Seed admin account (optional, for /admin controls)
 npm run seed:admin
+
+# 4. Run backend & frontend concurrently
+npm run dev
+# Or in separate terminals:
+npm run dev:server   # http://127.0.0.1:4000 (auto-starts "demo" simulator)
+npm run dev:client   # http://localhost:5173
 ```
 
-### 4. Run Backend & Frontend
+---
+
+## Environment Variables
+
+See [.env.example](./.env.example) for the complete template. Never commit `.env` or real credentials.
+
+| Variable | Purpose | Production Requirement |
+|---|---|---|
+| `NODE_ENV` | Runtime mode | `production` |
+| `PORT` / `HOST` | HTTP listen port & bind host | Set by platform / `0.0.0.0` |
+| `MONGODB_URI` | MongoDB Atlas connection string | Required |
+| `JWT_SECRET` | Signing key for JWT auth tokens | Required (min 32 random chars) |
+| `JWT_EXPIRES_IN` | Token lifetime | e.g. `7d` |
+| `BCRYPT_SALT_ROUNDS` | bcrypt hashing cost | `10`+ |
+| `ADMIN_EMAIL` / `ADMIN_PASSWORD` / `ADMIN_NAME` | Admin seed credentials (`npm run seed:admin`) | Strong password (8+ chars) |
+| `CORS_ORIGIN` | Allowed frontend origins (comma-separated) | Exact Vercel HTTPS URL |
+| `DEMO_MATCH_ID` | Always-live demo match identifier | `demo` |
+| `SIMULATOR_AUTOSTART` | Auto-start demo loop on boot | `true` (single writer instance) |
+| `SIMULATOR_INTERVAL_MS` | Delivery interval (`<= 3000ms`) | `2500` |
+| `DEMO_OVERS_PER_INNINGS` | Overs per innings | `20` |
+| `AI_PROVIDER` | AI backend (`gemini` \| `none`) | `gemini` |
+| `GEMINI_API_KEY` | Server-side Google Gemini API key | Required for live AI |
+| `GEMINI_MODEL` | Gemini model name | `gemini-2.5-flash` |
+| `AI_TIMEOUT_MS` | Per-request AI timeout | `6000` |
+| `AI_COMMENTARY_ENABLED` / `AI_MODERATION_ENABLED` | Toggle async commentary & AI moderation | `true` |
+| `CHAT_RATE_LIMIT_MAX` / `CHAT_RATE_LIMIT_WINDOW_MS` | Chat sliding-window limit | `5` / `10000` |
+| `REDIS_URL` | Optional Redis Pub/Sub & distributed rate limiter | Optional (for G1 scaling) |
+| `INSTANCE_ID` | Unique ID per backend replica | e.g. `api-1`, `api-2` |
+| `VITE_API_BASE_URL` | Frontend REST API base URL (Vercel) | `https://<backend-domain>` |
+| `VITE_WS_BASE_URL` | Frontend WebSocket base URL (Vercel) | `wss://<backend-domain>` |
+
+---
+
+## Database Models (MongoDB / Mongoose)
+
+- **`User`** (`server/src/models/User.js`): `name`, normalized unique `email`, `passwordHash` (`select: false`), `role` (`fan` \| `admin`), timestamps.
+- **`Match`** (`server/src/models/Match.js`): unique `matchId`, `isSimulated`, `teams`, `cycleNumber` (virtual `matchCycle`), `innings`, `startedOver`, `currentOver`, `legalBallsInOver`, `target`, `lastSeq` (virtual `nextSeq`), deterministic `scorecard`, `inningsData`, `inningsSummaries`, `simulatorConfig`.
+- **`Ball`** (`server/src/models/Ball.js`): unique `{ matchId: 1, seq: 1 }`; `cycleNumber`, `innings`, `over`, `ballInOver`, `legalBallNumberInOver`, `isLegal`, `runsOffBat`, `extras`, `totalRuns`, `isWicket`, `wicketType`, `batter`, `bowler`, `outcome`, `commentary`, `aiCommentary`, `commentarySource`, `snapshot`, virtual aliases (`matchCycle`, `deliveryNumber`, `batterRuns`, `extrasType`, `dismissalType`, `commentaryStatus`, `timestamp`).
+- **`OverSummary`** (`server/src/models/OverSummary.js`): unique `{ matchId, cycleNumber, innings, over }`; exact runs (including extras), wickets, legalBalls, bucket, atomic `settled` flag.
+- **`Prediction`** (`server/src/models/Prediction.js`): unique `{ matchId, userId, cycleNumber, innings, over }`; `bucket` (`0-5` \| `6-10` \| `11+`), `status` (`pending` \| `scored` \| `void`), `actualRuns`, `actualBucket`, `pointsAwarded`, virtual aliases (`matchCycle`, `points`).
+- **`LeaderboardEntry`** (`server/src/models/LeaderboardEntry.js`): cached summary updated alongside settlement; canonical leaderboard endpoint aggregates directly over persisted scored `Prediction` docs.
+- **`ChatMessage`** (`server/src/models/ChatMessage.js`): `matchId`, `userId`, `userName`, `role`, `text`, `moderationStatus`, `moderatedBy`, timestamps.
+
+---
+
+## API & WebSocket Summary
+
+Full contract in [API_CONTRACT.md](./API_CONTRACT.md).
+
+- `GET /api/health` → exact `{"status":"ok"}`
+- `POST /api/auth/signup` `{email, password, name}` → `201` `{token, user}` (always assigns `fan`)
+- `POST /api/auth/login` `{email, password}` → `200` `{token, user}`
+- `GET /api/matches` / `GET /api/matches/:id`
+- `GET /api/matches/:id/balls?since=<seq>` → `200` `{"balls":[...]}`
+- `WS /ws?matchId=<id>&since=<seq>` → `type: "ball"`, increasing integer `seq`, `broadcastAt`, `ball`, `scorecard`
+- `POST /api/matches/:id/predictions` `{innings, over, bucket}` → `201` (auth required)
+- `GET /api/matches/:id/leaderboard`
+- `GET /api/matches/:id/chat` / `POST /api/matches/:id/chat` `{text}` (`429` over 5/10s, `422` abuse, `503` AI moderation outage)
+- `POST /api/matches/:id/ask` `{question}` → `200` `{"answer":"..."}`
+- `POST /api/matches/:id/simulate` (**admin only**: `401` unauth, `403` fan)
+
+---
+
+## Core Design Deep Dives
+
+### Always-Live Simulator
+On boot, `ensureDemoMatch` creates (or restores) match `"demo"` (`India vs Australia`, T20, clearly labelled **Simulated**) and starts a `2500ms` loop (under the `3000ms` ceiling). A per-match mutex + optimistic `{ matchId, lastSeq: expectedPrevSeq }` write + compensating rollback prevents overlapping ticks or partial writes. When an innings ends (`120` legal balls, `10` wickets, or target chased) it transitions automatically; after innings 2, it bumps `cycleNumber` and starts a new match **without changing `matchId: "demo"` or resetting `lastSeq`**.
+
+### Prediction Scoring Rules
+- Valid buckets: `"0-5"`, `"6-10"`, `"11+"`.
+- Locked immediately on the **first delivery** of the over (including illegal wides/no-balls).
+- **10 pts** exact match, **3 pts** adjacent bucket (`0-5`↔`6-10`, `6-10`↔`11+`), **0 pts** non-adjacent.
+- Actual over runs include **all extras** in that over.
+- **Incomplete-over policy:** if an innings ends mid-over (`legalBalls < 6`), pending predictions for that over are **voided** (`status: "void"`, `0` pts, excluded from leaderboard).
+- Settlement flips `OverSummary.settled` atomically (`false → true`) so retries are strictly idempotent.
+
+### Gap-Free Reconnect Replay
+1. Register socket in `replaying` mode.
+2. Buffer incoming live events (bounded at `500` events).
+3. Read committed `highWaterSeq` from `Match.lastSeq`.
+4. Query persisted `Ball` documents for `since < seq <= highWaterSeq` sorted ascending.
+5. Stream historical balls.
+6. Sort and deduplicate buffered live ball events (`seq > lastSentSeq`).
+7. Flush remaining buffered events.
+8. Switch synchronously to `live` mode and send `{ type: "sync", replayed, lastSeq }`.
+The React hook (`useMatchSocket`) tracks `lastSeqRef`, suppresses duplicates, detects sequence gaps with automatic REST catch-up, and reconnects with jittered exponential backoff.
+
+### AI Grounding & Moderation Strategy
+- **Non-blocking commentary:** Balls persist and broadcast **first**; a bounded-concurrency worker (`maxConcurrency: 2`, exponential-backoff retries, startup pending-job recovery) generates 1 line strictly from single-ball facts. A validator rejects hallucinated shot directions, crowd reactions, or ungrounded numbers.
+- **Ask the Match:** Controlled intent classifier + 12 deterministic MongoDB statistics functions (`cycleNumber` + `lastSeq` snapshot). Untrusted questions are isolated inside `<user_question>` delimiters. AI answers are verified for numeric and player-roster claims; any unverified output falls back to the exact deterministic answer. Unsupported/injection questions return `"I don't have enough match data to answer that question."`.
+- **Moderation (fail-closed):** Multilingual deterministic filter (English, Hindi, Hinglish, transliterated Telugu) + prompt-injection-isolated Gemini check returning structured `{ allowed, category, reason }`. Abuse returns `422` (never persisted or broadcast). When AI moderation is enabled & configured, timeouts or invalid JSON return `503` instead of publishing unmoderated text.
+
+### Scaling Approach (100,000 Fans)
+See [ARCHITECTURE.md §2.7](./ARCHITECTURE.md#27-what-breaks-first-at-100000-fans-walkthrough-topic-3): single-node WS event loop/egress, reconnect thundering herd against MongoDB, write bursts, and per-fan LLM costs. Mitigations include single JSON serialization per broadcast, horizontal WS scaling via Redis Pub/Sub (`REDIS_URL` — G1), hot Redis/in-memory ring buffer for replay, Redis-backed rate limiting, and generating AI commentary once per ball.
+
+---
+
+## Test Commands & Actual Local Results
+
+See [TEST_REPORT.md](./TEST_REPORT.md) for the complete Requirement Traceability Matrix and security audit.
+
 ```bash
-# Terminal 1 — API + WebSocket + Always-live "demo" simulator (<= 3s/ball)
-npm run dev:server
-
-# Terminal 2 — React + Vite client
-npm run dev:client
-```
-Open `http://localhost:5173`. The backend listens on `http://localhost:4000` (`ws://localhost:4000/ws?matchId=demo&since=0`).
-
-### 5. Running 2 Instances with Redis Pub/Sub (G1)
-```bash
-REDIS_URL=redis://localhost:6379 INSTANCE_ID=api-1 PORT=4001 SIMULATOR_AUTOSTART=true npm --prefix server start
-REDIS_URL=redis://localhost:6379 INSTANCE_ID=api-2 PORT=4002 SIMULATOR_AUTOSTART=false npm --prefix server start
+npm --prefix server test          # 9/9 active files, 52/52 passed (1 live Gemini skipped)
+npm --prefix client test          # 2/2 files, 2/2 passed
+npm --prefix client run build     # PASS (269.04 kB JS / 80.15 kB gzip)
+npm run loadtest:ws               # 50/50 clients, p50=2ms p95=3ms p99=4ms max=4ms (spread 3.45ms)
+npm --prefix client run test:e2e  # 6/6 Playwright Chromium tests passed (320px–1440px)
 ```
 
-## Testing & Verification
-```bash
-# Server unit + Supertest contract + WS replay + 50-client fan-out tests
-npm run test:server
+---
 
-# Client unit tests & production build
-npm run test:client
-npm run build
+## Known Limitations
+- **Live Gemini API:** Not yet executed against Google's servers because `GEMINI_API_KEY` is unset locally (`aiLiveGemini.test.js` skips cleanly; grounded deterministic fallbacks run locally).
+- **Live Redis Pub/Sub (G1):** Implemented and ready (`REDIS_URL`), but 2-instance Redis test has not been run locally.
+- **Cloud deployment:** Live HTTPS/WSS URLs are pending account setup steps below.
 
-# Native WebSocket 50-client load test against running server
-npm run loadtest:ws
+---
 
-# Playwright E2E tests (requires server + client running)
-npm run test:e2e
-```
+## Bonus Features
+- **G1:** Redis Pub/Sub multi-instance WS hub adapter & distributed rate limiter.
+- **G2:** Automatic 3-highlight innings summary emitted & persisted on innings end.
+- **PWA:** `manifest.json` + offline-capable `sw.js` caching the latest match scorecard.
+- **Wicket Alerts:** Opt-in browser notifications for live wickets.
+- **Voice Ask AI:** Web Speech API microphone input inside **Ask the Match**.
 
-## Deployment
-- **Frontend (Vercel):** Set root directory to `client`, configure `VITE_API_BASE_URL` and `VITE_WS_BASE_URL` (using `https://` / `wss://`). [client/vercel.json](./client/vercel.json) handles SPA routing and service worker headers.
-- **Backend (Render / Railway):** Use [render.yaml](./render.yaml) or [server/Dockerfile](./server/Dockerfile). Health check path is `/api/health`.
+---
 
-## Walkthrough Quick Reference
-- **How reconnect replay works:** See [ARCHITECTURE.md §2.3](./ARCHITECTURE.md#23-gap-free-ordered-reconnect-replay-walkthrough-topic-1) (`buffer` during MongoDB `seq > since` read, drain with dedupe, then switch to `live`).
-- **How AI hallucination is prevented:** See [ARCHITECTURE.md §2.4](./ARCHITECTURE.md#24-deterministic-scorecard--grounded-ai-walkthrough-topic-2) (deterministic backend stats, out-of-scope regex guardrails, strict facts-only JSON prompt, deterministic fallback).
-- **What breaks first at 100,000 fans:** See [ARCHITECTURE.md §2.7](./ARCHITECTURE.md#27-what-breaks-first-at-100000-fans-walkthrough-topic-3) (single-node WS event loop/egress, reconnect thundering herd on MongoDB, write bursts, per-fan LLM calls).
+## Manual Production Deployment Steps (Your Accounts Required)
 
-## Documentation
-- [ASSIGNMENT.md](./ASSIGNMENT.md)
-- [ARCHITECTURE.md](./ARCHITECTURE.md)
-- [API_CONTRACT.md](./API_CONTRACT.md)
-- [IMPLEMENTATION_PLAN.md](./IMPLEMENTATION_PLAN.md)
-- [PROGRESS.md](./PROGRESS.md)
-- [TEST_REPORT.md](./TEST_REPORT.md)
+1. **MongoDB Atlas**
+   - Create a cluster (M0+ works), create a database user, allow network access (`0.0.0.0/0` or platform egress IPs), and copy the `MONGODB_URI` connection string.
+2. **Google Gemini API Key**
+   - Generate an API key in Google AI Studio for `GEMINI_API_KEY`.
+3. **Always-On Backend (Render Starter or Railway — do NOT use free sleep tier)**
+   - Push this `krikbuzz-live/` repo to your GitHub.
+   - **Option A — Render:** Create a Blueprint from [render.yaml](./render.yaml) (uses `plan: starter` so it stays awake continuously with WebSockets & simulator active). Set `MONGODB_URI`, `GEMINI_API_KEY`, `CORS_ORIGIN` (your Vercel URL), `ADMIN_EMAIL`, `ADMIN_PASSWORD` (and optional `REDIS_URL`).
+   - **Option B — Railway:** Deploy from GitHub using [railway.json](./railway.json) / [server/Dockerfile](./server/Dockerfile) and configure the same env vars (`JWT_SECRET` = strong 64-char random string).
+   - Once healthy, run `npm run seed:admin` against the backend environment (one-time) so your admin login works for `/admin`.
+   - Verify `https://<backend-domain>/api/health` returns `{"status":"ok"}`.
+4. **Frontend (Vercel)**
+   - Import the repo in Vercel with **Root Directory** set to `client`.
+   - Set environment variables:
+     - `VITE_API_BASE_URL=https://<backend-domain>`
+     - `VITE_WS_BASE_URL=wss://<backend-domain>`
+   - Deploy and copy the resulting `https://<vercel-domain>` back into backend `CORS_ORIGIN`.
+5. **Post-Deploy Live Verification**
+   - Run `node server/src/scripts/loadTestWs.js wss://<backend-domain> 50 12000`
+   - Run `E2E_BASE_URL=https://<vercel-domain> npm --prefix client run test:e2e`
+   - Verify real Gemini commentary, chat moderation (`422`), Ask AI, and disconnect/reconnect replay.
+   - Update the live URLs at the top of this `README.md`.
