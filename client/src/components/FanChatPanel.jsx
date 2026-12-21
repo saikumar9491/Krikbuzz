@@ -5,7 +5,7 @@ import { api } from '../api/client.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { formatTimeShort } from '../utils/format.js';
 
-export function FanChatPanel({ matchId, messages = [], loading = false }) {
+export function FanChatPanel({ matchId, messages = [], loading = false, bare = false }) {
   const { user } = useAuth();
   const [text, setText] = useState('');
   const [sending, setSending] = useState(false);
@@ -55,58 +55,64 @@ export function FanChatPanel({ matchId, messages = [], loading = false }) {
   return (
     <section
       aria-label="Live fan chat"
-      className="rounded-2xl border border-pitch-800 bg-pitch-900 flex flex-col h-[420px]"
+      className={
+        bare
+          ? 'flex flex-col h-[480px]'
+          : 'rounded-xl border border-slate-200 bg-white shadow-card flex flex-col h-[480px] overflow-hidden'
+      }
     >
-      <div className="px-4 py-3 border-b border-pitch-800 flex items-center justify-between">
-        <h2 className="text-sm font-bold text-white flex items-center gap-1.5">
-          <MessageSquare className="w-4 h-4 text-turf-400" aria-hidden="true" />
-          Fan Chat
+      <div className="px-4 py-2.5 border-b border-slate-100 flex items-center justify-between bg-slate-50/60">
+        <h2 className="text-xs font-bold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
+          <MessageSquare className="w-3.5 h-3.5 text-brand-500" aria-hidden="true" />
+          Live Fan Chat
         </h2>
-        <span className="text-[10px] text-slate-400">Moderated • 5/10s</span>
+        <span className="text-[10px] font-medium text-slate-500">AI Moderated • 5/10s</span>
       </div>
 
-      <div
-        className="flex-1 overflow-y-auto px-3 py-2.5 space-y-2 scrollbar-thin"
-        aria-live="polite"
-      >
+      <div className="flex-1 overflow-y-auto px-3.5 py-2.5 space-y-2 scrollbar-thin" aria-live="polite">
         {loading ? (
           <div className="space-y-2" aria-busy="true">
             {[1, 2, 3].map((n) => (
-              <div key={n} className="h-10 rounded-lg bg-pitch-800 animate-pulse" />
+              <div key={n} className="h-10 rounded-lg bg-slate-100 animate-pulse" />
             ))}
           </div>
         ) : messages.length === 0 ? (
-          <p className="text-xs text-slate-500 text-center py-8">
+          <p className="text-xs text-slate-400 text-center py-10">
             No messages yet. Kick off the match chat!
           </p>
         ) : (
           messages.map((msg) => (
-            <div key={msg.id} className="rounded-xl bg-pitch-950/70 border border-pitch-800/80 px-3 py-2">
+            <div
+              key={msg.id}
+              className="rounded-lg bg-slate-50 border border-slate-100 px-3 py-2"
+            >
               <div className="flex items-center justify-between gap-2 text-[11px]">
                 <span
-                  className={`font-semibold truncate ${
-                    msg.role === 'admin' ? 'text-boundary-400' : 'text-turf-400'
+                  className={`font-bold truncate ${
+                    msg.role === 'admin' ? 'text-amber-700' : 'text-brand-700'
                   }`}
                 >
                   {msg.userName}
                   {msg.role === 'admin' ? ' (Admin)' : ''}
                 </span>
-                <span className="text-[10px] text-slate-500 shrink-0 font-mono">
+                <span className="text-[10px] text-slate-400 shrink-0 font-mono">
                   {formatTimeShort(msg.createdAt)}
                 </span>
               </div>
-              <p className="text-xs text-slate-200 mt-0.5 break-words">{msg.text}</p>
+              <p className="text-xs text-slate-800 mt-0.5 break-words leading-relaxed">
+                {msg.text}
+              </p>
             </div>
           ))
         )}
         <div ref={bottomRef} />
       </div>
 
-      <div className="p-3 border-t border-pitch-800 bg-pitch-950/40">
+      <div className="p-3 border-t border-slate-200 bg-white">
         {error ? (
           <p
             role="alert"
-            className="mb-2 text-[11px] flex items-start gap-1.5 rounded-lg px-2.5 py-1.5 bg-wicket-500/15 border border-wicket-500/35 text-wicket-300"
+            className="mb-2 text-[11px] flex items-start gap-1.5 rounded-md px-2.5 py-1.5 bg-wicket-50 border border-wicket-100 text-wicket-600 font-medium"
           >
             <ShieldAlert className="w-3.5 h-3.5 shrink-0 mt-0.5" aria-hidden="true" />
             <span>{error.text}</span>
@@ -125,28 +131,28 @@ export function FanChatPanel({ matchId, messages = [], loading = false }) {
                 value={text}
                 onChange={(e) => setText(e.target.value)}
                 maxLength={500}
-                placeholder="Cheer your team..."
-                className="flex-1 min-w-0 rounded-xl bg-pitch-950 border border-pitch-700 px-3 py-2 text-xs text-white placeholder:text-slate-500 focus:border-turf-400"
+                placeholder="Write a comment..."
+                className="flex-1 min-w-0 rounded-lg bg-slate-50 border border-slate-200 px-3 py-2 text-xs text-slate-900 placeholder:text-slate-400 focus:bg-white focus:border-brand-500"
               />
               <button
                 type="submit"
                 disabled={sending || !text.trim()}
                 aria-label="Send chat message"
-                className="px-3 py-2 rounded-xl bg-turf-500 text-pitch-950 hover:bg-turf-400 disabled:opacity-40 transition shrink-0"
+                className="px-3 py-2 rounded-lg bg-brand-500 text-white hover:bg-brand-600 disabled:opacity-40 transition shrink-0"
               >
                 <Send className="w-4 h-4" aria-hidden="true" />
               </button>
             </div>
-            <div className="flex items-center justify-between text-[10px] text-slate-500 px-0.5">
-              <span>{sending ? 'Moderating & sending...' : 'English, Hindi, Hinglish & Telugu moderated'}</span>
-              <span className={`font-mono tabular-nums ${text.length >= 450 ? 'text-amber-300' : ''}`}>
+            <div className="flex items-center justify-between text-[10px] text-slate-400 px-0.5">
+              <span>{sending ? 'Moderating & sending...' : 'EN, HI, Hinglish & TE moderated'}</span>
+              <span className={`font-mono tabular-nums ${text.length >= 450 ? 'text-amber-600 font-semibold' : ''}`}>
                 {text.length}/500
               </span>
             </div>
           </form>
         ) : (
-          <p className="text-xs text-slate-400 text-center">
-            <Link to="/login" className="text-turf-400 font-semibold hover:underline">
+          <p className="text-xs text-slate-500 text-center py-1">
+            <Link to="/login" className="text-brand-600 font-bold hover:underline">
               Log in
             </Link>{' '}
             to join the live fan chat.

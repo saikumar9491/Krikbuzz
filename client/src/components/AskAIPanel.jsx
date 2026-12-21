@@ -9,7 +9,7 @@ const SUGGESTIONS = [
   'What happened on the last ball?'
 ];
 
-export function AskAIPanel({ matchId }) {
+export function AskAIPanel({ matchId, bare = false }) {
   const [question, setQuestion] = useState('');
   const [history, setHistory] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -62,14 +62,16 @@ export function AskAIPanel({ matchId }) {
   return (
     <section
       aria-label="Ask the match AI analyst"
-      className="rounded-2xl border border-pitch-800 bg-pitch-900 p-4"
+      className={bare ? 'p-4' : 'rounded-xl border border-slate-200 bg-white shadow-card p-4'}
     >
       <div className="flex items-center justify-between mb-2">
-        <h2 className="text-sm font-bold text-white flex items-center gap-1.5">
-          <Sparkles className="w-4 h-4 text-sky-400" aria-hidden="true" />
+        <h2 className="text-sm font-bold text-slate-900 flex items-center gap-1.5">
+          <Sparkles className="w-4 h-4 text-brand-500" aria-hidden="true" />
           Ask the Match
         </h2>
-        <span className="text-[10px] text-slate-400">Grounded in live DB</span>
+        <span className="text-[10px] font-semibold text-brand-700 bg-brand-50 px-2 py-0.5 rounded">
+          Grounded AI
+        </span>
       </div>
 
       <div className="flex flex-wrap gap-1.5 mb-3">
@@ -79,7 +81,7 @@ export function AskAIPanel({ matchId }) {
             type="button"
             disabled={loading}
             onClick={() => submitQuestion(s)}
-            className="text-[11px] px-2.5 py-1 rounded-full border border-pitch-700 bg-pitch-950 text-slate-300 hover:border-sky-400/60 hover:text-white transition"
+            className="text-[11px] px-2.5 py-1 rounded-full border border-slate-200 bg-slate-50 text-slate-700 hover:border-brand-500 hover:text-brand-700 hover:bg-emerald-50 transition"
           >
             {s}
           </button>
@@ -103,7 +105,7 @@ export function AskAIPanel({ matchId }) {
           onChange={(e) => setQuestion(e.target.value)}
           placeholder="Ask about score, batters, extras..."
           maxLength={400}
-          className="flex-1 min-w-0 rounded-xl bg-pitch-950 border border-pitch-700 px-3 py-2 text-xs text-white placeholder:text-slate-500 focus:border-sky-400"
+          className="flex-1 min-w-0 rounded-lg bg-slate-50 border border-slate-200 px-3 py-2 text-xs text-slate-900 placeholder:text-slate-400 focus:bg-white focus:border-brand-500"
         />
         {SpeechRecognition ? (
           <button
@@ -111,10 +113,10 @@ export function AskAIPanel({ matchId }) {
             onClick={handleVoice}
             aria-label={listening ? 'Listening...' : 'Ask using voice'}
             title="Voice Ask the Match"
-            className={`p-2 rounded-xl border transition ${
+            className={`p-2 rounded-lg border transition shrink-0 ${
               listening
-                ? 'border-wicket-400 bg-wicket-500/20 text-wicket-400 animate-pulse'
-                : 'border-pitch-700 bg-pitch-950 text-slate-300 hover:text-white'
+                ? 'border-wicket-500 bg-wicket-50 text-wicket-600 animate-pulse'
+                : 'border-slate-200 bg-slate-50 text-slate-600 hover:text-brand-700 hover:border-brand-500'
             }`}
           >
             {listening ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
@@ -124,29 +126,34 @@ export function AskAIPanel({ matchId }) {
           type="submit"
           disabled={loading || !question.trim()}
           aria-label="Submit question"
-          className="px-3 py-2 rounded-xl bg-sky-500 text-pitch-950 hover:bg-sky-400 disabled:opacity-40 transition shrink-0"
+          className="px-3 py-2 rounded-lg bg-brand-500 text-white hover:bg-brand-600 disabled:opacity-40 transition shrink-0"
         >
           <Send className="w-4 h-4" aria-hidden="true" />
         </button>
       </form>
 
       {error ? (
-        <p role="alert" className="mt-2 text-xs text-wicket-400">
+        <p role="alert" className="mt-2 text-xs text-wicket-600 font-medium">
           {error}
         </p>
       ) : null}
 
       {loading ? (
-        <p className="mt-3 text-xs text-sky-300 animate-pulse">Checking verified match data...</p>
+        <p className="mt-3 text-xs text-brand-700 font-medium animate-pulse">
+          Checking verified match stats...
+        </p>
       ) : null}
 
       {history.length > 0 ? (
-        <div className="mt-3 space-y-2 max-h-60 overflow-y-auto scrollbar-thin pr-1">
+        <div className="mt-3 space-y-2 max-h-64 overflow-y-auto scrollbar-thin pr-1">
           {history.map((item) => (
-            <div key={item.id} className="rounded-xl bg-pitch-950/70 border border-pitch-800 p-3 text-xs">
-              <p className="font-semibold text-slate-200">{item.question}</p>
-              <p className="text-sky-200 mt-1 leading-relaxed">{item.answer}</p>
-              <span className="inline-block mt-1 text-[10px] uppercase tracking-wider text-slate-500">
+            <div
+              key={item.id}
+              className="rounded-lg bg-slate-50 border border-slate-200 p-3 text-xs"
+            >
+              <p className="font-bold text-slate-900">{item.question}</p>
+              <p className="text-slate-700 mt-1 leading-relaxed">{item.answer}</p>
+              <span className="inline-block mt-1.5 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
                 Source: {item.source}
               </span>
             </div>

@@ -4,26 +4,26 @@ import { Wifi, WifiOff, RefreshCw } from 'lucide-react';
 const CONFIG = {
   live: {
     label: 'Live',
-    classes: 'bg-turf-500/15 text-turf-400 border-turf-500/35',
-    dot: 'bg-turf-500 animate-pulse',
+    classes: 'bg-white/20 text-white border-white/30',
+    dot: 'bg-white animate-pulse',
     icon: Wifi
   },
   connecting: {
     label: 'Reconnecting',
-    classes: 'bg-boundary-500/15 text-boundary-300 border-boundary-500/35',
-    dot: 'bg-boundary-400 animate-ping',
+    classes: 'bg-white/15 text-white border-white/25',
+    dot: 'bg-amber-200 animate-ping',
     icon: RefreshCw
   },
   reconnecting: {
     label: 'Reconnecting',
-    classes: 'bg-amber-500/15 text-amber-300 border-amber-500/35',
-    dot: 'bg-amber-400 animate-pulse',
+    classes: 'bg-amber-400/25 text-amber-50 border-amber-200/40',
+    dot: 'bg-amber-200 animate-pulse',
     icon: RefreshCw
   },
   offline: {
     label: 'Offline',
-    classes: 'bg-wicket-500/15 text-wicket-400 border-wicket-500/35',
-    dot: 'bg-wicket-500',
+    classes: 'bg-red-500/85 text-white border-red-300/60',
+    dot: 'bg-white',
     icon: WifiOff
   }
 };
@@ -36,7 +36,7 @@ export function ConnectionBadge({ status = 'connecting', replayedCount = 0 }) {
     <span
       role="status"
       aria-live="off"
-      className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold tracking-wide border whitespace-nowrap ${cfg.classes}`}
+      className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold tracking-wide border whitespace-nowrap ${cfg.classes}`}
       title={
         replayedCount > 0
           ? `Connection: ${cfg.label} (replayed ${replayedCount} missed deliveries)`

@@ -52,11 +52,12 @@ test.describe('Bonus Verification: PWA Offline Scorecard & Voice Ask AI', () => 
 
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/matches/demo');
+    await page.getByRole('tab', { name: 'Ask AI', exact: true }).click();
 
     const askRegion = page.getByRole('region', { name: /Ask the match AI analyst/i });
     await askRegion.getByRole('button', { name: /Ask using voice/i }).click();
 
     await expect(askRegion.getByText(/Source:\s*ai/i)).toBeVisible({ timeout: 15000 });
-    await expect(askRegion.locator('p.text-sky-200').first()).toBeVisible();
+    await expect(askRegion.getByText('Who is the top scorer?').first()).toBeVisible();
   });
 });

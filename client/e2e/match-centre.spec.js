@@ -14,29 +14,33 @@ test.describe('Krikbuzz Live — Full Frontend & Responsive E2E', () => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/');
     await expect(page.getByRole('heading', { name: /Every Ball\. Under One Second\./i })).toBeVisible();
-    await expect(page.getByText('India vs Australia')).toBeVisible();
+    await expect(page.getByText('India', { exact: true })).toBeVisible();
+    await expect(page.getByText('Australia', { exact: true })).toBeVisible();
     await expect(page.getByText('Simulated', { exact: true })).toBeVisible();
 
     await page.getByText('Open Match Centre').click();
     await expect(page).toHaveURL(/\/matches\/demo/);
     await expect(page.getByRole('region', { name: /Live match scoreboard/i })).toBeVisible();
+    await page.getByRole('tab', { name: /Overs & Highlights/i }).click();
     await expect(page.getByText('Over-by-Over Runs')).toBeVisible();
+    await page.getByRole('tab', { name: 'Ranks', exact: true }).click();
     await expect(page.getByRole('heading', { name: 'Live Leaderboard' })).toBeVisible();
   });
 
   test('Ask the Match AI responds from live backend data on Match Centre', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/matches/demo');
+    await page.getByRole('tab', { name: 'Ask AI', exact: true }).click();
     await expect(page.getByRole('region', { name: /Ask the match AI analyst/i })).toBeVisible();
     await page.getByRole('button', { name: /Who is the top scorer\?/i }).click();
-    await expect(page.getByText(/Source:/i)).toBeVisible();
+    await expect(page.getByText(/Source:/i)).toBeVisible({ timeout: 15000 });
   });
 
-  test('mobile tabs switch cleanly across Live, Scorecard, Predict, Chat, and AI', async ({ page }) => {
+  test('mobile tabs switch cleanly across Live, Scorecard, Overs, Predict, Chat, Ranks, and AI', async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 812 });
     await page.goto('/matches/demo');
 
-    for (const label of ['Scorecard', 'Predict', 'Chat', 'AI', 'Live']) {
+    for (const label of ['Scorecard', 'Overs', 'Predict', 'Chat', 'Ranks', 'AI', 'Live']) {
       await page.getByRole('tab', { name: label, exact: true }).click();
     }
     await expect(page.getByRole('region', { name: /Live match scoreboard/i })).toBeVisible();
@@ -73,6 +77,7 @@ test.describe('Krikbuzz Live — Full Frontend & Responsive E2E', () => {
     await expect(page).toHaveURL(/\/matches\/demo/);
 
     // Prediction submission (open over bucket)
+    await page.getByRole('tab', { name: 'Predict', exact: true }).click();
     const predBtn = page.getByRole('button', { name: /6–10 runs/i });
     if (await predBtn.isVisible()) {
       await predBtn.click();
@@ -80,6 +85,7 @@ test.describe('Krikbuzz Live — Full Frontend & Responsive E2E', () => {
     }
 
     // Fan chat: clean message succeeds
+    await page.getByRole('tab', { name: 'Chat', exact: true }).click();
     const chatRegion = page.getByRole('region', { name: 'Live fan chat' });
     const chatInput = chatRegion.getByLabel('Write a fan chat message');
     const uniqueMsg = `Awesome match ${Date.now()}!`;

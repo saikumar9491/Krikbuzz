@@ -4,39 +4,54 @@ export default {
   theme: {
     extend: {
       colors: {
-        pitch: {
-          950: '#0B1120',
-          900: '#111827',
-          850: '#151E2E',
-          800: '#1E293B',
-          700: '#2A3649',
-          600: '#3B4961'
+        brand: {
+          50: '#ECFDF5',
+          100: '#D1FAE5',
+          500: '#009270',
+          600: '#007B5E',
+          700: '#00624B',
+          800: '#004D3B'
         },
-        turf: {
-          300: '#86EFAC',
-          400: '#4ADE80',
-          500: '#22C55E',
-          600: '#16A34A'
+        ind: {
+          50: '#EFF6FF',
+          600: '#1D4ED8',
+          700: '#1E40AF'
+        },
+        aus: {
+          50: '#FEFCE8',
+          500: '#EAB308',
+          700: '#A16207'
         },
         wicket: {
-          300: '#FCA5A5',
-          400: '#F87171',
-          500: '#EF4444'
+          50: '#FEF2F2',
+          100: '#FEE2E2',
+          500: '#DC2626',
+          600: '#B91C1C'
         },
         boundary: {
-          300: '#93C5FD',
-          400: '#60A5FA',
-          500: '#3B82F6'
+          50: '#EFF6FF',
+          100: '#DBEAFE',
+          500: '#2563EB',
+          600: '#1D4ED8'
         },
         six: {
-          300: '#C4B5FD',
-          400: '#A78BFA',
-          500: '#8B5CF6'
+          50: '#F5F3FF',
+          100: '#EDE9FE',
+          500: '#7C3AED',
+          600: '#6D28D9'
+        },
+        surface: {
+          canvas: '#F4F6F8',
+          card: '#FFFFFF',
+          subtle: '#F8FAFC'
         }
       },
       fontFamily: {
         sans: ['Inter', 'system-ui', '-apple-system', 'Segoe UI', 'sans-serif'],
         mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace']
+      },
+      boxShadow: {
+        card: '0 1px 2px rgba(15, 23, 42, 0.05), 0 1px 1px rgba(15, 23, 42, 0.03)'
       }
     }
   },

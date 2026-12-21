@@ -35,6 +35,6 @@ describe('ScoreHeader', () => {
     expect(screen.getByText(/9\.18/)).toBeInTheDocument();
     expect(screen.getByText(/G\. Maxwell/)).toBeInTheDocument();
     expect(screen.getByText(/J\. Bumrah/)).toBeInTheDocument();
-    expect(screen.getByText('#42')).toBeInTheDocument();
+    expect(screen.getByText(/Seq #42/)).toBeInTheDocument();
   });
 });

@@ -27,22 +27,24 @@ export function LoginPage() {
   }
 
   return (
-    <div className="min-h-screen bg-pitch-950 flex flex-col">
+    <div className="min-h-screen bg-surface-canvas flex flex-col">
       <Navbar />
       <main id="main-content" className="flex-1 flex items-center justify-center px-4 py-12">
-        <div className="w-full max-w-md rounded-2xl border border-pitch-800 bg-pitch-900 p-6 shadow-xl">
-          <h1 className="text-xl font-bold text-white flex items-center gap-2">
-            <LogIn className="w-5 h-5 text-turf-400" aria-hidden="true" />
+        <div className="w-full max-w-md rounded-xl border border-slate-200 bg-white p-6 sm:p-8 shadow-card">
+          <div className="w-10 h-10 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-center mb-4">
+            <LogIn className="w-5 h-5 text-brand-600" aria-hidden="true" />
+          </div>
+          <h1 className="text-xl font-extrabold text-slate-900 tracking-tight">
             Log in to Krikbuzz Live
           </h1>
-          <p className="text-xs text-slate-400 mt-1">
+          <p className="text-xs text-slate-500 mt-1">
             Predict overs, join fan chat, and track your leaderboard rank.
           </p>
 
           {error ? (
             <p
               role="alert"
-              className="mt-4 rounded-xl bg-wicket-500/15 border border-wicket-500/35 px-3 py-2 text-xs text-wicket-300 flex items-center gap-2"
+              className="mt-4 rounded-lg bg-red-50 border border-red-200 px-3 py-2 text-xs text-wicket-600 flex items-center gap-2 font-medium"
             >
               <AlertCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
               {error}
@@ -51,7 +53,7 @@ export function LoginPage() {
 
           <form onSubmit={handleSubmit} className="mt-5 space-y-4">
             <div>
-              <label htmlFor="login-email" className="block text-xs font-medium text-slate-300 mb-1">
+              <label htmlFor="login-email" className="block text-xs font-semibold text-slate-700 mb-1">
                 Email address
               </label>
               <input
@@ -61,12 +63,12 @@ export function LoginPage() {
                 autoComplete="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="w-full rounded-xl bg-pitch-950 border border-pitch-700 px-3 py-2.5 text-sm text-white focus:border-turf-400"
+                className="w-full rounded-lg bg-white border border-slate-300 px-3 py-2.5 text-sm text-slate-900 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20"
               />
             </div>
 
             <div>
-              <label htmlFor="login-password" className="block text-xs font-medium text-slate-300 mb-1">
+              <label htmlFor="login-password" className="block text-xs font-semibold text-slate-700 mb-1">
                 Password
               </label>
               <input
@@ -76,22 +78,22 @@ export function LoginPage() {
                 autoComplete="current-password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="w-full rounded-xl bg-pitch-950 border border-pitch-700 px-3 py-2.5 text-sm text-white focus:border-turf-400"
+                className="w-full rounded-lg bg-white border border-slate-300 px-3 py-2.5 text-sm text-slate-900 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20"
               />
             </div>
 
             <button
               type="submit"
               disabled={submitting}
-              className="w-full py-2.5 rounded-xl bg-turf-500 text-pitch-950 font-bold text-sm hover:bg-turf-400 disabled:opacity-50 transition"
+              className="w-full py-2.5 rounded-lg bg-brand-500 text-white font-bold text-sm hover:bg-brand-600 disabled:opacity-50 transition"
             >
               {submitting ? 'Signing in...' : 'Log in'}
             </button>
           </form>
 
-          <p className="mt-5 text-xs text-slate-400 text-center">
+          <p className="mt-5 text-xs text-slate-500 text-center">
             New to Krikbuzz Live?{' '}
-            <Link to="/signup" className="text-turf-400 font-semibold hover:underline">
+            <Link to="/signup" className="text-brand-600 font-bold hover:underline">
               Create a fan account
             </Link>
           </p>

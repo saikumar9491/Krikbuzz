@@ -5,24 +5,24 @@ const ToastContext = createContext(null);
 
 const STYLES = {
   success: {
-    wrap: 'border-turf-500/40 bg-pitch-900 text-slate-100',
+    wrap: 'border-emerald-200 bg-white text-slate-900',
     icon: CheckCircle2,
-    iconClass: 'text-turf-500'
+    iconClass: 'text-brand-500'
   },
   error: {
-    wrap: 'border-wicket-500/40 bg-pitch-900 text-slate-100',
+    wrap: 'border-wicket-100 bg-white text-slate-900',
     icon: XCircle,
     iconClass: 'text-wicket-500'
   },
   warning: {
-    wrap: 'border-amber-500/40 bg-pitch-900 text-slate-100',
+    wrap: 'border-amber-200 bg-white text-slate-900',
     icon: AlertTriangle,
-    iconClass: 'text-amber-400'
+    iconClass: 'text-amber-500'
   },
   info: {
-    wrap: 'border-boundary-500/40 bg-pitch-900 text-slate-100',
+    wrap: 'border-boundary-100 bg-white text-slate-900',
     icon: Info,
-    iconClass: 'text-boundary-400'
+    iconClass: 'text-boundary-500'
   }
 };
 
@@ -59,15 +59,15 @@ export function ToastProvider({ children }) {
             <div
               key={t.id}
               role="status"
-              className={`pointer-events-auto flex items-start gap-2.5 rounded-xl border px-3.5 py-2.5 shadow-2xl shadow-black/50 text-xs ${st.wrap}`}
+              className={`pointer-events-auto flex items-start gap-2.5 rounded-lg border px-3.5 py-2.5 shadow-lg shadow-slate-900/10 text-xs ${st.wrap}`}
             >
               <Icon className={`w-4 h-4 shrink-0 mt-0.5 ${st.iconClass}`} aria-hidden="true" />
-              <span className="flex-1 leading-snug">{t.message}</span>
+              <span className="flex-1 leading-snug font-medium">{t.message}</span>
               <button
                 type="button"
                 onClick={() => dismiss(t.id)}
                 aria-label="Dismiss notification"
-                className="text-slate-400 hover:text-white shrink-0"
+                className="text-slate-400 hover:text-slate-700 shrink-0"
               >
                 <X className="w-3.5 h-3.5" />
               </button>
