@@ -1,0 +1,44 @@
+# Krikbuzz Live — Test Report
+
+All results below reflect **actual executed commands** on Node `v22.20.0` (Windows).
+
+| Suite | Command | Status | Actual Result |
+|---|---|---|---|
+| Server Unit & Integration (Vitest + Supertest + `mongodb-memory-server`) | `npm --prefix server test` | **PASS** | `3/3` test files passed, **`18/18` tests passed** in `16.11s` |
+| Client Unit Tests (Vitest + React Testing Library) | `npm --prefix client test` | **PASS** | `1/1` test file passed, **`1/1` test passed** (`ScoreHeader.test.jsx`, `106ms`) |
+| Client Production Build (Vite) | `npm --prefix client run build` | **PASS** | Built cleanly in `17.18s` (`1606` modules; JS `248.02 kB` / gzip `75.79 kB`, CSS `22.28 kB` / gzip `4.98 kB`) |
+| Standalone 50-Client WS Load Script | `node server/src/scripts/loadTestWs.js` | Pending live server | Ready; 50-client `< 1s` fan-out IS already verified inside `tests/api.test.js` (`495ms` end-to-end) |
+| Playwright E2E Browser Tests | `npm --prefix client run test:e2e` | Pending live server | Specs created in `client/e2e/match-centre.spec.js`; requires live MongoDB Atlas + running server & client |
+
+## Verified Server Test Coverage (`18/18` passing)
+
+1. `tests/scoringEngine.test.js` (**8/8** — `17ms`)
+   - Legal-ball-only overs formatting (`formatOvers`)
+   - Run rate calculation (`calcRunRate`)
+   - Wides & no-balls add runs/extras without incrementing legal balls or overs
+   - Strike rotation on odd runs + end-of-over swap & bowler rotation
+   - `runOut` wickets excluded from bowler wicket tally
+   - Innings transition (`target = inn1Runs + 1`) and match cycle rollover preserving strictly increasing `lastSeq`
+   - Bucket mapping (`0-5`, `6-10`, `11+`) and prediction scoring (`10` exact, `3` adjacent, `0` non-adjacent)
+2. `tests/api.test.js` (**9/9** — `4862ms`)
+   - `GET /api/health` returns exact `{"status":"ok"}`
+   - **M1**: signup ignores client-supplied `role: "admin"` → assigns `"fan"`; `/simulate` returns `401` unauthenticated, `403` for `fan`, `200` for `admin`
+   - **M2**: strictly increasing `seq`, legal-ball-only overs, `GET /api/matches/:id/balls?since=<seq>`
+   - **M3**: WebSocket reconnect replay returns missed balls in exact order before live balls with zero duplicates
+   - **M3**: **50 concurrent WebSocket clients** receive every live ball within 1 second (`495ms` total test runtime)
+   - **M4**: 5 concurrent duplicate predictions → exactly one `201` + four `409`s; invalid bucket → `400`; started over locked → `409`; settlement awards `10` exact / `3` adjacent
+   - **M5**: abusive message blocked with `422`; 5 clean messages succeed (`201`); 6th message within 10s returns `429` with `Retry-After`
+   - **M6b**: `POST /api/matches/:id/ask` answers top scorer accurately from stored data and refuses out-of-scope weather/crowd questions
+   - **M6a + G2**: completes innings 1 (18 legal balls), transitions to innings 2 with exact target `46`, persists and broadcasts `innings_summary` with 3 highlights
+3. `tests/aiNonBlocking.test.js` (**1/1** — `1892ms`)
+   - Mocked slow AI (`250ms` delay) does **not** block `stepBall` (`< 180ms`) or WebSocket ball delivery; `type: "commentary"` update arrives asynchronously afterwards and persists on the `Ball` document
+
+## Bugs Found & Fixed During Verification
+1. `server/src/config/db.js`: `ensureIndexes` iterated over `models/index.js` exports including constant arrays (`USER_ROLES`, `PREDICTION_BUCKETS`), throwing `model.init is not a function`. Fixed by filtering `typeof m?.init === 'function'`.
+2. `server/tests/api.test.js`: M5 test sent an abusive message (`422`) and 5 clean messages from the same user within 10s, triggering `429` on the 5th clean message because the rate limiter intentionally runs *before* AI moderation to protect LLM quota from spam. Updated the test to send the abusive check from a second user.
+
+## Security & Hygiene Notes
+- `helmet`, explicit CORS allowlist, `64kb` JSON body limit, bcrypt password hashing, JWT verification, server-side RBAC (`fan`/`admin`), Zod input validation, and MongoDB unique compound indexes are active.
+- No `.env` files, secrets, API keys, or `node_modules` are tracked by Git (enforced via `.gitignore`).
+- Live Gemini API key and MongoDB Atlas URI must be supplied in deployment/local `.env`; the codebase falls back cleanly to deterministic commentary, rule-based moderation, and grounded deterministic Q&A when `GEMINI_API_KEY` is omitted.
+- **Note on `npm audit`**: `npm install` reported transitive vulnerabilities inside dev/test dependencies (not runtime secrets); avoid `npm audit fix --force` blindly without checking major version breaks.
