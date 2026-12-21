@@ -34,11 +34,12 @@ export function createChatService({ rateLimiter, moderationService, onMessageCre
       );
     }
 
-    // 2. Moderation: rules + optional AI -> HTTP 422 on abusive content
+    // 2. Moderation: rules + AI (fail-closed 503 on AI outage) -> HTTP 422 on abusive content
     const modResult = await moderationService.moderate(text);
     if (!modResult.allowed) {
       throw unprocessable(modResult.reason || 'Message blocked by moderation', 'MODERATION_BLOCKED', {
-        by: modResult.by
+        by: modResult.by,
+        category: modResult.category || 'abuse'
       });
     }
 

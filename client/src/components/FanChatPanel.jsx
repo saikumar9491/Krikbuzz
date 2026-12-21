@@ -13,7 +13,9 @@ export function FanChatPanel({ matchId, messages = [], loading = false }) {
   const bottomRef = useRef(null);
 
   useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    if (typeof bottomRef.current?.scrollIntoView === 'function') {
+      bottomRef.current.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
   }, [messages.length]);
 
   async function handleSend(e) {
@@ -36,6 +38,11 @@ export function FanChatPanel({ matchId, messages = [], loading = false }) {
         setError({
           kind: 'rate',
           text: 'Slow down! Limit is 5 messages per 10 seconds.'
+        });
+      } else if (err.status === 503) {
+        setError({
+          kind: 'unavailable',
+          text: 'Moderation is temporarily unavailable. Please retry in a moment.'
         });
       } else {
         setError({ kind: 'err', text: err.message || 'Failed to send message.' });
@@ -107,27 +114,35 @@ export function FanChatPanel({ matchId, messages = [], loading = false }) {
         ) : null}
 
         {user ? (
-          <form onSubmit={handleSend} className="flex items-center gap-2">
-            <label htmlFor="fan-chat-input" className="sr-only">
-              Write a fan chat message
-            </label>
-            <input
-              id="fan-chat-input"
-              type="text"
-              value={text}
-              onChange={(e) => setText(e.target.value)}
-              maxLength={500}
-              placeholder="Cheer your team..."
-              className="flex-1 min-w-0 rounded-xl bg-pitch-950 border border-pitch-700 px-3 py-2 text-xs text-white placeholder:text-slate-500 focus:border-turf-400"
-            />
-            <button
-              type="submit"
-              disabled={sending || !text.trim()}
-              aria-label="Send chat message"
-              className="px-3 py-2 rounded-xl bg-turf-500 text-pitch-950 hover:bg-turf-400 disabled:opacity-40 transition shrink-0"
-            >
-              <Send className="w-4 h-4" aria-hidden="true" />
-            </button>
+          <form onSubmit={handleSend} className="space-y-1.5">
+            <div className="flex items-center gap-2">
+              <label htmlFor="fan-chat-input" className="sr-only">
+                Write a fan chat message
+              </label>
+              <input
+                id="fan-chat-input"
+                type="text"
+                value={text}
+                onChange={(e) => setText(e.target.value)}
+                maxLength={500}
+                placeholder="Cheer your team..."
+                className="flex-1 min-w-0 rounded-xl bg-pitch-950 border border-pitch-700 px-3 py-2 text-xs text-white placeholder:text-slate-500 focus:border-turf-400"
+              />
+              <button
+                type="submit"
+                disabled={sending || !text.trim()}
+                aria-label="Send chat message"
+                className="px-3 py-2 rounded-xl bg-turf-500 text-pitch-950 hover:bg-turf-400 disabled:opacity-40 transition shrink-0"
+              >
+                <Send className="w-4 h-4" aria-hidden="true" />
+              </button>
+            </div>
+            <div className="flex items-center justify-between text-[10px] text-slate-500 px-0.5">
+              <span>{sending ? 'Moderating & sending...' : 'English, Hindi, Hinglish & Telugu moderated'}</span>
+              <span className={`font-mono tabular-nums ${text.length >= 450 ? 'text-amber-300' : ''}`}>
+                {text.length}/500
+              </span>
+            </div>
           </form>
         ) : (
           <p className="text-xs text-slate-400 text-center">

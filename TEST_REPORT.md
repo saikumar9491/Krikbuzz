@@ -4,13 +4,22 @@ All results below reflect **actual executed commands** on Node `v22.20.0` (Windo
 
 | Suite | Command | Status | Actual Result |
 |---|---|---|---|
-| Server Unit & Integration (Vitest + Supertest + `mongodb-memory-server`) | `npm --prefix server test` | **PASS** | `7/7` test files passed, **`40/40` tests passed** in `49.41s` |
-| Client Unit Tests (Vitest + React Testing Library) | `npm --prefix client test` | **PASS** | `1/1` test file passed, **`1/1` test passed** (`ScoreHeader.test.jsx`, `88ms`) |
-| Client Production Build (Vite) | `npm --prefix client run build` | **PASS** | Built cleanly in `10.58s` (`1606` modules; JS `249.47 kB` / gzip `76.20 kB`, CSS `22.28 kB` / gzip `4.98 kB`) |
+| Server Unit & Integration (Vitest + Supertest + `mongodb-memory-server`) | `npm --prefix server test` | **PASS** | `8/8` test files passed, **`47/47` tests passed** in `47.24s` |
+| Client Unit Tests (Vitest + React Testing Library) | `npm --prefix client test` | **PASS** | `2/2` test files passed, **`2/2` tests passed** (`ScoreHeader.test.jsx` + `FanChatPanel.test.jsx`, `4.83s`) |
+| Client Production Build (Vite) | `npm --prefix client run build` | **PASS** | Built cleanly in `9.30s` (`1606` modules; JS `249.96 kB` / gzip `76.34 kB`, CSS `22.62 kB` / gzip `5.03 kB`) |
 | Standalone 50-Client WS Load Script | `node server/src/scripts/loadTestWs.js ws://127.0.0.1:4000 50 10000` | **PASS** | `50/50` clients, `4` live balls (`seq 426–429`), `200` samples, `0` incomplete/duplicates/order/socket errors, **latency `p50=2ms`, `p95=3ms`, `p99=4ms`, `max=4ms`**, **max spread `3.45 ms`** (`3.45`, `2.41`, `2.03`, `2.63 ms`) |
 | Playwright E2E Browser Tests | `npm --prefix client run test:e2e` | Pending live server | Specs created in `client/e2e/match-centre.spec.js`; requires live MongoDB Atlas + running server & client |
 
-## Verified Server Test Coverage (`40/40` passing)
+## Verified Server Test Coverage (`47/47` passing)
+
+0. `tests/chat.test.js` (**7/7** — `3120ms`)
+   - Authentication (`401`) and empty/oversized message validation (`400`)
+   - Persists clean messages, returns history (`GET /api/matches/:id/chat`), broadcasts `type: "chat"` over WS
+   - Blocks **English, Hindi/Hinglish, and Telugu** abuse (`422`) without persisting or broadcasting
+   - Prompt-injection delimiter neutralization + structured `{ allowed, category, reason }` AI rejection (`422`)
+   - **Fail-closed safety:** moderation timeout or invalid non-JSON AI output returns `503` without publishing
+   - Sliding-window rate limit (`5` / `10s`, 6th → `429` with `Retry-After`)
+   - XSS payload stored as plain text; React `FanChatPanel.test.jsx` confirms zero HTML/script injection
 
 0. `tests/predictions.test.js` (**5/5** — `7509ms`)
    - Unauthorized requests (`401`) and invalid buckets (`400`) rejected
