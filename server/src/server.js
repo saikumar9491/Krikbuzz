@@ -184,6 +184,7 @@ export async function createServerInstance(overrides = {}) {
     simulator,
     redis,
     aiProvider,
+    commentaryService,
     chatRateLimiter,
     askRateLimiter
   };
@@ -204,6 +205,8 @@ async function main() {
     console.log(
       `[simulator] demo match "${env.demoMatchId}" started (interval: ${env.simulatorIntervalMs}ms)`
     );
+    // Recover any pending commentary jobs from before server restart (non-blocking)
+    instance.commentaryService?.recoverPendingJobs(env.demoMatchId).catch(() => {});
   }
 
   instance.server.listen(env.port, env.host, () => {

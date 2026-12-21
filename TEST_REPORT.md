@@ -4,13 +4,22 @@ All results below reflect **actual executed commands** on Node `v22.20.0` (Windo
 
 | Suite | Command | Status | Actual Result |
 |---|---|---|---|
-| Server Unit & Integration (Vitest + Supertest + `mongodb-memory-server`) | `npm --prefix server test` | **PASS** | `8/8` test files passed, **`47/47` tests passed** in `47.24s` |
+| Server Unit & Integration (Vitest + Supertest + `mongodb-memory-server`) | `npm --prefix server test` | **PASS** | `9/9` active files passed (`1` live Gemini suite skipped — no `GEMINI_API_KEY`), **`52/52` tests passed** in `35.69s` |
+| Live Google Gemini Provider Integration | `tests/aiLiveGemini.test.js` | **SKIPPED** | Skipped cleanly because `GEMINI_API_KEY` is not configured locally |
 | Client Unit Tests (Vitest + React Testing Library) | `npm --prefix client test` | **PASS** | `2/2` test files passed, **`2/2` tests passed** (`ScoreHeader.test.jsx` + `FanChatPanel.test.jsx`, `4.83s`) |
 | Client Production Build (Vite) | `npm --prefix client run build` | **PASS** | Built cleanly in `9.30s` (`1606` modules; JS `249.96 kB` / gzip `76.34 kB`, CSS `22.62 kB` / gzip `5.03 kB`) |
 | Standalone 50-Client WS Load Script | `node server/src/scripts/loadTestWs.js ws://127.0.0.1:4000 50 10000` | **PASS** | `50/50` clients, `4` live balls (`seq 426–429`), `200` samples, `0` incomplete/duplicates/order/socket errors, **latency `p50=2ms`, `p95=3ms`, `p99=4ms`, `max=4ms`**, **max spread `3.45 ms`** (`3.45`, `2.41`, `2.03`, `2.63 ms`) |
 | Playwright E2E Browser Tests | `npm --prefix client run test:e2e` | Pending live server | Specs created in `client/e2e/match-centre.spec.js`; requires live MongoDB Atlas + running server & client |
 
-## Verified Server Test Coverage (`47/47` passing)
+## Verified Server Test Coverage (`52/52` passing, `1` live-key suite skipped)
+
+0. `tests/aiPhase7.test.js` (**5/5** — `1494ms`)
+   - Commentary fact validator rejects hallucinated shot directions (`extra cover`) and ungrounded numbers (`52`) while accepting facts-only lines
+   - Post-restart pending commentary job recovery re-enqueues fallback ball `seq 1`, persists AI commentary, and broadcasts `type: "commentary"` referencing `seq 1`
+   - All 12 deterministic match stat intents verified from MongoDB (score, top scorer, batter stats, leading wicket-taker, CRR, RRR, boundaries/sixes, over-by-over, last wicket, recent delivery, highest-scoring over, match result)
+   - Unavailable data and malicious prompt injections return exact `"I don't have enough match data to answer that question."`
+   - Hallucinated AI numbers (`999`) and unknown player names (`S. Tendulkar`) are rejected and replaced with verified deterministic facts
+   - Separate `tests/aiLiveGemini.test.js` skips cleanly when `GEMINI_API_KEY` is absent
 
 0. `tests/chat.test.js` (**7/7** — `3120ms`)
    - Authentication (`401`) and empty/oversized message validation (`400`)

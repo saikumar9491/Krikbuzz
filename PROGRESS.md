@@ -28,7 +28,7 @@
 - Live Gemini API calls and 2-instance Redis Pub/Sub scaling have not been exercised against cloud credentials in this environment.
 
 ## Test Results (Latest Verified)
-- Server (`npm --prefix server test`): **8/8 files, 47/47 tests passed** (`47.24s`) — includes `chat.test.js` (`7/7`), `predictions.test.js` (`5/5`), `wsReplay.test.js` (`5/5`), `auth.test.js` (`6/6`), `scoringEngine.test.js` (`11/11`), `simulatorRecovery.test.js` (`3/3`), `api.test.js` (`9/9`), `aiNonBlocking.test.js` (`1/1`)
+- Server (`npm --prefix server test`): **9/9 active files, 52/52 tests passed** (`1` live Gemini suite skipped — no `GEMINI_API_KEY`), `35.69s`
 - Client (`npm --prefix client test`): **2/2 files, 2/2 tests passed** (`4.83s`) — `ScoreHeader.test.jsx`, `FanChatPanel.test.jsx`
 - Client Build (`npm --prefix client run build`): **Success** (`9.30s`, `249.96 kB` JS / `76.34 kB` gzip)
 - Live `GET http://127.0.0.1:4000/api/health`: **200 OK**, exact `{"status":"ok"}`

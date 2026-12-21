@@ -368,6 +368,6 @@ describe('API Contract & Mandatory Requirements (M1–M6)', () => {
       .post('/api/matches/demo/ask')
       .send({ question: 'What is the weather forecast and crowd attendance today?' });
     expect(weather.status).toBe(200);
-    expect(weather.body.answer.toLowerCase()).toMatch(/only answer|do not have data|cannot answer/);
+    expect(weather.body.answer).toBe("I don't have enough match data to answer that question.");
   });
 });
