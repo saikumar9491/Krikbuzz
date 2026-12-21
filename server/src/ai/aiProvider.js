@@ -10,7 +10,8 @@ export function createAIProvider(env) {
     return createGeminiProvider({
       apiKey: env.geminiApiKey,
       model: env.geminiModel,
-      timeoutMs: env.aiTimeoutMs
+      timeoutMs: env.aiTimeoutMs,
+      maxRetries: env.aiMaxRetries ?? 2
     });
   }
 

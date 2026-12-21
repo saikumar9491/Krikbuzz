@@ -11,7 +11,7 @@ export function createGeminiProvider({
 }) {
   const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
     model
-  )}:generateContent?key=${encodeURIComponent(apiKey)}`;
+  )}:generateContent`;
 
   async function singleAttempt({ systemInstruction, prompt, temperature, maxOutputTokens }) {
     const controller = new AbortController();
@@ -34,7 +34,11 @@ export function createGeminiProvider({
 
       const res = await fetch(endpoint, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          // Send key via header so it never appears in URLs, proxy logs, or network error strings
+          'x-goog-api-key': apiKey
+        },
         body: JSON.stringify(body),
         signal: controller.signal
       });

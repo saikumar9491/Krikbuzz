@@ -52,11 +52,29 @@ export function createCommentaryService({
   enabled = true,
   maxConcurrency = 2,
   maxRetries = 2,
+  maxPerMinute = 0,
   onCommentaryReady = () => {}
 }) {
   const queue = [];
   const queuedKeys = new Set();
+  const callTimestamps = [];
   let activeWorkers = 0;
+
+  function hasBudget(ball) {
+    if (!maxPerMinute || maxPerMinute <= 0) return true;
+    const cutoff = Date.now() - 60000;
+    while (callTimestamps.length > 0 && callTimestamps[0] <= cutoff) {
+      callTimestamps.shift();
+    }
+    // Reserve last 2 slots per minute for high-impact events (wickets, 4s, 6s)
+    const isHighImpact = Boolean(ball.isWicket || ball.runsOffBat === 4 || ball.runsOffBat === 6);
+    const effectiveLimit = isHighImpact ? maxPerMinute : Math.max(1, maxPerMinute - 2);
+    if (callTimestamps.length >= effectiveLimit) {
+      return false;
+    }
+    callTimestamps.push(Date.now());
+    return true;
+  }
 
   async function generateSingleLine(ball) {
     const facts = {
@@ -137,12 +155,14 @@ export function createCommentaryService({
   }
 
   function enqueueBallCommentary(matchId, ball) {
-    if (!enabled || !aiProvider?.enabled) return;
+    if (!enabled || !aiProvider?.enabled) return false;
     const key = `${matchId}:${ball.seq}`;
-    if (queuedKeys.has(key)) return;
+    if (queuedKeys.has(key)) return false;
+    if (!hasBudget(ball)) return false;
     queuedKeys.add(key);
     queue.push({ matchId, ball, attempt: 0 });
     setImmediate(drainQueue);
+    return true;
   }
 
   async function recoverPendingJobs(matchId, limit = 15) {

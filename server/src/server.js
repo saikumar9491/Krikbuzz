@@ -27,6 +27,8 @@ export async function createServerInstance(overrides = {}) {
   const commentaryService = createCommentaryService({
     aiProvider,
     enabled: env.aiCommentaryEnabled,
+    maxRetries: env.aiMaxRetries ?? 2,
+    maxPerMinute: env.aiCommentaryMaxPerMin ?? 0,
     onCommentaryReady: ({ matchId, seq, commentary }) => {
       wsHubRef.current?.broadcast(matchId, {
         type: 'commentary',

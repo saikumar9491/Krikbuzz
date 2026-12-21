@@ -40,6 +40,15 @@ export function getEnv() {
     geminiApiKey: process.env.GEMINI_API_KEY || '',
     geminiModel: process.env.GEMINI_MODEL || 'gemini-2.5-flash',
     aiTimeoutMs: parseIntSafe(process.env.AI_TIMEOUT_MS, 6000),
+    aiMaxRetries:
+      process.env.AI_MAX_RETRIES !== undefined && Number.isFinite(Number.parseInt(process.env.AI_MAX_RETRIES, 10))
+        ? Math.max(0, Math.min(Number.parseInt(process.env.AI_MAX_RETRIES, 10), 5))
+        : 2,
+    aiCommentaryMaxPerMin:
+      process.env.AI_COMMENTARY_MAX_PER_MIN !== undefined &&
+      Number.isFinite(Number.parseInt(process.env.AI_COMMENTARY_MAX_PER_MIN, 10))
+        ? Math.max(0, Number.parseInt(process.env.AI_COMMENTARY_MAX_PER_MIN, 10))
+        : 10,
     aiCommentaryEnabled: parseBool(process.env.AI_COMMENTARY_ENABLED, true),
     aiModerationEnabled: parseBool(process.env.AI_MODERATION_ENABLED, true),
     chatRateLimitMax: parseIntSafe(process.env.CHAT_RATE_LIMIT_MAX, 5),
