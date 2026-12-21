@@ -9,8 +9,9 @@ A mobile-first, real-time cricket match centre engineered for **sub-second WebSo
 > **Status:** All production deployment configs (`client/vercel.json`, `render.yaml`, `railway.json`, `server/Dockerfile`, `server/.dockerignore`) are prepared and tested locally. Live cloud URLs will be added here **only after** you connect your cloud accounts and verify the deployed services.
 
 - **Live Frontend URL (Vercel):** *(Pending deployment — requires Vercel login + production backend URL)*
-- **Live Backend URL (Render / Railway):** *(Pending deployment — requires MongoDB Atlas URI + Gemini API key + Render/Railway account)*
+- **Live Backend URL (Railway / Render):** *(Pending deployment — requires GitHub remote + MongoDB Atlas URI + Gemini API key + Railway/Render account)*
 - **Live WebSocket URL:** `wss://<your-backend-domain>/ws?matchId=demo&since=0` *(Pending deployment)*
+- **Note on Origin Separation:** Vercel hosts static/SPA builds and **cannot** proxy persistent WebSockets (`/ws`) or run a continuous 2.5s simulator. Always point automated API & WebSocket contract tests directly to the Railway HTTPS/WSS backend URL, and set `VITE_API_BASE_URL` + `VITE_WS_BASE_URL` on Vercel. *(REST-only `/api/:path*` can optionally be rewritten in `client/vercel.json`, while `/ws` must connect directly to `wss://<your-backend-domain>`.)*
 
 ---
 
