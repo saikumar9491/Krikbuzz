@@ -12,12 +12,14 @@ import { createSlidingWindowLimiter } from './middleware/rateLimit.js';
 import { createChatService } from './services/chatService.js';
 import { settleCompletedOver } from './services/predictionService.js';
 import { createMatchSimulator, ensureDemoMatch } from './simulator/matchSimulator.js';
+import { createMatchCoordinator } from './utils/matchCoordinator.js';
 import { createWsHub } from './ws/wsHub.js';
 import { createApp } from './app.js';
 
 export async function createServerInstance(overrides = {}) {
   const env = { ...getEnv(), ...overrides };
   const redis = createRedisClients(env.redisUrl);
+  const matchCoordinator = createMatchCoordinator({ redisClient: redis.client });
   const aiProvider =
     overrides.aiProvider && typeof overrides.aiProvider === 'object'
       ? overrides.aiProvider
@@ -87,6 +89,7 @@ export async function createServerInstance(overrides = {}) {
 
   const simulator = createMatchSimulator({
     env,
+    coordinator: matchCoordinator,
     onBallPersisted: ({ matchId, ball, match, predictionWindow, overJustLocked }) => {
       // Broadcast immediately after MongoDB commit — AI never blocks the live feed
       wsHubRef.current?.broadcastBall({
@@ -125,7 +128,8 @@ export async function createServerInstance(overrides = {}) {
         over: overSummary.over,
         runs: overSummary.runs,
         bucket: overSummary.bucket,
-        legalBalls: overSummary.legalBalls
+        legalBalls: overSummary.legalBalls,
+        coordinator: matchCoordinator
       });
 
       if (settled.results?.length > 0) {
@@ -168,6 +172,7 @@ export async function createServerInstance(overrides = {}) {
   const app = createApp({
     env,
     simulator,
+    coordinator: matchCoordinator,
     chatService,
     askService,
     askRateLimiter,
@@ -184,6 +189,7 @@ export async function createServerInstance(overrides = {}) {
     server,
     wsHub,
     simulator,
+    coordinator: matchCoordinator,
     redis,
     aiProvider,
     commentaryService,

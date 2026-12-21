@@ -54,6 +54,7 @@ export function createMatchesRouter({
   env,
   auth,
   simulator,
+  coordinator,
   chatService,
   askService,
   askRateLimiter
@@ -110,6 +111,7 @@ export function createMatchesRouter({
       const prediction = await submitPrediction({
         matchId: req.params.id,
         user: req.user,
+        coordinator,
         ...req.validatedBody
       });
       return res.status(201).json({ prediction });

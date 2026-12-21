@@ -135,6 +135,8 @@ const matchSchema = new mongoose.Schema(
     target: { type: Number, default: null },
     // Strictly increasing integer sequence across innings, match cycles, and restarts
     lastSeq: { type: Number, default: 0, min: 0 },
+    // Shared authoritative coordination counter touched in transactional prediction writes
+    predictionRevision: { type: Number, default: 0, min: 0 },
     scorecard: {
       runs: { type: Number, default: 0 },
       wickets: { type: Number, default: 0 },

@@ -68,6 +68,14 @@ When a client connects to `/ws?matchId=demo&since=42`:
 - Server rejects predictions for any over that has already started (`over <= currentOver` once a ball in that over exists) or already finished (`HTTP 409`).
 - Over settlement marks `OverSummary.settled = true` atomically (`findOneAndUpdate` with `{ settled: false }`) so each over is scored at most once, even across restarts.
 
+#### 2.5.1 Linearizable Concurrency Guarantees (Eliminating Phantom-Row Races)
+`submitPrediction`, `stepBall`, and `settleCompletedOver` all execute through a shared **`matchCoordinator`** (`server/src/utils/matchCoordinator.js`):
+1. **Single-instance standalone MongoDB:** FIFO per-match mutex (`withMatchLock`) guarantees strict mutual exclusion — a late prediction is rejected **before** `Prediction.create` ever runs (zero phantom visibility, zero premature settlement).
+2. **Multi-instance with Redis (`REDIS_URL`):** Distributed Redis mutex (`SET krikbuzz:lock:match:<id> <token> NX PX 5000` with atomic Lua release-if-owner) serializes all competing operations across backend replicas.
+3. **Replica Set / MongoDB Atlas:** `submitPrediction` additionally runs inside a MongoDB multi-document transaction writing to the shared authoritative `Match` document (`$inc: { predictionRevision: 1 }` conditioned on `{ cycleNumber, $or: [{ innings: { $lt: innings } }, { innings, startedOver: { $lt: over } }] }`).
+4. **Honest deployment limitation:** On a multi-instance deployment running against standalone MongoDB **without** Redis and **without** replica-set transactions, MongoDB alone cannot serialize cross-document writes; Atlas (replica set) or `REDIS_URL` is required for cross-instance strict serializability.
+5. **Defense-in-depth:** Unique compound index `{ matchId, userId, cycleNumber, innings, over }` + atomic `OverSummary.settled: false -> true` flip prevent duplicates and double-scoring under any condition.
+
 ### 2.6 Fan Chat Rate Limiting & Moderation (M5)
 - Sliding-window rate limit per authenticated user: **5 messages per 10 seconds** (`HTTP 429` with `Retry-After`). Uses Redis sorted set when `REDIS_URL` is set, otherwise bounded in-memory sliding window map.
 - Moderation runs before persisting/broadcasting:

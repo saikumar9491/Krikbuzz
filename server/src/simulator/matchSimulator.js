@@ -38,6 +38,7 @@ export async function ensureDemoMatch(env) {
 
 export function createMatchSimulator({
   env,
+  coordinator = null,
   onBallPersisted = () => {},
   onOverCompleted = () => {},
   onInningsEnded = () => {}
@@ -46,6 +47,9 @@ export function createMatchSimulator({
   const locks = new Map();
 
   async function withLock(matchId, fn) {
+    if (coordinator) {
+      return coordinator.withMatchLock(matchId, fn);
+    }
     const prev = locks.get(matchId) || Promise.resolve();
     let release;
     const next = new Promise((resolve) => {

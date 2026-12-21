@@ -11,6 +11,7 @@ import { createMatchesRouter } from './routes/matches.js';
 export function createApp({
   env,
   simulator,
+  coordinator,
   chatService,
   askService,
   askRateLimiter,
@@ -64,6 +65,7 @@ export function createApp({
       env,
       auth,
       simulator,
+      coordinator,
       chatService,
       askService,
       askRateLimiter
