@@ -74,6 +74,7 @@ describe.skipIf(!hasRealKey)('Live Google Gemini Provider Integration', () => {
     const ask = createAskService({ aiProvider: provider });
 
     const scorer = await ask.askMatch({ matchId: 'demo', question: 'Who is the top scorer?' });
+    expect(scorer.source).toBe('ai');
     expect(scorer.answer).toMatch(/R\. Sharma/i);
     expect(scorer.answer).toContain('10');
 
@@ -97,6 +98,7 @@ describe.skipIf(!hasRealKey)('Live Google Gemini Provider Integration', () => {
       inningsSnapshot: match.inningsData[0]
     });
 
+    expect(summary.generatedBy).toBe('ai');
     expect(summary.highlights).toHaveLength(3);
     expect(summary.headline.length).toBeGreaterThan(5);
   });

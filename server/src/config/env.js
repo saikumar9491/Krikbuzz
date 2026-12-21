@@ -38,7 +38,7 @@ export function getEnv() {
     demoOversPerInnings: parseIntSafe(process.env.DEMO_OVERS_PER_INNINGS, 20),
     aiProvider: (process.env.AI_PROVIDER || 'gemini').toLowerCase(),
     geminiApiKey: process.env.GEMINI_API_KEY || '',
-    geminiModel: process.env.GEMINI_MODEL || 'gemini-2.5-flash',
+    geminiModel: process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite',
     aiTimeoutMs: parseIntSafe(process.env.AI_TIMEOUT_MS, 6000),
     aiMaxRetries:
       process.env.AI_MAX_RETRIES !== undefined && Number.isFinite(Number.parseInt(process.env.AI_MAX_RETRIES, 10))

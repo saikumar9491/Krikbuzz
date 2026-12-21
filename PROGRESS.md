@@ -21,7 +21,7 @@
 - Live 2-instance Redis Pub/Sub test not executed locally (`REDIS_URL` unset).
 
 ## Latest Verified Results
-- Server (`npm --prefix server test`): **9/9 active files, 52/52 passed** (`1` skipped), `53.06s`
+- Server (`npm --prefix server test`): **11/11 files, 60/60 passed (`0` skipped)**, `72.01s` — includes all **5/5 live `gemini-3.5-flash-lite` integration tests** (`aiLiveGemini.test.js`) and `aiSustainability.test.js` (`3/3`)
 - Client (`npm --prefix client test`): **2/2 files, 2/2 passed**, `12.29s`
 - Client Build (`npm --prefix client run build`): **PASS**, `10.84s` (`269.04 kB` JS / `80.15 kB` gzip)
 - Live 50-Client WS Load Test: **PASS**, `p50=2ms`, `p95=3ms`, `p99=4ms`, `max=4ms`, max spread `3.45ms`

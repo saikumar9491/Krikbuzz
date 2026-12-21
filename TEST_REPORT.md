@@ -7,7 +7,7 @@
 - Runtime: Node.js `v22.20.0`, npm `11.19.0`
 - Local Database: MongoDB listening at `127.0.0.1:27017` (`krikbuzz_live`)
 - Test Database: `mongodb-memory-server@10.4.3` (real MongoDB engine)
-- AI Provider Mode: `AI_PROVIDER=none` locally (no `GEMINI_API_KEY` configured; grounded deterministic fallbacks active; real Gemini test gated cleanly in `aiLiveGemini.test.js`)
+- AI Provider Mode: **Live Google Gemini (`gemini-3.5-flash-lite`)** via `x-goog-api-key` header (`AI_COMMENTARY_MAX_PER_MIN=10`, `AI_MAX_RETRIES=2`)
 - Redis Mode: Disabled locally (`REDIS_URL=""`); multi-instance Pub/Sub adapter implemented & ready
 
 ---
@@ -43,7 +43,7 @@
 
 | Suite | Command | Status | Actual Measured Result |
 |---|---|---|---|
-| Server Unit & Integration | `npm --prefix server test` | **PASS** | `9/9` active files (`1` skipped: `aiLiveGemini.test.js`), **`52/52` passed** in `53.06s` |
+| Server Unit & Integration | `npm --prefix server test` | **PASS** | **`11/11` files, `60/60` passed (`0` skipped)** in `72.01s` — includes `aiLiveGemini.test.js` (`5/5` real Gemini calls) and `aiSustainability.test.js` (`3/3`) |
 | Client Unit Tests | `npm --prefix client test` | **PASS** | `2/2` files, **`2/2` passed** in `12.29s` |
 | Client Production Build | `npm --prefix client run build` | **PASS** | `1611` modules built in `10.84s` (JS `269.04 kB` / gzip `80.15 kB`, CSS `28.03 kB` / gzip `5.90 kB`) |
 | 50-Client Live WS Load Test | `node server/src/scripts/loadTestWs.js ws://127.0.0.1:4000 50 10000` | **PASS** | `50/50` clients, `4` live balls (`seq 426–429`), `200` samples, `0` incomplete / duplicates / order / socket errors, **`p50=2ms`, `p95=3ms`, `p99=4ms`, `max=4ms`**, max spread **`3.45ms`** |
