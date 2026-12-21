@@ -7,7 +7,7 @@ All results below reflect **actual executed commands** on Node `v22.20.0` (Windo
 | Server Unit & Integration (Vitest + Supertest + `mongodb-memory-server`) | `npm --prefix server test` | **PASS** | `3/3` test files passed, **`18/18` tests passed** in `16.11s` |
 | Client Unit Tests (Vitest + React Testing Library) | `npm --prefix client test` | **PASS** | `1/1` test file passed, **`1/1` test passed** (`ScoreHeader.test.jsx`, `106ms`) |
 | Client Production Build (Vite) | `npm --prefix client run build` | **PASS** | Built cleanly in `17.18s` (`1606` modules; JS `248.02 kB` / gzip `75.79 kB`, CSS `22.28 kB` / gzip `4.98 kB`) |
-| Standalone 50-Client WS Load Script | `node server/src/scripts/loadTestWs.js` | Pending live server | Ready; 50-client `< 1s` fan-out IS already verified inside `tests/api.test.js` (`495ms` end-to-end) |
+| Standalone 50-Client WS Load Script | `node server/src/scripts/loadTestWs.js ws://127.0.0.1:4000 50 8500` | **PASS** | `50/50` clients, `3` live balls (`seq 24–26` post-restart), `0` incomplete, `0` duplicates, `0` order errors, **max spread `6.05 ms`** (`5.19`, `4.08`, `6.05 ms`) |
 | Playwright E2E Browser Tests | `npm --prefix client run test:e2e` | Pending live server | Specs created in `client/e2e/match-centre.spec.js`; requires live MongoDB Atlas + running server & client |
 
 ## Verified Server Test Coverage (`18/18` passing)

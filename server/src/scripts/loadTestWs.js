@@ -14,14 +14,26 @@ const waitMs = Number.parseInt(process.argv[4] || '12000', 10);
 const matchId = process.env.MATCH_ID || 'demo';
 
 async function run() {
-  console.log(`Connecting ${clientCount} WebSocket clients to ${wsBase}/ws?matchId=${matchId}...`);
+  const httpBase = wsBase.replace(/^ws:/, 'http:').replace(/^wss:/, 'https:');
+  let startSeq = 0;
+  try {
+    const res = await fetch(`${httpBase}/api/matches/${encodeURIComponent(matchId)}`);
+    if (res.ok) {
+      const data = await res.json();
+      startSeq = data?.match?.lastSeq || 0;
+    }
+  } catch {
+    startSeq = 0;
+  }
+
+  console.log(`Connecting ${clientCount} WebSocket clients to ${wsBase}/ws?matchId=${matchId}&since=${startSeq}...`);
 
   const ballArrivals = new Map(); // seq -> [timestamps]
   const clientStates = [];
   const openPromises = [];
 
   for (let i = 0; i < clientCount; i += 1) {
-    const ws = new WebSocket(`${wsBase}/ws?matchId=${encodeURIComponent(matchId)}&since=999999999`);
+    const ws = new WebSocket(`${wsBase}/ws?matchId=${encodeURIComponent(matchId)}&since=${startSeq}`);
     const state = { id: i, seqs: [], duplicates: 0, orderErrors: 0, errors: 0 };
     clientStates.push(state);
 

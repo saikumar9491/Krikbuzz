@@ -18,7 +18,10 @@ import { createApp } from './app.js';
 export async function createServerInstance(overrides = {}) {
   const env = { ...getEnv(), ...overrides };
   const redis = createRedisClients(env.redisUrl);
-  const aiProvider = overrides.aiProvider || createAIProvider(env);
+  const aiProvider =
+    overrides.aiProvider && typeof overrides.aiProvider === 'object'
+      ? overrides.aiProvider
+      : createAIProvider(env);
   const wsHubRef = { current: null };
 
   const commentaryService = createCommentaryService({
