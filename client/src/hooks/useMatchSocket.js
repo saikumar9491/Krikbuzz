@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
-import { getWsBaseUrl } from '../api/client.js';
+import { api, getWsBaseUrl } from '../api/client.js';
 
 /**
  * Manages the native WebSocket connection to /ws?matchId=<id>&since=<lastSeq>.
- * Guarantees automatic reconnect with jittered exponential backoff and client-side
- * deduplication by `seq` so fans never miss or duplicate deliveries.
+ * Guarantees automatic reconnect with jittered exponential backoff, duplicate
+ * suppression by `seq`, and automatic gap detection with REST catch-up recovery.
  */
 export function useMatchSocket({
   matchId,
@@ -15,18 +15,22 @@ export function useMatchSocket({
   onChat,
   onLeaderboard,
   onInningsSummary,
-  onSync
+  onSync,
+  onGapDetected
 }) {
   const [status, setStatus] = useState('connecting'); // connecting | live | reconnecting | offline
   const [replayedCount, setReplayedCount] = useState(0);
+  const [gapRecoveries, setGapRecoveries] = useState(0);
   const lastSeqRef = useRef(initialSeq);
+  const recoveringGapRef = useRef(false);
   const callbacksRef = useRef({
     onBall,
     onCommentary,
     onChat,
     onLeaderboard,
     onInningsSummary,
-    onSync
+    onSync,
+    onGapDetected
   });
 
   callbacksRef.current = {
@@ -35,7 +39,8 @@ export function useMatchSocket({
     onChat,
     onLeaderboard,
     onInningsSummary,
-    onSync
+    onSync,
+    onGapDetected
   };
 
   useEffect(() => {
@@ -51,6 +56,32 @@ export function useMatchSocket({
     let ws = null;
     let retryTimer = null;
     let attempt = 0;
+
+    async function recoverGap(fromSeq) {
+      if (recoveringGapRef.current) return;
+      recoveringGapRef.current = true;
+      try {
+        const res = await api.getBalls(matchId, fromSeq);
+        const balls = Array.isArray(res?.balls) ? res.balls : [];
+        for (const ball of balls) {
+          if (ball.seq <= lastSeqRef.current) continue;
+          lastSeqRef.current = ball.seq;
+          callbacksRef.current.onBall?.({
+            type: 'ball',
+            seq: ball.seq,
+            matchId,
+            ball,
+            scorecard: ball.snapshot,
+            replayed: true
+          });
+        }
+        setGapRecoveries((c) => c + 1);
+      } catch {
+        // Next WS reconnect will replay cleanly
+      } finally {
+        recoveringGapRef.current = false;
+      }
+    }
 
     function connect() {
       if (closedByUser) return;
@@ -77,7 +108,15 @@ export function useMatchSocket({
           const cb = callbacksRef.current;
 
           if (msg.type === 'ball' && Number.isInteger(msg.seq)) {
-            if (msg.seq <= lastSeqRef.current) return; // Strict dedupe
+            if (msg.seq <= lastSeqRef.current) return; // Strict duplicate suppression
+
+            // Gap detection: if we jumped ahead by >1 ball, backfill missing sequence via REST
+            if (lastSeqRef.current > 0 && msg.seq > lastSeqRef.current + 1) {
+              const missingFrom = lastSeqRef.current;
+              cb.onGapDetected?.({ fromSeq: missingFrom, toSeq: msg.seq });
+              recoverGap(missingFrom);
+            }
+
             lastSeqRef.current = msg.seq;
             cb.onBall?.(msg);
           } else if (msg.type === 'commentary') {
@@ -147,5 +186,7 @@ export function useMatchSocket({
     };
   }, [matchId, enabled]);
 
-  return { status, replayedCount, lastSeqRef };
+  return { status, replayedCount, gapRecoveries, lastSeqRef };
 }
+
+export const useWebSocket = useMatchSocket;

@@ -4,13 +4,20 @@ All results below reflect **actual executed commands** on Node `v22.20.0` (Windo
 
 | Suite | Command | Status | Actual Result |
 |---|---|---|---|
-| Server Unit & Integration (Vitest + Supertest + `mongodb-memory-server`) | `npm --prefix server test` | **PASS** | `5/5` test files passed, **`30/30` tests passed** in `29.59s` |
-| Client Unit Tests (Vitest + React Testing Library) | `npm --prefix client test` | **PASS** | `1/1` test file passed, **`1/1` test passed** (`ScoreHeader.test.jsx`, `106ms`) |
-| Client Production Build (Vite) | `npm --prefix client run build` | **PASS** | Built cleanly in `17.18s` (`1606` modules; JS `248.02 kB` / gzip `75.79 kB`, CSS `22.28 kB` / gzip `4.98 kB`) |
-| Standalone 50-Client WS Load Script | `node server/src/scripts/loadTestWs.js ws://127.0.0.1:4000 50 8500` | **PASS** | `50/50` clients, `3` live balls (`seq 24–26` post-restart), `0` incomplete, `0` duplicates, `0` order errors, **max spread `6.05 ms`** (`5.19`, `4.08`, `6.05 ms`) |
+| Server Unit & Integration (Vitest + Supertest + `mongodb-memory-server`) | `npm --prefix server test` | **PASS** | `6/6` test files passed, **`35/35` tests passed** in `45.29s` |
+| Client Unit Tests (Vitest + React Testing Library) | `npm --prefix client test` | **PASS** | `1/1` test file passed, **`1/1` test passed** (`ScoreHeader.test.jsx`, `98ms`) |
+| Client Production Build (Vite) | `npm --prefix client run build` | **PASS** | Built cleanly in `14.83s` (`1606` modules; JS `248.84 kB` / gzip `76.06 kB`, CSS `22.28 kB` / gzip `4.98 kB`) |
+| Standalone 50-Client WS Load Script | `node server/src/scripts/loadTestWs.js ws://127.0.0.1:4000 50 10000` | **PASS** | `50/50` clients, `4` live balls (`seq 426–429`), `200` samples, `0` incomplete/duplicates/order/socket errors, **latency `p50=2ms`, `p95=3ms`, `p99=4ms`, `max=4ms`**, **max spread `3.45 ms`** (`3.45`, `2.41`, `2.03`, `2.63 ms`) |
 | Playwright E2E Browser Tests | `npm --prefix client run test:e2e` | Pending live server | Specs created in `client/e2e/match-centre.spec.js`; requires live MongoDB Atlas + running server & client |
 
-## Verified Server Test Coverage (`30/30` passing)
+## Verified Server Test Coverage (`35/35` passing)
+
+0. `tests/wsReplay.test.js` (**5/5** — `2677ms`)
+   - Rejects invalid `matchId` and `since` params (`bad!id`, `abc`, `-5`) with close code `1008`
+   - Isolates match-specific subscriptions (`demo` vs `match-b`)
+   - Buffers, sorts, deduplicates, and flushes live events generated **during** replay in strict order
+   - Recovers cleanly across full HTTP + WebSocket server restart (`since=2` → `[3, 4, 5]`)
+   - Delivers live balls with `broadcastAt` metadata to 50 simultaneous clients within 1 second
 
 0. `tests/auth.test.js` (**6/6** — `3004ms`)
    - Signup always assigns `fan`, normalizes email, hashes password with bcrypt, and never exposes `passwordHash`
