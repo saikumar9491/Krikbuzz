@@ -21,7 +21,9 @@
 - Live 2-instance Redis Pub/Sub test not executed locally (`REDIS_URL` unset).
 
 ## Latest Verified Results
-- Server (`npm --prefix server test`): **12/12 files, 65/65 passed (`0` skipped)**, `55.17s` — includes `predictionConcurrency.test.js` (`5/5` deterministic barriers), `aiLiveGemini.test.js` (`5/5` live Gemini), `aiSustainability.test.js` (`3/3`)
+- Server (`npm --prefix server test`): **13/13 files, 69/69 passed (`0` skipped)**, `68.42s` — includes `g1MultiInstance.test.js` (`4/4` in-memory Redis broker), `predictionConcurrency.test.js` (`5/5` barriers), `aiLiveGemini.test.js` (`5/5` live Gemini)
+- Bonus Playwright E2E (`e2e/bonus-pwa-voice.spec.js`): **3/3 passed** (`6.9s`: PWA manifest, offline cached scorecard, Voice Ask AI → live Gemini)
+- Honest bonus gaps: real external Redis daemon not installed (`6379` closed); wicket alerts use in-tab `Notification` API only (not full VAPID background Web Push)
 - Client (`npm --prefix client test`): **2/2 files, 2/2 passed**, `12.29s`
 - Client Build (`npm --prefix client run build`): **PASS**, `10.84s` (`269.04 kB` JS / `80.15 kB` gzip)
 - Live 50-Client WS Load Test: **PASS**, `p50=2ms`, `p95=3ms`, `p99=4ms`, `max=4ms`, max spread `3.45ms`

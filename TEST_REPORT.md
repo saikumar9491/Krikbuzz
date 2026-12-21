@@ -43,7 +43,8 @@
 
 | Suite | Command | Status | Actual Measured Result |
 |---|---|---|---|
-| Server Unit & Integration | `npm --prefix server test` | **PASS** | **`12/12` files, `65/65` passed (`0` skipped)** in `55.17s` — includes `predictionConcurrency.test.js` (`5/5` barrier tests), `aiLiveGemini.test.js` (`5/5` live Gemini), and `aiSustainability.test.js` (`3/3`) |
+| Server Unit & Integration | `npm --prefix server test` | **PASS** | **`13/13` files, `69/69` passed (`0` skipped)** in `68.42s` — includes `g1MultiInstance.test.js` (`4/4` broker-simulated), `predictionConcurrency.test.js` (`5/5` barriers), `aiLiveGemini.test.js` (`5/5` live Gemini), and `aiSustainability.test.js` (`3/3`) |
+| Bonus Playwright E2E (PWA + Voice) | `npm --prefix client run test:e2e -- e2e/bonus-pwa-voice.spec.js` | **PASS** | **`3/3` passed** (`6.9s`: manifest JSON, cached offline scorecard on API abort, Voice Ask AI → live Gemini `Source: ai`) |
 | Client Unit Tests | `npm --prefix client test` | **PASS** | `2/2` files, **`2/2` passed** in `12.29s` |
 | Client Production Build | `npm --prefix client run build` | **PASS** | `1611` modules built in `10.84s` (JS `269.04 kB` / gzip `80.15 kB`, CSS `28.03 kB` / gzip `5.90 kB`) |
 | 50-Client Live WS Load Test | `node server/src/scripts/loadTestWs.js ws://127.0.0.1:4000 50 10000` | **PASS** | `50/50` clients, `4` live balls (`seq 426–429`), `200` samples, `0` incomplete / duplicates / order / socket errors, **`p50=2ms`, `p95=3ms`, `p99=4ms`, `max=4ms`**, max spread **`3.45ms`** |

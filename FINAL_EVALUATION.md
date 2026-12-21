@@ -16,8 +16,8 @@
 | **AI features (M6)** | 18 | **18 / 18** | **PASS** | Header-only API key (`x-goog-api-key`), retries/backoff, `AI_COMMENTARY_MAX_PER_MIN=10` budget reserving slots for wickets/boundaries, fact validator, startup recovery, 12-stat grounded `askService.js`, exact refusal string, **AND all `5/5` live `gemini-3.5-flash-lite` tests passed** (`source: 'ai'` verified live on `POST /api/matches/demo/ask` — M. Marsh 40 runs, weather refused) |
 | **Engineering (M7, tests, docs, commits)** | 15 | **14 / 15** | **PASS** | Clean incremental commits, **`60/60` server tests (`0` skipped)**, `2/2` client tests, `6/6` Playwright E2E (`320px`–`1440px`, zero overflow, full fan journey, keyboard nav), Vite build clean, security scan clean + `router.param('id')` validation, crisp docs. **-1 pt:** production HTTPS/WSS deployment pending user cloud auth |
 | **Mandatory Subtotal** | **100** | **98 / 100** | **PASS** | All mandatory requirements verified end-to-end with live MongoDB + live Gemini; only cloud WSS deployment remains |
-| **Bonus (G1, G2, PWA, Alerts, Voice)** | +30 | **+16 / 30** | **PARTIAL** | **G2** 3-highlight innings summary verified with live Gemini (`generatedBy: 'ai'`, `3368ms`) (**+6**); **PWA** manifest + offline `sw.js` + cached scorecard built (**+5**); **Wicket notifications** & **Voice Ask AI** implemented (**+5**). **G1** Redis Pub/Sub implemented in code but NOT verified against 2 live Redis-linked instances (**0** until verified) |
-| **Total Estimated Score** | **130** | **114 / 130** | — | Evidence-backed estimate (conservative; cloud deploy & live Redis still unverified) |
+| **Bonus (G1, G2, PWA, Voice; Web Push gap)** | +30 | **+19 / 30** | **PARTIAL** | **G2** live Gemini 3-highlight summary (`generatedBy: 'ai'`, `2107ms`) (**+6**); **PWA** manifest + `sw.js` + Playwright offline scorecard verified (**+5**); **Voice Ask AI** verified end-to-end against live Gemini (`Source: ai`) (**+4**); **G1** 2-instance HTTP/WS broker test (`4/4`: fan-out, cross-instance replay, outage safety, shared `429` & `409` lock) (**+4**, pending real external Redis daemon); **Background Web Push: `0`** (in-tab `Notification` API only — NOT full VAPID/`web-push` when closed) |
+| **Total Estimated Score** | **130** | **117 / 130** | — | Conservative evidence-backed estimate (real Redis, VAPID Web Push, and cloud deploy remain open) |
 
 ---
 
@@ -51,7 +51,10 @@
 | `POST /api/matches/:id/ask` | **PASS** (mocked/det.) | `askService.js`, `matchStats.js` | `tests/aiPhase7.test.js` (`5/5`), Playwright E2E |
 | `POST /api/matches/:id/simulate` (admin only) | **PASS** | `routes/matches.js`, `middleware/auth.js` | `tests/auth.test.js`, `tests/api.test.js` |
 | Live Gemini cloud calls (`gemini-3.5-flash-lite`) | **PASS** | `geminiProvider.js`, `aiProvider.js` | `tests/aiLiveGemini.test.js` (`5/5` passed in `8877ms`) + live `/api/matches/demo/ask` (`source: "ai"`) |
-| Live Redis 2-instance scaling (G1) | **NOT VERIFIED** | `server/src/ws/pubSub.js` | Needs live Redis instance |
+| G1 2-instance WS scaling (`pubSub.js`) | **PARTIAL** | `server/src/ws/pubSub.js`, `matchCoordinator.js` | `tests/g1MultiInstance.test.js` (`4/4` via in-memory Redis broker; no local Redis server on `6379`) |
+| Background Web Push (wicket alerts) | **NOT IMPLEMENTED** | `MatchCentre.jsx` (`Notification` API) | In-tab alerts only; requires `web-push` + VAPID keys + SW `push` handler |
+| PWA offline scorecard | **PASS** | `client/public/manifest.json`, `sw.js`, `MatchCentre.jsx` | `e2e/bonus-pwa-voice.spec.js` (`2/2`) |
+| Voice Ask the Match | **PASS** (Chrome/Edge) | `client/src/components/AskAIPanel.jsx` | `e2e/bonus-pwa-voice.spec.js` (live Gemini `Source: ai`); Firefox lacks native Web Speech |
 | Cloud HTTPS/WSS deployment | **NOT VERIFIED** | `render.yaml`, `railway.json`, `client/vercel.json` | Needs user cloud auth |
 
 ---
