@@ -7,7 +7,9 @@ import { createInitialMatchData } from '../engine/scoringEngine.js';
 import { getBallsSince, getMatchDetail, listMatches } from '../services/matchService.js';
 import { getUserPredictions, submitPrediction } from '../services/predictionService.js';
 import { getMatchLeaderboard } from '../services/leaderboardService.js';
-import { notFound, tooManyRequests } from '../utils/errors.js';
+import { badRequest, notFound, tooManyRequests } from '../utils/errors.js';
+
+const MATCH_ID_PATTERN = /^[a-zA-Z0-9_-]{1,64}$/;
 
 const predictionSchema = z.object({
   innings: z.coerce.number().int().min(1).max(2),
@@ -57,6 +59,14 @@ export function createMatchesRouter({
   askRateLimiter
 }) {
   const router = Router();
+
+  // Reject malformed or injection-like match IDs before querying MongoDB
+  router.param('id', (_req, _res, next, id) => {
+    if (!MATCH_ID_PATTERN.test(String(id || ''))) {
+      return next(badRequest('Invalid match ID format'));
+    }
+    return next();
+  });
 
   // GET /api/matches
   router.get(

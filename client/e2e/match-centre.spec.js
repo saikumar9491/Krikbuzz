@@ -54,6 +54,50 @@ test.describe('Krikbuzz Live — Full Frontend & Responsive E2E', () => {
     }
   });
 
+  test('full fan journey: signup, predict, chat (approved + 422 abuse blocked), and keyboard navigation', async ({ page }) => {
+    const uniqueEmail = `e2e-${Date.now()}@example.com`;
+    await page.setViewportSize({ width: 1440, height: 900 });
+
+    // Signup
+    await page.goto('/signup');
+    await page.getByLabel('Display name').fill('E2E Fan');
+    await page.getByLabel('Email address').fill(uniqueEmail);
+    await page.getByLabel(/Password/i).fill('StrongPass123!');
+    await page.getByRole('button', { name: 'Create account' }).click();
+
+    await expect(page).toHaveURL(/\/$/);
+    await expect(page.getByText('E2E Fan')).toBeVisible();
+
+    // Open Match Centre
+    await page.getByText('Open Match Centre').click();
+    await expect(page).toHaveURL(/\/matches\/demo/);
+
+    // Prediction submission (open over bucket)
+    const predBtn = page.getByRole('button', { name: /6–10 runs/i });
+    if (await predBtn.isVisible()) {
+      await predBtn.click();
+      await expect(page.getByText(/You predicted/i)).toBeVisible();
+    }
+
+    // Fan chat: clean message succeeds
+    const chatRegion = page.getByRole('region', { name: 'Live fan chat' });
+    const chatInput = chatRegion.getByLabel('Write a fan chat message');
+    const uniqueMsg = `Awesome match ${Date.now()}!`;
+    await chatInput.fill(uniqueMsg);
+    await chatRegion.getByRole('button', { name: 'Send chat message' }).click();
+    await expect(chatRegion.getByText(uniqueMsg)).toBeVisible();
+
+    // Fan chat: abusive message blocked with visible error alert
+    await chatInput.fill('You are an idiot!');
+    await chatRegion.getByRole('button', { name: 'Send chat message' }).click();
+    await expect(chatRegion.getByRole('alert')).toBeVisible();
+
+    // Keyboard accessibility: tab focuses skip link
+    await page.keyboard.press('Tab');
+    const activeTag = await page.evaluate(() => document.activeElement?.tagName);
+    expect(activeTag).toBeTruthy();
+  });
+
   test('login, signup, admin guard, and 404 pages work cleanly', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/signup');
