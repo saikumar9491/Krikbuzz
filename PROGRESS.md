@@ -28,9 +28,9 @@
 - Live Gemini API calls and 2-instance Redis Pub/Sub scaling have not been exercised against cloud credentials in this environment.
 
 ## Test Results (Latest Verified)
-- Server (`npm --prefix server test`): **6/6 files, 35/35 tests passed** (`45.29s`) — includes `wsReplay.test.js` (`5/5`), `auth.test.js` (`6/6`), `scoringEngine.test.js` (`11/11`), `simulatorRecovery.test.js` (`3/3`), `api.test.js` (`9/9`), `aiNonBlocking.test.js` (`1/1`)
-- Client (`npm --prefix client test`): **1/1 file, 1/1 test passed** (`11.09s`)
-- Client Build (`npm --prefix client run build`): **Success** (`14.83s`, `248.84 kB` JS / `76.06 kB` gzip)
+- Server (`npm --prefix server test`): **7/7 files, 40/40 tests passed** (`49.41s`) — includes `predictions.test.js` (`5/5`), `wsReplay.test.js` (`5/5`), `auth.test.js` (`6/6`), `scoringEngine.test.js` (`11/11`), `simulatorRecovery.test.js` (`3/3`), `api.test.js` (`9/9`), `aiNonBlocking.test.js` (`1/1`)
+- Client (`npm --prefix client test`): **1/1 file, 1/1 test passed** (`12.15s`)
+- Client Build (`npm --prefix client run build`): **Success** (`10.58s`, `249.47 kB` JS / `76.20 kB` gzip)
 - Live `GET http://127.0.0.1:4000/api/health`: **200 OK**, exact `{"status":"ok"}`
 - Live `GET http://localhost:5173/`: **200 OK**
 - Live 50-client WS Load Test (`loadTestWs.js`, `200` samples across `seq 426–429`): **PASS**, `0` incomplete/duplicates/order/socket errors, **`p50=2ms`, `p95=3ms`, `p99=4ms`, `max=4ms`**, **max fan-out spread `3.45 ms`**

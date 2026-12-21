@@ -16,7 +16,8 @@ export function useMatchSocket({
   onLeaderboard,
   onInningsSummary,
   onSync,
-  onGapDetected
+  onGapDetected,
+  onPredictionEvent
 }) {
   const [status, setStatus] = useState('connecting'); // connecting | live | reconnecting | offline
   const [replayedCount, setReplayedCount] = useState(0);
@@ -30,7 +31,8 @@ export function useMatchSocket({
     onLeaderboard,
     onInningsSummary,
     onSync,
-    onGapDetected
+    onGapDetected,
+    onPredictionEvent
   });
 
   callbacksRef.current = {
@@ -40,7 +42,8 @@ export function useMatchSocket({
     onLeaderboard,
     onInningsSummary,
     onSync,
-    onGapDetected
+    onGapDetected,
+    onPredictionEvent
   };
 
   useEffect(() => {
@@ -127,6 +130,12 @@ export function useMatchSocket({
             cb.onLeaderboard?.(msg);
           } else if (msg.type === 'innings_summary') {
             cb.onInningsSummary?.(msg);
+          } else if (
+            msg.type === 'prediction_open' ||
+            msg.type === 'prediction_locked' ||
+            msg.type === 'prediction_result'
+          ) {
+            cb.onPredictionEvent?.(msg);
           } else if (msg.type === 'sync') {
             if (msg.lastSeq > lastSeqRef.current) {
               lastSeqRef.current = msg.lastSeq;

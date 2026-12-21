@@ -95,10 +95,20 @@ export async function getUserPredictions(matchId, userId, limit = 30) {
 }
 
 /**
- * Idempotently settles all pending predictions for a completed over.
- * Atomic `settled: false -> true` flip on OverSummary guarantees double-scoring is impossible.
+ * Idempotently settles all pending predictions for an over.
+ * - Atomic `settled: false -> true` flip on OverSummary guarantees double-scoring is impossible.
+ * - Policy for incomplete overs (innings ended via all-out or chase with legalBalls < 6):
+ *   pending predictions for that over are VOIDED (`status: 'void'`, `0` points, excluded from leaderboard).
  */
-export async function settleCompletedOver({ matchId, cycleNumber, innings, over, runs, bucket }) {
+export async function settleCompletedOver({
+  matchId,
+  cycleNumber,
+  innings,
+  over,
+  runs,
+  bucket,
+  legalBalls = 6
+}) {
   const claimed = await OverSummary.findOneAndUpdate(
     { matchId, cycleNumber, innings, over, settled: false },
     { $set: { settled: true, settledAt: new Date() } },
@@ -106,7 +116,7 @@ export async function settleCompletedOver({ matchId, cycleNumber, innings, over,
   );
 
   if (!claimed) {
-    return { alreadySettled: true, settledCount: 0, leaderboard: null };
+    return { alreadySettled: true, settledCount: 0, voided: false, results: [], leaderboard: null };
   }
 
   const pendingPredictions = await Prediction.find({
@@ -118,10 +128,56 @@ export async function settleCompletedOver({ matchId, cycleNumber, innings, over,
   });
 
   if (pendingPredictions.length === 0) {
-    return { alreadySettled: false, settledCount: 0, leaderboard: null };
+    return {
+      alreadySettled: false,
+      settledCount: 0,
+      voided: legalBalls < 6,
+      results: [],
+      leaderboard: null
+    };
   }
 
   const now = new Date();
+  const isIncompleteOver = legalBalls < 6;
+  const results = [];
+
+  if (isIncompleteOver) {
+    for (const pred of pendingPredictions) {
+      const updated = await Prediction.findOneAndUpdate(
+        { _id: pred._id, status: 'pending' },
+        {
+          $set: {
+            status: 'void',
+            actualRuns: runs,
+            actualBucket: bucket,
+            pointsAwarded: 0,
+            settledAt: now
+          }
+        },
+        { new: true }
+      );
+      if (!updated) continue;
+      results.push({
+        userId: String(pred.userId),
+        userName: pred.userName,
+        predictedBucket: pred.bucket,
+        actualRuns: runs,
+        actualBucket: bucket,
+        status: 'void',
+        pointsAwarded: 0
+      });
+    }
+
+    const leaderboard = await getMatchLeaderboard(matchId);
+    return {
+      alreadySettled: false,
+      settledCount: results.length,
+      voided: true,
+      results,
+      leaderboard
+    };
+  }
+
   for (const pred of pendingPredictions) {
     const points = scorePredictionBucket(pred.bucket, bucket);
     const exactInc = points === 10 ? 1 : 0;
@@ -157,12 +213,24 @@ export async function settleCompletedOver({ matchId, cycleNumber, innings, over,
       },
       { upsert: true, new: true }
     );
+
+    results.push({
+      userId: String(pred.userId),
+      userName: pred.userName,
+      predictedBucket: pred.bucket,
+      actualRuns: runs,
+      actualBucket: bucket,
+      status: 'scored',
+      pointsAwarded: points
+    });
   }
 
   const leaderboard = await getMatchLeaderboard(matchId);
   return {
     alreadySettled: false,
-    settledCount: pendingPredictions.length,
+    settledCount: results.length,
+    voided: false,
+    results,
     leaderboard
   };
 }

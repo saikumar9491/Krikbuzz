@@ -202,6 +202,34 @@ export function MatchCentre() {
     });
   }, []);
 
+  const handlePredictionEvent = useCallback(
+    (msg) => {
+      if (msg.type === 'prediction_result' && user) {
+        api
+          .getMyPredictions(matchId)
+          .then((res) => setMyPredictions(res.predictions || []))
+          .catch(() => {});
+      }
+      if (msg.type === 'prediction_open') {
+        setMatch((prev) =>
+          prev
+            ? {
+                ...prev,
+                predictionWindow: {
+                  ...(prev.predictionWindow || {}),
+                  cycleNumber: msg.cycleNumber,
+                  innings: msg.innings,
+                  openOver: msg.over,
+                  status: 'open'
+                }
+              }
+            : prev
+        );
+      }
+    },
+    [matchId, user]
+  );
+
   const { status: wsStatus, replayedCount } = useMatchSocket({
     matchId,
     initialSeq: lastSeq,
@@ -210,7 +238,8 @@ export function MatchCentre() {
     onCommentary: handleCommentary,
     onChat: handleChat,
     onLeaderboard: handleLeaderboard,
-    onInningsSummary: handleInningsSummary
+    onInningsSummary: handleInningsSummary,
+    onPredictionEvent: handlePredictionEvent
   });
 
   return (

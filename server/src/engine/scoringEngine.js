@@ -522,11 +522,14 @@ export function applyDelivery(matchDoc, rawDelivery = null, options = {}) {
 }
 
 export function computePredictionWindow(matchDoc) {
+  const openOver = (matchDoc.startedOver || 0) + 1;
+  const oversPerInnings = matchDoc.oversPerInnings || 20;
   return {
     cycleNumber: matchDoc.cycleNumber || 1,
     innings: matchDoc.innings || 1,
-    openOver: (matchDoc.startedOver || 0) + 1,
+    openOver,
     lockedUpToOver: matchDoc.startedOver || 0,
-    oversPerInnings: matchDoc.oversPerInnings || 20
+    status: openOver <= oversPerInnings ? 'open' : 'closed',
+    oversPerInnings
   };
 }

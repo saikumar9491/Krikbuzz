@@ -147,6 +147,10 @@ export function PredictionPanel({ matchId, match, myPredictions = [], onPredicti
                   >
                     +{p.pointsAwarded} ({p.actualRuns}r)
                   </span>
+                ) : p.status === 'void' ? (
+                  <span className="text-[10px] text-slate-400 font-medium">
+                    Void (incomplete over)
+                  </span>
                 ) : (
                   <span className="text-[10px] text-amber-300 inline-flex items-center gap-1">
                     <Sparkles className="w-3 h-3" aria-hidden="true" />

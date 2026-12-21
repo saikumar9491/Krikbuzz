@@ -4,13 +4,20 @@ All results below reflect **actual executed commands** on Node `v22.20.0` (Windo
 
 | Suite | Command | Status | Actual Result |
 |---|---|---|---|
-| Server Unit & Integration (Vitest + Supertest + `mongodb-memory-server`) | `npm --prefix server test` | **PASS** | `6/6` test files passed, **`35/35` tests passed** in `45.29s` |
-| Client Unit Tests (Vitest + React Testing Library) | `npm --prefix client test` | **PASS** | `1/1` test file passed, **`1/1` test passed** (`ScoreHeader.test.jsx`, `98ms`) |
-| Client Production Build (Vite) | `npm --prefix client run build` | **PASS** | Built cleanly in `14.83s` (`1606` modules; JS `248.84 kB` / gzip `76.06 kB`, CSS `22.28 kB` / gzip `4.98 kB`) |
+| Server Unit & Integration (Vitest + Supertest + `mongodb-memory-server`) | `npm --prefix server test` | **PASS** | `7/7` test files passed, **`40/40` tests passed** in `49.41s` |
+| Client Unit Tests (Vitest + React Testing Library) | `npm --prefix client test` | **PASS** | `1/1` test file passed, **`1/1` test passed** (`ScoreHeader.test.jsx`, `88ms`) |
+| Client Production Build (Vite) | `npm --prefix client run build` | **PASS** | Built cleanly in `10.58s` (`1606` modules; JS `249.47 kB` / gzip `76.20 kB`, CSS `22.28 kB` / gzip `4.98 kB`) |
 | Standalone 50-Client WS Load Script | `node server/src/scripts/loadTestWs.js ws://127.0.0.1:4000 50 10000` | **PASS** | `50/50` clients, `4` live balls (`seq 426–429`), `200` samples, `0` incomplete/duplicates/order/socket errors, **latency `p50=2ms`, `p95=3ms`, `p99=4ms`, `max=4ms`**, **max spread `3.45 ms`** (`3.45`, `2.41`, `2.03`, `2.63 ms`) |
 | Playwright E2E Browser Tests | `npm --prefix client run test:e2e` | Pending live server | Specs created in `client/e2e/match-centre.spec.js`; requires live MongoDB Atlas + running server & client |
 
-## Verified Server Test Coverage (`35/35` passing)
+## Verified Server Test Coverage (`40/40` passing)
+
+0. `tests/predictions.test.js` (**5/5** — `7509ms`)
+   - Unauthorized requests (`401`) and invalid buckets (`400`) rejected
+   - 5 concurrent duplicate submissions → single `201` + four `409`s; locks immediately after illegal first delivery (**wide**); upcoming over remains open
+   - Exact (`10`), adjacent (`3`), non-adjacent (`0`) scoring including extras (wide + no-ball + runs = `12`, bucket `'11+'`); repeated settlement is strictly idempotent (`alreadySettled: true`)
+   - **Incomplete over policy verified:** chase victory on ball 1 of innings 2 over 1 voids prediction (`status: "void"`, `0` points); match-cycle rollover allows fresh over 1 prediction in cycle 2
+   - Broadcasts `prediction_locked`, `prediction_open`, `prediction_result`, and `leaderboard` WS events
 
 0. `tests/wsReplay.test.js` (**5/5** — `2677ms`)
    - Rejects invalid `matchId` and `since` params (`bad!id`, `abc`, `-5`) with close code `1008`

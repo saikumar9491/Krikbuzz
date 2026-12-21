@@ -74,6 +74,7 @@ export function createMatchSimulator({
         }
       }
 
+      const prevStartedOver = match.startedOver || 0;
       const expectedPrevSeq = match.lastSeq || 0;
       const result = applyDelivery(match.toObject(), deliveryOverride, options);
 
@@ -141,13 +142,23 @@ export function createMatchSimulator({
         );
       }
 
+      const overJustLocked =
+        result.ballData.over > prevStartedOver && !result.inningsEnded;
+
       // 4. Broadcast ball IMMEDIATELY after persistence (never blocked by AI)
       try {
         onBallPersisted({
           matchId,
           ball,
           match: updatedMatch.toObject(),
-          predictionWindow: result.predictionWindow
+          predictionWindow: {
+            ...result.predictionWindow,
+            status:
+              result.predictionWindow.openOver <= result.predictionWindow.oversPerInnings
+                ? 'open'
+                : 'closed'
+          },
+          overJustLocked
         });
       } catch (err) {
         console.error('[simulator] onBallPersisted error:', err?.message || err);

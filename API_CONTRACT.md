@@ -120,10 +120,13 @@ Roles: `"fan"` (default on signup) and `"admin"` (provisioned server-side via se
   - Wait: let's be crystal clear and document exact semantics in `API_CONTRACT.md` and expose `predictionWindow: { innings, openOver, cycleNumber }` on `GET /api/matches/:id` and in WS events so clients always know which over is open!
   - Exact rule: an over is **open** strictly before its first delivery is recorded (`over > startedOver` within the active innings, or `over >= 1` for a future innings). Once any ball for `(cycleNumber, innings, over)` exists, predictions for that over return **409 Conflict** (`"Predictions for this over are locked"`).
 - Duplicate prediction for the same `(matchId, userId, cycleNumber, innings, over)` returns **409 Conflict**.
-- Scoring on over completion:
+- Scoring on over completion (`legalBalls === 6`):
   - Exact bucket match: **+10 points**
   - Adjacent bucket (`0-5`↔`6-10`, `6-10`↔`11+`): **+3 points**
   - Otherwise: **0 points**
+- **Incomplete-over policy:** If an innings ends before an over completes (`legalBalls < 6`, due to all-out or a successful chase), pending predictions for that over are **voided** (`status: "void"`, `0` points, excluded from leaderboard `totalScored`).
+- **Leaderboard calculation:** Computed deterministically directly from persisted `status: "scored"` predictions with tie-breaking: `points DESC`, `exactHits DESC`, `adjacentHits DESC`, `totalScored ASC`, `name ASC`, `userId ASC`.
+- **WebSocket lifecycle events:** `prediction_locked`, `prediction_open`, `prediction_result`, and `leaderboard`.
 - **201 Created** → `{ "prediction": { ... } }`
 
 ### 9. Match Predictions for Current User (helper)

@@ -85,7 +85,7 @@ export async function createServerInstance(overrides = {}) {
 
   const simulator = createMatchSimulator({
     env,
-    onBallPersisted: ({ matchId, ball, match, predictionWindow }) => {
+    onBallPersisted: ({ matchId, ball, match, predictionWindow, overJustLocked }) => {
       // Broadcast immediately after MongoDB commit — AI never blocks the live feed
       wsHubRef.current?.broadcastBall({
         matchId,
@@ -93,6 +93,26 @@ export async function createServerInstance(overrides = {}) {
         scorecard: match.scorecard,
         predictionWindow
       });
+
+      if (overJustLocked) {
+        wsHubRef.current?.broadcast(matchId, {
+          type: 'prediction_locked',
+          matchId,
+          cycleNumber: ball.cycleNumber,
+          innings: ball.innings,
+          over: ball.over
+        });
+        if (predictionWindow.openOver <= predictionWindow.oversPerInnings) {
+          wsHubRef.current?.broadcast(matchId, {
+            type: 'prediction_open',
+            matchId,
+            cycleNumber: predictionWindow.cycleNumber,
+            innings: predictionWindow.innings,
+            over: predictionWindow.openOver
+          });
+        }
+      }
+
       commentaryService.enqueueBallCommentary(matchId, ball);
     },
     onOverCompleted: async ({ matchId, overSummary }) => {
@@ -102,8 +122,23 @@ export async function createServerInstance(overrides = {}) {
         innings: overSummary.innings,
         over: overSummary.over,
         runs: overSummary.runs,
-        bucket: overSummary.bucket
+        bucket: overSummary.bucket,
+        legalBalls: overSummary.legalBalls
       });
+
+      if (settled.results?.length > 0) {
+        wsHubRef.current?.broadcast(matchId, {
+          type: 'prediction_result',
+          matchId,
+          cycleNumber: overSummary.cycleNumber,
+          innings: overSummary.innings,
+          over: overSummary.over,
+          status: settled.voided ? 'void' : 'scored',
+          actualRuns: overSummary.runs,
+          actualBucket: overSummary.bucket,
+          results: settled.results
+        });
+      }
 
       if (settled.leaderboard) {
         wsHubRef.current?.broadcast(matchId, {
