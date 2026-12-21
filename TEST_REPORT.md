@@ -6,10 +6,10 @@ All results below reflect **actual executed commands** on Node `v22.20.0` (Windo
 |---|---|---|---|
 | Server Unit & Integration (Vitest + Supertest + `mongodb-memory-server`) | `npm --prefix server test` | **PASS** | `9/9` active files passed (`1` live Gemini suite skipped — no `GEMINI_API_KEY`), **`52/52` tests passed** in `35.69s` |
 | Live Google Gemini Provider Integration | `tests/aiLiveGemini.test.js` | **SKIPPED** | Skipped cleanly because `GEMINI_API_KEY` is not configured locally |
-| Client Unit Tests (Vitest + React Testing Library) | `npm --prefix client test` | **PASS** | `2/2` test files passed, **`2/2` tests passed** (`ScoreHeader.test.jsx` + `FanChatPanel.test.jsx`, `4.83s`) |
-| Client Production Build (Vite) | `npm --prefix client run build` | **PASS** | Built cleanly in `9.30s` (`1606` modules; JS `249.96 kB` / gzip `76.34 kB`, CSS `22.62 kB` / gzip `5.03 kB`) |
+| Client Unit Tests (Vitest + React Testing Library) | `npm --prefix client test` | **PASS** | `2/2` test files passed, **`2/2` tests passed** (`ScoreHeader.test.jsx` + `FanChatPanel.test.jsx`, `6.40s`) |
+| Client Production Build (Vite) | `npm --prefix client run build` | **PASS** | Built cleanly in `8.55s` (`1611` modules; JS `269.04 kB` / gzip `80.15 kB`, CSS `28.03 kB` / gzip `5.90 kB`) |
 | Standalone 50-Client WS Load Script | `node server/src/scripts/loadTestWs.js ws://127.0.0.1:4000 50 10000` | **PASS** | `50/50` clients, `4` live balls (`seq 426–429`), `200` samples, `0` incomplete/duplicates/order/socket errors, **latency `p50=2ms`, `p95=3ms`, `p99=4ms`, `max=4ms`**, **max spread `3.45 ms`** (`3.45`, `2.41`, `2.03`, `2.63 ms`) |
-| Playwright E2E Browser Tests | `npm --prefix client run test:e2e` | Pending live server | Specs created in `client/e2e/match-centre.spec.js`; requires live MongoDB Atlas + running server & client |
+| E2E Browser Tests (Playwright Chromium) | `npm --prefix client run test:e2e` | **PASS** | **`5/5` passed** in `7.0s` against live `localhost:5173` + `4000` (landing→match centre, Ask AI live reply, mobile 5 tabs, **zero horizontal overflow at `320px`, `375px`, `390px`, `768px`, `1024px`, `1440px`**, login/signup/admin-guard/404) |
 
 ## Verified Server Test Coverage (`52/52` passing, `1` live-key suite skipped)
 

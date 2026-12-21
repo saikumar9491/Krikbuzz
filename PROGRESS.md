@@ -29,8 +29,9 @@
 
 ## Test Results (Latest Verified)
 - Server (`npm --prefix server test`): **9/9 active files, 52/52 tests passed** (`1` live Gemini suite skipped — no `GEMINI_API_KEY`), `35.69s`
-- Client (`npm --prefix client test`): **2/2 files, 2/2 tests passed** (`4.83s`) — `ScoreHeader.test.jsx`, `FanChatPanel.test.jsx`
-- Client Build (`npm --prefix client run build`): **Success** (`9.30s`, `249.96 kB` JS / `76.34 kB` gzip)
+- Client (`npm --prefix client test`): **2/2 files, 2/2 tests passed** (`6.40s`) — `ScoreHeader.test.jsx`, `FanChatPanel.test.jsx`
+- Client Build (`npm --prefix client run build`): **Success** (`8.55s`, `269.04 kB` JS / `80.15 kB` gzip, `28.03 kB` CSS / `5.90 kB` gzip)
+- Playwright E2E (`npm --prefix client run test:e2e`): **5/5 passed** (`7.0s`, Chromium — zero horizontal overflow at `320px`, `375px`, `390px`, `768px`, `1024px`, `1440px`; landing, live Match Centre, Ask AI, mobile 5 tabs, login/signup/admin/404)
 - Live `GET http://127.0.0.1:4000/api/health`: **200 OK**, exact `{"status":"ok"}`
 - Live `GET http://localhost:5173/`: **200 OK**
 - Live 50-client WS Load Test (`loadTestWs.js`, `200` samples across `seq 426–429`): **PASS**, `0` incomplete/duplicates/order/socket errors, **`p50=2ms`, `p95=3ms`, `p99=4ms`, `max=4ms`**, **max fan-out spread `3.45 ms`**

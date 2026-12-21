@@ -5,14 +5,18 @@
 @layer base {
   html {
     scroll-behavior: smooth;
+    overflow-x: hidden;
   }
 
   body {
-    @apply bg-pitch-950 text-slate-100 font-sans;
+    background-color: #0B1120;
+    color: #F8FAFC;
+    overflow-x: hidden;
+    @apply font-sans antialiased;
   }
 
   :focus-visible {
-    @apply outline-none ring-2 ring-turf-400 ring-offset-2 ring-offset-pitch-950;
+    @apply outline-none ring-2 ring-turf-500 ring-offset-2 ring-offset-pitch-950;
   }
 }
 
@@ -31,4 +35,17 @@
 
 .scrollbar-thin::-webkit-scrollbar-thumb {
   @apply bg-pitch-700 rounded-full;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
