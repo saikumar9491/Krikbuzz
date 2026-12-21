@@ -51,9 +51,33 @@ const ballSchema = new mongoose.Schema(
     }
   },
   {
-    timestamps: true
+    timestamps: true,
+    toJSON: { virtuals: true },
+    toObject: { virtuals: true }
   }
 );
+
+ballSchema.virtual('matchCycle').get(function () {
+  return this.cycleNumber;
+});
+ballSchema.virtual('deliveryNumber').get(function () {
+  return this.ballInOver;
+});
+ballSchema.virtual('batterRuns').get(function () {
+  return this.runsOffBat;
+});
+ballSchema.virtual('extrasType').get(function () {
+  return this.extras?.type ?? 'none';
+});
+ballSchema.virtual('dismissalType').get(function () {
+  return this.wicketType ?? null;
+});
+ballSchema.virtual('commentaryStatus').get(function () {
+  return this.aiCommentary ? 'ready' : 'pending';
+});
+ballSchema.virtual('timestamp').get(function () {
+  return this.createdAt;
+});
 
 ballSchema.index({ matchId: 1, seq: 1 }, { unique: true });
 ballSchema.index({ matchId: 1, cycleNumber: 1, innings: 1, over: 1 });

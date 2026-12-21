@@ -25,8 +25,19 @@ const predictionSchema = new mongoose.Schema(
     pointsAwarded: { type: Number, default: 0 },
     settledAt: { type: Date, default: null }
   },
-  { timestamps: true }
+  {
+    timestamps: true,
+    toJSON: { virtuals: true },
+    toObject: { virtuals: true }
+  }
 );
+
+predictionSchema.virtual('matchCycle').get(function () {
+  return this.cycleNumber;
+});
+predictionSchema.virtual('points').get(function () {
+  return this.pointsAwarded;
+});
 
 // Guarantees at most one prediction per fan per over in a given match cycle & innings
 predictionSchema.index(

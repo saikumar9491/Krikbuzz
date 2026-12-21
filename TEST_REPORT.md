@@ -4,15 +4,22 @@ All results below reflect **actual executed commands** on Node `v22.20.0` (Windo
 
 | Suite | Command | Status | Actual Result |
 |---|---|---|---|
-| Server Unit & Integration (Vitest + Supertest + `mongodb-memory-server`) | `npm --prefix server test` | **PASS** | `3/3` test files passed, **`18/18` tests passed** in `16.11s` |
+| Server Unit & Integration (Vitest + Supertest + `mongodb-memory-server`) | `npm --prefix server test` | **PASS** | `4/4` test files passed, **`24/24` tests passed** in `20.76s` |
 | Client Unit Tests (Vitest + React Testing Library) | `npm --prefix client test` | **PASS** | `1/1` test file passed, **`1/1` test passed** (`ScoreHeader.test.jsx`, `106ms`) |
 | Client Production Build (Vite) | `npm --prefix client run build` | **PASS** | Built cleanly in `17.18s` (`1606` modules; JS `248.02 kB` / gzip `75.79 kB`, CSS `22.28 kB` / gzip `4.98 kB`) |
 | Standalone 50-Client WS Load Script | `node server/src/scripts/loadTestWs.js ws://127.0.0.1:4000 50 8500` | **PASS** | `50/50` clients, `3` live balls (`seq 24–26` post-restart), `0` incomplete, `0` duplicates, `0` order errors, **max spread `6.05 ms`** (`5.19`, `4.08`, `6.05 ms`) |
 | Playwright E2E Browser Tests | `npm --prefix client run test:e2e` | Pending live server | Specs created in `client/e2e/match-centre.spec.js`; requires live MongoDB Atlas + running server & client |
 
-## Verified Server Test Coverage (`18/18` passing)
+## Verified Server Test Coverage (`24/24` passing)
 
-1. `tests/scoringEngine.test.js` (**8/8** — `17ms`)
+0. `tests/auth.test.js` (**6/6** — `3009ms`)
+   - Signup always assigns `fan`, normalizes email, hashes password with bcrypt, and never exposes `passwordHash`
+   - Duplicate normalized email returns `409`; invalid inputs return `400` (`VALIDATION_ERROR`)
+   - Login succeeds with valid credentials (`200`) and rejects wrong password / unknown email (`401`)
+   - Protected routes reject missing, malformed, forged-signature, and **expired** JWT tokens (`401`)
+   - Public signup with `role: "admin"` stays `fan`; `fan` calling `/simulate` returns `403`; seeded `admin` returns `200`
+   - Direct MongoDB unique compound index enforcement verified on `Ball` (`{ matchId, seq }`) and `Prediction` (`{ userId, matchId, cycleNumber, innings, over }`) throwing `11000`
+1. `tests/scoringEngine.test.js` (**8/8** — `9ms`)
    - Legal-ball-only overs formatting (`formatOvers`)
    - Run rate calculation (`calcRunRate`)
    - Wides & no-balls add runs/extras without incrementing legal balls or overs

@@ -28,7 +28,7 @@
 - Live Gemini API calls and 2-instance Redis Pub/Sub scaling have not been exercised against cloud credentials in this environment.
 
 ## Test Results (Latest Verified)
-- Server (`npm --prefix server test`): **3/3 files, 18/18 tests passed** (`31.77s`)
+- Server (`npm --prefix server test`): **4/4 files, 24/24 tests passed** (`20.76s`) — includes dedicated `tests/auth.test.js` (`6/6`)
 - Client (`npm --prefix client test`): **1/1 file, 1/1 test passed** (`17.38s`)
 - Live `GET http://127.0.0.1:4000/api/health`: **200 OK**, exact `{"status":"ok"}`
 - Live `GET http://localhost:5173/`: **200 OK**

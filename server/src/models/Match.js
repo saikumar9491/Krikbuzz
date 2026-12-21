@@ -168,8 +168,20 @@ const matchSchema = new mongoose.Schema(
     }
   },
   {
-    timestamps: true
+    timestamps: true,
+    toJSON: { virtuals: true },
+    toObject: { virtuals: true }
   }
 );
+
+matchSchema.virtual('matchCycle').get(function () {
+  return this.cycleNumber;
+});
+matchSchema.virtual('nextSeq').get(function () {
+  return (this.lastSeq || 0) + 1;
+});
+matchSchema.virtual('legalDeliveryCount').get(function () {
+  return this.scorecard?.legalBalls ?? 0;
+});
 
 export const Match = mongoose.models.Match || mongoose.model('Match', matchSchema);
