@@ -21,6 +21,14 @@ export function ScoreHeader({ match, lastSeq }) {
             <span className="px-2 py-0.5 rounded-md text-[10px] font-semibold uppercase tracking-wider bg-pitch-800 border border-pitch-700 text-slate-300">
               {match.format || 'T20'} • Innings {match.innings}
             </span>
+            {match.isSimulated !== false ? (
+              <span
+                className="px-2 py-0.5 rounded-md text-[10px] font-semibold uppercase tracking-wider bg-sky-500/15 border border-sky-500/35 text-sky-300"
+                title="Live automated T20 match simulation"
+              >
+                Simulated
+              </span>
+            ) : null}
           </div>
           <p className="text-xs text-slate-400 mt-0.5">
             {match.venue} • Cycle #{match.cycleNumber || 1} • Seq{' '}

@@ -11,6 +11,10 @@ export async function ensureDemoMatch(env) {
   const matchId = env.demoMatchId || 'demo';
   const existing = await Match.findOne({ matchId });
   if (existing) {
+    if (existing.isSimulated !== true) {
+      existing.isSimulated = true;
+      await Match.updateOne({ matchId }, { $set: { isSimulated: true } });
+    }
     return existing;
   }
 
@@ -70,15 +74,16 @@ export function createMatchSimulator({
         }
       }
 
+      const expectedPrevSeq = match.lastSeq || 0;
       const result = applyDelivery(match.toObject(), deliveryOverride, options);
 
       // 1. Persist Ball FIRST (unique index { matchId, seq } prevents duplicates)
       const ballDoc = await Ball.create(result.ballData);
       const ball = ballDoc.toObject();
 
-      // 2. Persist updated Match state atomically
+      // 2. Persist updated Match state atomically with optimistic concurrency on lastSeq
       const updatedMatch = await Match.findOneAndUpdate(
-        { matchId },
+        { matchId, lastSeq: expectedPrevSeq },
         {
           $set: {
             cycleNumber: result.nextMatchState.cycleNumber,
@@ -95,6 +100,12 @@ export function createMatchSimulator({
         },
         { new: true }
       );
+
+      if (!updatedMatch) {
+        // Compensating rollback to preserve Ball/Match consistency if another writer raced us
+        await Ball.deleteOne({ _id: ballDoc._id }).catch(() => {});
+        throw new Error(`Concurrent match state mutation detected for ${matchId} at seq ${expectedPrevSeq}`);
+      }
 
       // 3. Persist OverSummary deterministically from stored balls if over/innings ended
       let overSummary = null;

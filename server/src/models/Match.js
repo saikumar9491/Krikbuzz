@@ -115,6 +115,7 @@ const matchSchema = new mongoose.Schema(
     title: { type: String, required: true },
     venue: { type: String, default: 'Wankhede Stadium, Mumbai' },
     format: { type: String, default: 'T20' },
+    isSimulated: { type: Boolean, default: true },
     oversPerInnings: { type: Number, default: 20, min: 1, max: 50 },
     status: {
       type: String,

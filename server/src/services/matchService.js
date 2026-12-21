@@ -7,7 +7,7 @@ import { notFound } from '../utils/errors.js';
 export async function listMatches() {
   const matches = await Match.find({})
     .select(
-      'matchId title venue format status oversPerInnings cycleNumber innings startedOver currentOver legalBallsInOver target lastSeq scorecard lastResult updatedAt'
+      'matchId title venue format isSimulated status oversPerInnings cycleNumber innings startedOver currentOver legalBallsInOver target lastSeq scorecard lastResult updatedAt'
     )
     .sort({ matchId: 1 })
     .lean();

@@ -169,6 +169,7 @@ export function createInitialMatchData({
     title,
     venue,
     format: 'T20',
+    isSimulated: true,
     oversPerInnings,
     status: 'live',
     teams,

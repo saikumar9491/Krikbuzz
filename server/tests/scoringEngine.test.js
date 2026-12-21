@@ -128,6 +128,65 @@ describe('scoringEngine (deterministic cricket logic)', () => {
     expect(state.lastSeq).toBe(9);
     expect(state.lastResult).toMatch(/won by 10 wickets/i);
   });
+
+  it('ends a full T20 innings after exactly 120 legal deliveries even with extras', () => {
+    let state = createInitialMatchData({ matchId: 'demo', oversPerInnings: 20 });
+
+    // Bowl 2 wides (must NOT count toward 120 legal balls)
+    state = applyDelivery(state, { runsOffBat: 0, extrasType: 'wide', extrasRuns: 1 }).nextMatchState;
+    state = applyDelivery(state, { runsOffBat: 0, extrasType: 'noBall', extrasRuns: 1 }).nextMatchState;
+    expect(state.innings).toBe(1);
+    expect(state.scorecard.legalBalls).toBe(0);
+
+    // Bowl 120 legal singles
+    for (let i = 0; i < 120; i += 1) {
+      state = applyDelivery(state, { runsOffBat: 1, extrasType: 'none' }).nextMatchState;
+    }
+
+    expect(state.innings).toBe(2);
+    expect(state.target).toBe(123); // 120 runs + 2 extras = 122 -> target 123
+    expect(state.lastSeq).toBe(122);
+    expect(state.inningsData[0].overs).toBe('20.0');
+    expect(state.inningsData[0].completed).toBe(true);
+  });
+
+  it('ends an innings after 10 wickets', () => {
+    let state = createInitialMatchData({ matchId: 'demo', oversPerInnings: 20 });
+
+    for (let i = 0; i < 10; i += 1) {
+      state = applyDelivery(state, {
+        runsOffBat: 0,
+        extrasType: 'none',
+        isWicket: true,
+        wicketType: 'bowled'
+      }).nextMatchState;
+    }
+
+    expect(state.innings).toBe(2);
+    expect(state.target).toBe(1); // 0 runs -> target 1
+    expect(state.inningsData[0].wickets).toBe(10);
+    expect(state.inningsData[0].completed).toBe(true);
+    expect(state.lastSeq).toBe(10);
+  });
+
+  it('tracks batter runs and balls faced accurately across wides and legal balls', () => {
+    let state = createInitialMatchData({ matchId: 'demo', oversPerInnings: 20 });
+    const striker = state.scorecard.striker;
+
+    // Wide should NOT count as ball faced
+    state = applyDelivery(state, { runsOffBat: 0, extrasType: 'wide', extrasRuns: 1 }).nextMatchState;
+    // Boundary off bat counts as 4 runs & 1 ball faced
+    state = applyDelivery(state, { runsOffBat: 4, extrasType: 'none' }).nextMatchState;
+    // Six off bat counts as 6 runs & 1 ball faced
+    state = applyDelivery(state, { runsOffBat: 6, extrasType: 'none' }).nextMatchState;
+
+    const batter = state.inningsData[0].batters.find((b) => b.name === striker);
+    expect(batter.runs).toBe(10);
+    expect(batter.balls).toBe(2);
+    expect(batter.fours).toBe(1);
+    expect(batter.sixes).toBe(1);
+    expect(batter.strikeRate).toBe(500);
+  });
 });
 
 describe('bucketUtils (prediction scoring)', () => {
