@@ -47,6 +47,24 @@ export async function submitPrediction({ matchId, user, innings, over, bucket })
       status: 'pending'
     });
 
+    // Post-insert linearizability check: closes the tiny TOCTOU window where the
+    // simulator commits the first delivery of `over` between Match.findOne and Prediction.create.
+    const stillOpen = await Match.exists({
+      matchId,
+      cycleNumber: match.cycleNumber,
+      $or: [
+        { innings: { $lt: innings } },
+        { innings, startedOver: { $lt: over } }
+      ]
+    });
+    if (!stillOpen) {
+      await Prediction.deleteOne({ _id: doc._id }).catch(() => {});
+      throw conflict(
+        `Predictions for innings ${innings}, over ${over} just locked (over started)`,
+        'PREDICTION_LOCKED'
+      );
+    }
+
     const obj = doc.toObject();
     return {
       id: String(obj._id),

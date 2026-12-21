@@ -16,7 +16,7 @@ export function buildFallbackCommentary(ball) {
   if (extras?.type === 'wide') {
     return extras.runs > 1
       ? `${tag} Wide ball from ${bowler}, ${extras.runs} extras conceded.`
-      : `${tag} Wide down the leg side from ${bowler}, 1 extra run.`;
+      : `${tag} Wide ball from ${bowler}, 1 extra run.`;
   }
 
   if (extras?.type === 'noBall') {
