@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { Compass } from 'lucide-react';
 import { Navbar } from '../components/Navbar.jsx';
 import { Footer } from '../components/Footer.jsx';
+import { MediaImage } from '../components/CricketAssets.jsx';
 
 export function NotFoundPage() {
   return (
@@ -10,9 +11,13 @@ export function NotFoundPage() {
       <Navbar />
       <main id="main-content" className="flex-1 flex items-center justify-center px-4 py-16">
         <div className="text-center max-w-md rounded-2xl border border-arena-700 bg-arena-850 p-10 shadow-broadcast">
-          <div className="w-14 h-14 rounded-2xl bg-arena-800 border border-arena-700 flex items-center justify-center mx-auto mb-4">
-            <Compass className="w-7 h-7 text-brand" aria-hidden="true" />
-          </div>
+          <MediaImage
+            src="/images/illustrations/unavailable-match.svg"
+            alt="Stumps knocked over illustration"
+            width={120}
+            height={96}
+            className="w-28 h-22 mx-auto mb-4 rounded-xl border border-arena-700"
+          />
           <p className="font-mono text-sm text-brand font-bold">404</p>
           <h1 className="font-display text-2xl font-bold text-ivory mt-1">Page not found</h1>
           <p className="text-sm text-slate-400 mt-2 leading-relaxed">

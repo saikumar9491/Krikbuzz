@@ -1,0 +1,20 @@
+<svg viewBox="0 0 180 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="180" height="120" rx="16" fill="#121C2E"/>
+  <rect x="0.75" y="0.75" width="178.5" height="118.5" rx="15.25" stroke="#26344D" stroke-width="1.5"/>
+  <!-- Cricket Stumps -->
+  <rect x="116" y="28" width="4" height="66" rx="2" fill="#FFB547"/>
+  <rect x="128" y="28" width="4" height="66" rx="2" fill="#FFB547"/>
+  <rect x="140" y="28" width="4" height="66" rx="2" fill="#FFB547"/>
+  <rect x="115" y="25" width="14" height="3.5" rx="1.75" fill="#00E59B"/>
+  <rect x="131" y="25" width="14" height="3.5" rx="1.75" fill="#00E59B"/>
+  <!-- Cricket Bat -->
+  <g transform="rotate(-24 58 62)">
+    <rect x="49" y="18" width="6" height="24" rx="3" fill="#00E59B"/>
+    <rect x="41" y="42" width="22" height="54" rx="5" fill="#19263B" stroke="#FFB547" stroke-width="2"/>
+    <line x1="52" y1="44" x2="52" y2="94" stroke="#FFB547" stroke-opacity="0.4" stroke-width="1.5"/>
+  </g>
+  <!-- Cricket Ball -->
+  <circle cx="88" cy="82" r="13" fill="#FF5263" stroke="#F5F7FC" stroke-opacity="0.35" stroke-width="1.5"/>
+  <path d="M81 73C85 78 85 86 81 91" stroke="#FFB547" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="2 2"/>
+  <path d="M95 73C91 78 91 86 95 91" stroke="#FFB547" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="2 2"/>
+</svg>

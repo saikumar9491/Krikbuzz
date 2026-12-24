@@ -20,7 +20,7 @@ import { Navbar } from '../components/Navbar.jsx';
 import { Footer } from '../components/Footer.jsx';
 import { MobileBottomNav } from '../components/MobileBottomNav.jsx';
 import { LeaderboardPanel } from '../components/LeaderboardPanel.jsx';
-import { StadiumBackdrop, TeamFlag } from '../components/CricketAssets.jsx';
+import { MediaImage, StadiumBackdrop, TeamFlag } from '../components/CricketAssets.jsx';
 import { getTeamMeta, outcomeBadgeStyle, parseTeams } from '../utils/format.js';
 
 export function MatchListPage() {
@@ -423,11 +423,24 @@ export function MatchListPage() {
                           ) : null}
                         </div>
 
-                        {/* Prominent Open Match Centre CTA */}
-                        <div className="lg:col-span-3 flex lg:justify-end">
+                        {/* Prominent Open Match Centre CTA + Action Thumbnail */}
+                        <div className="lg:col-span-3 flex flex-col sm:flex-row lg:flex-col items-stretch lg:items-end justify-center gap-2.5">
+                          <div className="hidden lg:block relative w-full h-20 rounded-xl overflow-hidden border border-arena-700">
+                            <MediaImage
+                              src="/images/players/batsman-action.webp"
+                              alt="Cricket batsman playing a cover drive"
+                              width={1024}
+                              height={768}
+                              className="w-full h-full object-cover opacity-80"
+                            />
+                            <div className="absolute inset-0 bg-gradient-to-t from-arena-950/90 via-arena-950/30 to-transparent" />
+                            <span className="absolute bottom-1.5 left-2.5 text-[10px] font-bold uppercase tracking-wider text-brand-400">
+                              Live Broadcast
+                            </span>
+                          </div>
                           <Link
                             to={`/matches/${encodeURIComponent(full.matchId)}`}
-                            className="w-full lg:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-brand text-arena-950 font-display font-bold text-sm hover:bg-brand-400 transition"
+                            className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-brand text-arena-950 font-display font-bold text-sm hover:bg-brand-400 transition"
                           >
                             Open Match Centre
                             <ArrowRight className="w-4 h-4" aria-hidden="true" />
@@ -455,37 +468,49 @@ export function MatchListPage() {
               </div>
 
               {latestSummary ? (
-                <article className="rounded-2xl border border-arena-700 bg-arena-850 p-6 shadow-surface space-y-4">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-boundary/12 border border-boundary/35 text-boundary-300 text-[10px] font-bold uppercase tracking-wider">
-                      <Sparkles className="w-3 h-3" aria-hidden="true" />
-                      AI Innings Summary • Innings {latestSummary.innings}
-                    </span>
-                    <span className="text-[11px] text-slate-400">Grounded in match scorecard</span>
+                <article className="rounded-2xl border border-arena-700 bg-arena-850 overflow-hidden shadow-surface">
+                  <div className="relative h-44 sm:h-52 overflow-hidden">
+                    <MediaImage
+                      src="/images/highlights/wicket-moment.webp"
+                      alt="Cricket stumps and glowing bails highlight"
+                      width={1000}
+                      height={562}
+                      className="w-full h-full object-cover"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-arena-850 via-arena-950/55 to-transparent" />
+                    <div className="absolute bottom-3 left-5 right-5 flex flex-wrap items-center justify-between gap-2">
+                      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-boundary/20 border border-boundary/45 text-boundary-300 text-[10px] font-bold uppercase tracking-wider backdrop-blur-sm">
+                        <Sparkles className="w-3 h-3" aria-hidden="true" />
+                        AI Innings Summary • Innings {latestSummary.innings}
+                      </span>
+                      <span className="text-[11px] text-slate-300">Grounded in match scorecard</span>
+                    </div>
                   </div>
-                  <h3 className="font-display text-xl font-bold text-ivory leading-snug">
-                    {latestSummary.headline}
-                  </h3>
-                  <ul className="space-y-2.5">
-                    {(latestSummary.highlights || []).map((h, i) => (
-                      <li
-                        key={i}
-                        className="flex items-start gap-3 text-sm text-slate-300 leading-relaxed"
-                      >
-                        <span className="w-6 h-6 rounded-lg bg-brand/12 border border-brand/30 text-brand-400 font-display font-bold text-xs inline-flex items-center justify-center shrink-0 mt-0.5">
-                          {i + 1}
-                        </span>
-                        <span>{h}</span>
-                      </li>
-                    ))}
-                  </ul>
-                  <Link
-                    to="/matches/demo?tab=scorecard"
-                    className="inline-flex items-center gap-1.5 text-xs font-bold text-brand hover:underline pt-1"
-                  >
-                    View full scorecard
-                    <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
-                  </Link>
+                  <div className="p-6 space-y-4">
+                    <h3 className="font-display text-xl font-bold text-ivory leading-snug">
+                      {latestSummary.headline}
+                    </h3>
+                    <ul className="space-y-2.5">
+                      {(latestSummary.highlights || []).map((h, i) => (
+                        <li
+                          key={i}
+                          className="flex items-start gap-3 text-sm text-slate-300 leading-relaxed"
+                        >
+                          <span className="w-6 h-6 rounded-lg bg-brand/12 border border-brand/30 text-brand-400 font-display font-bold text-xs inline-flex items-center justify-center shrink-0 mt-0.5">
+                            {i + 1}
+                          </span>
+                          <span>{h}</span>
+                        </li>
+                      ))}
+                    </ul>
+                    <Link
+                      to="/matches/demo?tab=scorecard"
+                      className="inline-flex items-center gap-1.5 text-xs font-bold text-brand hover:underline pt-1"
+                    >
+                      View full scorecard
+                      <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                    </Link>
+                  </div>
                 </article>
               ) : (
                 <div className="rounded-2xl border border-dashed border-arena-700 bg-arena-850/60 p-8 text-center text-sm text-slate-400">
@@ -504,19 +529,37 @@ export function MatchListPage() {
                   Top Predictors
                 </h2>
               </div>
-              <LeaderboardPanel entries={leaderboard} maxEntries={5} title="Top Predictors" />
+              <LeaderboardPanel entries={leaderboard} maxEntries={5} title="Top Predictors" showPodium />
             </div>
           </section>
 
           {/* 4. HOW PREDICTIONS WORK */}
           <section className="space-y-5">
-            <div>
-              <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-gold">
-                Predict &amp; Compete
-              </p>
-              <h2 className="font-display text-2xl sm:text-3xl font-bold text-ivory tracking-tight mt-0.5">
-                How Over Predictions Work
-              </h2>
+            <div className="flex flex-wrap items-center justify-between gap-4">
+              <div>
+                <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-gold">
+                  Predict &amp; Compete
+                </p>
+                <h2 className="font-display text-2xl sm:text-3xl font-bold text-ivory tracking-tight mt-0.5">
+                  How Over Predictions Work
+                </h2>
+              </div>
+              <div className="hidden sm:flex items-center gap-3">
+                <MediaImage
+                  src="/images/illustrations/cricket-equipment.svg"
+                  alt="Cricket bat, ball and stumps"
+                  width={180}
+                  height={120}
+                  className="w-20 h-14 rounded-xl border border-arena-700 object-cover"
+                />
+                <MediaImage
+                  src="/images/trophies/championship-trophy.webp"
+                  alt="Championship trophy"
+                  width={800}
+                  height={600}
+                  className="w-20 h-14 rounded-xl border border-gold/30 object-cover"
+                />
+              </div>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -550,8 +593,15 @@ export function MatchListPage() {
           </section>
 
           {/* 5. AI MATCH INSIGHTS INTRO + LIVE FEATURES */}
-          <section className="rounded-2xl border border-arena-700 bg-gradient-to-br from-arena-850 via-arena-900 to-arena-950 p-6 sm:p-8 lg:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-            <div className="lg:col-span-5 space-y-4">
+          <section className="relative rounded-2xl border border-arena-700 overflow-hidden bg-arena-900 p-6 sm:p-8 lg:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+            <MediaImage
+              src="/images/illustrations/ai-analytics-hero.webp"
+              alt=""
+              width={1200}
+              height={675}
+              className="pointer-events-none select-none absolute inset-0 w-full h-full object-cover opacity-20"
+            />
+            <div className="relative lg:col-span-5 space-y-4">
               <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-boundary/12 border border-boundary/35 text-boundary-300 text-[10px] font-bold uppercase tracking-wider">
                 <Sparkles className="w-3 h-3" aria-hidden="true" />
                 AI Match Analyst
@@ -573,7 +623,7 @@ export function MatchListPage() {
               </Link>
             </div>
 
-            <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div className="relative lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-3.5">
               {[
                 {
                   icon: Zap,

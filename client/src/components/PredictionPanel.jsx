@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { CheckCircle2, Lock, Sparkles, Trophy } from 'lucide-react';
 import { api } from '../api/client.js';
 import { useAuth } from '../context/AuthContext.jsx';
+import { MediaImage } from './CricketAssets.jsx';
 
 const BUCKETS = [
   { value: '0-5', label: '0–5', hint: 'Tight over', accent: 'border-brand/50 bg-brand/12 text-brand-400' },
@@ -59,16 +60,25 @@ export function PredictionPanel({ matchId, match, myPredictions = [], onPredicti
       className="rounded-xl border border-arena-700 bg-arena-850 p-4 shadow-surface"
     >
       <div className="flex items-start justify-between gap-2 mb-3">
-        <div>
-          <h2 className="text-sm font-display font-bold text-ivory flex items-center gap-1.5">
-            <Trophy className="w-4 h-4 text-gold" aria-hidden="true" />
-            Predict the Next Over
-          </h2>
-          <p className="text-[11px] text-slate-400 mt-0.5">
-            Free-to-play points •{' '}
-            <span className="text-brand-400 font-semibold">+10 exact</span> •{' '}
-            <span className="text-boundary-300 font-semibold">+3 adjacent</span>
-          </p>
+        <div className="flex items-center gap-2.5">
+          <MediaImage
+            src="/images/illustrations/cricket-equipment.svg"
+            alt="Cricket bat, ball and stumps"
+            width={180}
+            height={120}
+            className="w-12 h-8 rounded-lg object-cover border border-arena-700 shrink-0"
+          />
+          <div>
+            <h2 className="text-sm font-display font-bold text-ivory flex items-center gap-1.5">
+              <Trophy className="w-4 h-4 text-gold" aria-hidden="true" />
+              Predict the Next Over
+            </h2>
+            <p className="text-[11px] text-slate-400 mt-0.5">
+              Free-to-play points •{' '}
+              <span className="text-brand-400 font-semibold">+10 exact</span> •{' '}
+              <span className="text-boundary-300 font-semibold">+3 adjacent</span>
+            </p>
+          </div>
         </div>
         <div className="flex flex-col items-end gap-1 shrink-0">
           <span className="px-2 py-0.5 rounded-md bg-arena-800 border border-arena-700 text-[10px] font-mono tabular-nums text-ivory font-semibold">

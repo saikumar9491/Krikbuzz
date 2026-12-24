@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Mic, MicOff, Send, ShieldCheck, Sparkles } from 'lucide-react';
 import { api } from '../api/client.js';
+import { MediaImage } from './CricketAssets.jsx';
 
 const SUGGESTIONS = [
   'Who is the top scorer?',
@@ -75,19 +76,28 @@ export function AskAIPanel({ matchId }) {
       aria-label="Ask the match AI analyst"
       className="rounded-xl border border-arena-700 bg-gradient-to-b from-arena-850 to-arena-900 p-4 shadow-surface"
     >
-      <div className="flex items-start justify-between gap-2 mb-3">
-        <div className="flex items-center gap-2.5">
-          <span className="w-8 h-8 rounded-lg bg-boundary/15 border border-boundary/35 flex items-center justify-center shrink-0">
-            <Sparkles className="w-4 h-4 text-boundary-300" aria-hidden="true" />
-          </span>
-          <div>
-            <h2 className="text-sm font-display font-bold text-ivory leading-tight">
-              Your Cricket AI Analyst
-            </h2>
-            <p className="text-[10px] text-slate-400 flex items-center gap-1 mt-0.5">
-              <ShieldCheck className="w-3 h-3 text-brand" aria-hidden="true" />
-              Based on verified match data
-            </p>
+      <div className="relative rounded-xl overflow-hidden border border-arena-700/80 mb-3">
+        <MediaImage
+          src="/images/illustrations/ai-analytics-hero.webp"
+          alt="Cricket ball-tracking analytics visualization"
+          width={1200}
+          height={675}
+          className="w-full h-24 object-cover opacity-55"
+        />
+        <div className="absolute inset-0 bg-gradient-to-r from-arena-950/95 via-arena-950/75 to-transparent flex items-center px-3.5">
+          <div className="flex items-center gap-2.5">
+            <span className="w-8 h-8 rounded-lg bg-boundary/20 border border-boundary/45 flex items-center justify-center shrink-0">
+              <Sparkles className="w-4 h-4 text-boundary-300" aria-hidden="true" />
+            </span>
+            <div>
+              <h2 className="text-sm font-display font-bold text-ivory leading-tight">
+                Your Cricket AI Analyst
+              </h2>
+              <p className="text-[10px] text-slate-300 flex items-center gap-1 mt-0.5">
+                <ShieldCheck className="w-3 h-3 text-brand" aria-hidden="true" />
+                Based on verified match data
+              </p>
+            </div>
           </div>
         </div>
       </div>

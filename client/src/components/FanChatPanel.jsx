@@ -4,7 +4,7 @@ import { MessageSquare, Send, ShieldAlert, ShieldCheck } from 'lucide-react';
 import { api } from '../api/client.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { formatTimeShort } from '../utils/format.js';
-import { UserAvatar } from './CricketAssets.jsx';
+import { MediaImage, UserAvatar } from './CricketAssets.jsx';
 
 export function FanChatPanel({ matchId, messages = [], loading = false }) {
   const { user } = useAuth();
@@ -78,7 +78,14 @@ export function FanChatPanel({ matchId, messages = [], loading = false }) {
             ))}
           </div>
         ) : messages.length === 0 ? (
-          <div className="h-full flex items-center justify-center text-center px-4">
+          <div className="h-full flex flex-col items-center justify-center text-center px-4 gap-2">
+            <MediaImage
+              src="/images/illustrations/empty-chat.svg"
+              alt="Empty fan chat"
+              width={120}
+              height={96}
+              className="w-24 h-20 rounded-lg"
+            />
             <p className="text-xs text-slate-400">
               No messages yet. Say hello and react to the live action!
             </p>
