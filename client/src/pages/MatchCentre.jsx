@@ -1,10 +1,10 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { useParams, useSearchParams } from 'react-router-dom';
 import {
   AlertCircle,
   BarChart3,
+  LayoutGrid,
   ListChecks,
-  Medal,
   MessageSquare,
   Radio,
   RefreshCw,
@@ -18,6 +18,8 @@ import { useToast } from '../context/ToastContext.jsx';
 import { useMatchSocket } from '../hooks/useMatchSocket.js';
 import { cacheOfflineSnapshot, readOfflineSnapshot } from '../utils/format.js';
 import { Navbar } from '../components/Navbar.jsx';
+import { Footer } from '../components/Footer.jsx';
+import { MobileBottomNav } from '../components/MobileBottomNav.jsx';
 import { ScoreHeader } from '../components/ScoreHeader.jsx';
 import { BallFeed } from '../components/BallFeed.jsx';
 import { ScorecardPanel } from '../components/ScorecardPanel.jsx';
@@ -28,27 +30,13 @@ import { FanChatPanel } from '../components/FanChatPanel.jsx';
 import { AskAIPanel } from '../components/AskAIPanel.jsx';
 import { AdminControls } from '../components/AdminControls.jsx';
 
-const MAIN_TABS = [
+const TABS = [
+  { id: 'overview', label: 'Overview', icon: LayoutGrid },
   { id: 'commentary', label: 'Commentary', icon: Radio },
   { id: 'scorecard', label: 'Scorecard', icon: ListChecks },
-  { id: 'overs', label: 'Overs & Highlights', icon: BarChart3 }
-];
-
-const SIDEBAR_TABS = [
-  { id: 'chat', label: 'Chat', icon: MessageSquare },
-  { id: 'predict', label: 'Predict', icon: Trophy },
-  { id: 'ranks', label: 'Ranks', icon: Medal },
-  { id: 'ask', label: 'Ask AI', icon: Sparkles }
-];
-
-const MOBILE_TABS = [
-  { id: 'live', label: 'Live' },
-  { id: 'scorecard', label: 'Scorecard' },
-  { id: 'overs', label: 'Overs' },
-  { id: 'predict', label: 'Predict' },
-  { id: 'chat', label: 'Chat' },
-  { id: 'ranks', label: 'Ranks' },
-  { id: 'ask', label: 'AI' }
+  { id: 'predictions', label: 'Predictions', icon: Trophy },
+  { id: 'chat', label: 'Fan Chat', icon: MessageSquare },
+  { id: 'ai', label: 'AI Insights', icon: Sparkles }
 ];
 
 function syncInningsDataWithScorecard(inningsData, activeInnings, sc) {
@@ -74,12 +62,18 @@ function syncInningsDataWithScorecard(inningsData, activeInnings, sc) {
 
 export function MatchCentre() {
   const { id } = useParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const matchId = id || 'demo';
   const { user } = useAuth();
   const { notify } = useToast();
 
+  const tabFromUrl = searchParams.get('tab');
+  const initialTab = TABS.some((t) => t.id === tabFromUrl) ? tabFromUrl : 'overview';
+
   const [match, setMatch] = useState(null);
   const [balls, setBalls] = useState([]);
+  const [allOlderLoaded, setAllOlderLoaded] = useState(false);
+  const [loadingOlder, setLoadingOlder] = useState(false);
   const [leaderboard, setLeaderboard] = useState([]);
   const [chatMessages, setChatMessages] = useState([]);
   const [myPredictions, setMyPredictions] = useState([]);
@@ -87,16 +81,29 @@ export function MatchCentre() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [usingOfflineCache, setUsingOfflineCache] = useState(false);
-
-  const [mainTab, setMainTab] = useState('commentary');
-  const [sidebarTab, setSidebarTab] = useState('chat');
-  const [mobileTab, setMobileTab] = useState('live');
+  const [activeTab, setActiveTab] = useState(initialTab);
   const [notificationsEnabled, setNotificationsEnabled] = useState(false);
+
+  // Sync tab with URL query param when navigating via navbar/footer/bottom nav
+  useEffect(() => {
+    if (tabFromUrl && TABS.some((t) => t.id === tabFromUrl) && tabFromUrl !== activeTab) {
+      setActiveTab(tabFromUrl);
+    }
+  }, [tabFromUrl]);
+
+  const selectTab = (tabId) => {
+    setActiveTab(tabId);
+    const next = new URLSearchParams(searchParams);
+    if (tabId === 'overview') next.delete('tab');
+    else next.set('tab', tabId);
+    setSearchParams(next, { replace: true });
+  };
 
   const loadInitialData = useCallback(async () => {
     setLoading(true);
     setError(null);
     setUsingOfflineCache(false);
+    setAllOlderLoaded(false);
     try {
       const [matchRes, lbRes, chatRes] = await Promise.all([
         api.getMatch(matchId),
@@ -142,6 +149,32 @@ export function MatchCentre() {
       .catch(() => {});
   }, [matchId, user]);
 
+  const handleLoadOlder = async () => {
+    if (loadingOlder || balls.length === 0) return;
+    setLoadingOlder(true);
+    try {
+      const oldestSeq = balls[balls.length - 1]?.seq || 0;
+      const since = Math.max(0, oldestSeq - 60);
+      const res = await api.getBalls(matchId, since);
+      const fetched = Array.isArray(res?.balls) ? res.balls : [];
+      const olderOnly = fetched.filter((b) => b.seq < oldestSeq);
+      if (olderOnly.length === 0) {
+        setAllOlderLoaded(true);
+      } else {
+        setBalls((prev) => {
+          const seen = new Set(prev.map((x) => x.seq));
+          const merged = [...prev, ...olderOnly.filter((b) => !seen.has(b.seq))];
+          return merged.sort((a, b) => b.seq - a.seq).slice(0, 180);
+        });
+        if (since === 0) setAllOlderLoaded(true);
+      }
+    } catch {
+      notify('Unable to load older commentary right now.', 'error');
+    } finally {
+      setLoadingOlder(false);
+    }
+  };
+
   const handleToggleNotifications = async () => {
     if (typeof window === 'undefined' || !('Notification' in window)) {
       notify('Browser notifications are not supported on this device.', 'warning');
@@ -169,7 +202,7 @@ export function MatchCentre() {
       setLastSeq((prev) => Math.max(prev, msg.seq));
       setBalls((prev) => {
         if (prev.some((b) => b.seq === msg.seq)) return prev;
-        return [incoming, ...prev].slice(0, 60);
+        return [incoming, ...prev].slice(0, 120);
       });
 
       let needsFullRefresh = false;
@@ -337,25 +370,15 @@ export function MatchCentre() {
       ? match.inningsSummaries[match.inningsSummaries.length - 1]
       : null;
 
-  const predictionWindow = match?.predictionWindow;
-  const hasOpenPrediction =
-    predictionWindow && predictionWindow.openOver <= (predictionWindow.oversPerInnings || 20);
-  const alreadyPredictedOpen =
-    hasOpenPrediction &&
-    myPredictions.some(
-      (p) =>
-        p.cycleNumber === predictionWindow.cycleNumber &&
-        p.innings === predictionWindow.innings &&
-        p.over === predictionWindow.openOver
-    );
-
   const handlePredictionSaved = (pred) => {
     setMyPredictions((prev) => [pred, ...prev]);
-    notify(`Predicted "${pred.bucket}" for over ${pred.over}!`, 'success');
+    notify(`Predicted "${pred.bucket}" for Over ${pred.over}!`, 'success');
   };
 
+  const hasOlder = !allOlderLoaded && balls.length > 0 && (balls[balls.length - 1]?.seq || 0) > 1;
+
   return (
-    <div className="min-h-screen bg-surface-canvas flex flex-col overflow-x-hidden">
+    <div className="min-h-screen bg-arena-950 text-ivory flex flex-col overflow-x-hidden">
       <Navbar
         wsStatus={wsStatus}
         replayedCount={replayedCount}
@@ -365,21 +388,21 @@ export function MatchCentre() {
 
       <main
         id="main-content"
-        className="flex-1 max-w-[1280px] w-full mx-auto px-3 sm:px-5 py-4 space-y-4"
+        className="flex-1 max-w-[1440px] w-full mx-auto px-3 sm:px-6 py-4 sm:py-5 space-y-4"
       >
         {usingOfflineCache ? (
           <div
             role="status"
-            className="rounded-xl border border-amber-300 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-900 flex items-center justify-between gap-2"
+            className="rounded-xl border border-gold/40 bg-gold/10 px-4 py-2.5 text-xs text-gold-300 flex items-center justify-between gap-2"
           >
             <span className="flex items-center gap-2">
-              <WifiOff className="w-4 h-4 shrink-0 text-amber-700" aria-hidden="true" />
+              <WifiOff className="w-4 h-4 shrink-0" aria-hidden="true" />
               Viewing cached offline scorecard. Live updates resume automatically when online.
             </span>
             <button
               type="button"
               onClick={loadInitialData}
-              className="px-2.5 py-1 rounded-lg bg-amber-200/70 text-amber-950 font-semibold hover:bg-amber-200 shrink-0"
+              className="px-2.5 py-1 rounded-lg bg-gold/20 text-ivory font-semibold hover:bg-gold/30 shrink-0"
             >
               Retry
             </button>
@@ -388,24 +411,25 @@ export function MatchCentre() {
 
         {loading ? (
           <div className="space-y-4" aria-busy="true" aria-label="Loading match centre">
-            <div className="h-44 rounded-xl bg-white border border-slate-200 shadow-card animate-pulse" />
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-              <div className="lg:col-span-8 h-96 rounded-xl bg-white border border-slate-200 shadow-card animate-pulse" />
-              <div className="lg:col-span-4 h-96 rounded-xl bg-white border border-slate-200 shadow-card animate-pulse" />
+            <div className="h-56 rounded-2xl bg-arena-850 border border-arena-700 animate-pulse" />
+            <div className="h-12 rounded-xl bg-arena-850 border border-arena-700 animate-pulse" />
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+              <div className="lg:col-span-8 h-96 rounded-2xl bg-arena-850 border border-arena-700 animate-pulse" />
+              <div className="lg:col-span-4 h-96 rounded-2xl bg-arena-850 border border-arena-700 animate-pulse" />
             </div>
           </div>
         ) : error ? (
           <div
             role="alert"
-            className="rounded-xl border border-red-200 bg-white shadow-card p-8 text-center"
+            className="rounded-2xl border border-wicket/40 bg-arena-850 p-10 text-center space-y-3"
           >
-            <AlertCircle className="w-8 h-8 text-wicket-500 mx-auto mb-2" aria-hidden="true" />
-            <h1 className="text-base font-bold text-slate-900">Unable to load match</h1>
-            <p className="text-xs text-slate-600 mt-1">{error}</p>
+            <AlertCircle className="w-9 h-9 text-wicket mx-auto" aria-hidden="true" />
+            <h1 className="font-display text-lg font-bold text-ivory">Unable to load match</h1>
+            <p className="text-xs text-slate-400">{error}</p>
             <button
               type="button"
               onClick={loadInitialData}
-              className="mt-4 inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-brand-500 text-white text-xs font-bold hover:bg-brand-600 transition"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-brand text-arena-950 text-xs font-bold hover:bg-brand-400"
             >
               <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
               Try again
@@ -413,251 +437,221 @@ export function MatchCentre() {
           </div>
         ) : (
           <>
-            <ScoreHeader match={match} lastSeq={lastSeq} />
+            <ScoreHeader
+              match={match}
+              lastSeq={lastSeq}
+              wsStatus={wsStatus}
+              replayedCount={replayedCount}
+            />
+
             <AdminControls matchId={matchId} onActionDone={loadInitialData} />
 
-            {/* Mobile & tablet accessible tab switcher (< lg) */}
-            <div
-              role="tablist"
-              aria-label="Match centre sections"
-              className="flex items-center gap-1 overflow-x-auto pb-1 lg:hidden"
-            >
-              {MOBILE_TABS.map((t) => (
-                <button
-                  key={t.id}
-                  role="tab"
-                  type="button"
-                  aria-selected={mobileTab === t.id}
-                  onClick={() => setMobileTab(t.id)}
-                  className={`px-3 py-2 rounded-lg text-xs font-semibold shrink-0 border transition ${
-                    mobileTab === t.id
-                      ? 'bg-brand-500 text-white border-brand-600 shadow-sm'
-                      : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
-                  }`}
-                >
-                  {t.label}
-                </button>
-              ))}
-            </div>
-
-            {/* DESKTOP Classic 2-Column Broadcast Layout (lg+) */}
-            <div className="hidden lg:grid lg:grid-cols-12 gap-4 items-start">
-              {/* LEFT MAIN STAGE (8 cols): Commentary | Scorecard | Overs & Highlights */}
-              <div className="lg:col-span-8 min-w-0">
-                <div className="rounded-xl border border-slate-200 bg-white shadow-card overflow-hidden">
-                  <div
-                    role="tablist"
-                    aria-label="Main match views"
-                    className="flex items-center gap-1 px-4 border-b border-slate-200 bg-slate-50/70"
-                  >
-                    {MAIN_TABS.map((tab) => {
-                      const Icon = tab.icon;
-                      const active = mainTab === tab.id;
-                      return (
-                        <button
-                          key={tab.id}
-                          role="tab"
-                          type="button"
-                          aria-selected={active}
-                          onClick={() => setMainTab(tab.id)}
-                          className={`inline-flex items-center gap-1.5 px-3 py-3 text-xs font-bold border-b-2 transition -mb-px ${
-                            active
-                              ? 'border-brand-500 text-brand-700 bg-white'
-                              : 'border-transparent text-slate-600 hover:text-slate-900'
-                          }`}
-                        >
-                          <Icon className="w-3.5 h-3.5" aria-hidden="true" />
-                          {tab.label}
-                          {tab.id === 'commentary' ? (
-                            <span className="ml-0.5 px-1.5 py-0.5 rounded-full bg-slate-100 text-[10px] font-mono text-slate-600">
-                              {balls.length}
-                            </span>
-                          ) : null}
-                        </button>
-                      );
-                    })}
-                  </div>
-
-                  <div className="p-4 space-y-4">
-                    {mainTab === 'commentary' ? (
-                      <>
-                        {latestSummary ? (
-                          <section
-                            aria-label="Latest innings highlights"
-                            className="rounded-xl border border-emerald-200 bg-emerald-50/70 p-3.5"
-                          >
-                            <h2 className="text-[11px] font-bold uppercase tracking-wider text-brand-700 flex items-center gap-1.5 mb-1">
-                              <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
-                              Latest Match Highlights
-                            </h2>
-                            <p className="text-xs font-bold text-slate-900">
-                              {latestSummary.headline}
-                            </p>
-                            <ul className="mt-1.5 space-y-0.5 text-xs text-slate-700 list-disc list-inside">
-                              {(latestSummary.highlights || []).map((h, idx) => (
-                                <li key={idx}>{h}</li>
-                              ))}
-                            </ul>
-                          </section>
-                        ) : null}
-
-                        <BallFeed balls={balls} loading={false} />
-                      </>
-                    ) : null}
-
-                    {mainTab === 'scorecard' ? <ScorecardPanel match={match} /> : null}
-
-                    {mainTab === 'overs' ? (
-                      <div className="space-y-4">
-                        <OverRunChart overs={match?.recentOvers || []} />
-                        {(match?.inningsSummaries || []).length > 0 ? (
-                          <section className="space-y-3">
-                            <h2 className="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
-                              <Sparkles className="w-3.5 h-3.5 text-brand-500" aria-hidden="true" />
-                              AI Innings Summaries
-                            </h2>
-                            {[...(match.inningsSummaries || [])].reverse().map((s, idx) => (
-                              <article
-                                key={`${s.cycleNumber}-${s.innings}-${idx}`}
-                                className="rounded-xl border border-emerald-200 bg-emerald-50/60 p-4"
-                              >
-                                <p className="text-xs font-bold text-slate-900">
-                                  Cycle #{s.cycleNumber} • Innings {s.innings}: {s.headline}
-                                </p>
-                                <ul className="mt-1.5 space-y-0.5 text-xs text-slate-700 list-disc list-inside">
-                                  {(s.highlights || []).map((h, hIdx) => (
-                                    <li key={hIdx}>{h}</li>
-                                  ))}
-                                </ul>
-                              </article>
-                            ))}
-                          </section>
-                        ) : (
-                          <p className="text-xs text-slate-500 text-center py-6 border border-dashed border-slate-200 rounded-xl">
-                            AI innings highlights appear automatically when an innings completes.
-                          </p>
-                        )}
-                      </div>
-                    ) : null}
-                  </div>
-                </div>
+            {/* Accessible Horizontal Match Navigation Tabs */}
+            <div className="border-b border-arena-700/80 overflow-x-auto no-scrollbar">
+              <div
+                role="tablist"
+                aria-label="Match centre sections"
+                className="flex items-center gap-1 min-w-max"
+              >
+                {TABS.map((t) => {
+                  const Icon = t.icon;
+                  const active = activeTab === t.id;
+                  return (
+                    <button
+                      key={t.id}
+                      role="tab"
+                      type="button"
+                      aria-selected={active}
+                      onClick={() => selectTab(t.id)}
+                      className={`inline-flex items-center gap-2 px-4 py-3 text-xs font-display font-bold border-b-2 transition whitespace-nowrap ${
+                        active
+                          ? 'border-brand text-brand'
+                          : 'border-transparent text-slate-400 hover:text-ivory hover:border-arena-600'
+                      }`}
+                    >
+                      <Icon className="w-3.5 h-3.5" aria-hidden="true" />
+                      <span>{t.label}</span>
+                    </button>
+                  );
+                })}
               </div>
-
-              {/* RIGHT STICKY SIDEBAR (4 cols): Segmented Card for Chat | Predict | Ranks | Ask AI */}
-              <aside className="lg:col-span-4 lg:sticky lg:top-[68px] min-w-0">
-                <div className="rounded-xl border border-slate-200 bg-white shadow-card overflow-hidden">
-                  <div
-                    role="tablist"
-                    aria-label="Interactive match tools"
-                    className="grid grid-cols-4 border-b border-slate-200 bg-slate-50 p-1 gap-1"
-                  >
-                    {SIDEBAR_TABS.map((tab) => {
-                      const Icon = tab.icon;
-                      const active = sidebarTab === tab.id;
-                      const showDot = tab.id === 'predict' && hasOpenPrediction && !alreadyPredictedOpen;
-                      return (
-                        <button
-                          key={tab.id}
-                          role="tab"
-                          type="button"
-                          aria-selected={active}
-                          onClick={() => setSidebarTab(tab.id)}
-                          className={`relative inline-flex flex-col sm:flex-row items-center justify-center gap-1 py-2 px-1.5 rounded-lg text-[11px] font-bold transition ${
-                            active
-                              ? 'bg-white text-brand-700 shadow-sm ring-1 ring-slate-200'
-                              : 'text-slate-600 hover:text-slate-900 hover:bg-white/60'
-                          }`}
-                        >
-                          <Icon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                          <span className="truncate">{tab.label}</span>
-                          {showDot ? (
-                            <span
-                              className="w-1.5 h-1.5 rounded-full bg-brand-500 shrink-0"
-                              aria-hidden="true"
-                              title="Prediction open"
-                            />
-                          ) : null}
-                        </button>
-                      );
-                    })}
-                  </div>
-
-                  <div>
-                    {sidebarTab === 'chat' ? (
-                      <FanChatPanel matchId={matchId} messages={chatMessages} bare />
-                    ) : null}
-                    {sidebarTab === 'predict' ? (
-                      <PredictionPanel
-                        matchId={matchId}
-                        match={match}
-                        myPredictions={myPredictions}
-                        onPredictionSaved={handlePredictionSaved}
-                        bare
-                      />
-                    ) : null}
-                    {sidebarTab === 'ranks' ? (
-                      <LeaderboardPanel entries={leaderboard} bare />
-                    ) : null}
-                    {sidebarTab === 'ask' ? <AskAIPanel matchId={matchId} bare /> : null}
-                  </div>
-                </div>
-              </aside>
             </div>
 
-            {/* MOBILE & TABLET Single-Column Tab Views (< lg) */}
-            <div className="lg:hidden space-y-4">
-              {mobileTab === 'live' ? (
-                <div className="space-y-4">
+            {/* TAB 1: OVERVIEW (Editorial 12-Column Layout: 8 Main + 4 Sidebar) */}
+            {activeTab === 'overview' ? (
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start animate-fade-in">
+                {/* Main Content (8 cols) */}
+                <div className="lg:col-span-8 space-y-5 min-w-0">
                   {latestSummary ? (
                     <section
                       aria-label="Latest innings highlights"
-                      className="rounded-xl border border-emerald-200 bg-emerald-50/70 p-3.5"
+                      className="rounded-xl border border-boundary/35 bg-gradient-to-r from-boundary/[0.08] via-arena-850 to-arena-850 p-4"
                     >
-                      <h2 className="text-[11px] font-bold uppercase tracking-wider text-brand-700 flex items-center gap-1.5 mb-1">
-                        <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
-                        Latest Match Highlights
-                      </h2>
-                      <p className="text-xs font-bold text-slate-900">{latestSummary.headline}</p>
-                      <ul className="mt-1.5 space-y-0.5 text-xs text-slate-700 list-disc list-inside">
+                      <div className="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+                        <h2 className="text-[11px] font-display font-bold uppercase tracking-wider text-boundary-300 flex items-center gap-1.5">
+                          <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
+                          Latest Match Highlights
+                        </h2>
+                        <span className="text-[10px] text-slate-400">Innings {latestSummary.innings}</span>
+                      </div>
+                      <p className="text-xs font-bold text-ivory">{latestSummary.headline}</p>
+                      <ul className="mt-1.5 space-y-1 text-xs text-slate-300 list-disc list-inside">
                         {(latestSummary.highlights || []).map((h, idx) => (
                           <li key={idx}>{h}</li>
                         ))}
                       </ul>
                     </section>
                   ) : null}
-                  <div>
-                    <h2 className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">
-                      Ball-by-Ball Commentary ({balls.length})
-                    </h2>
-                    <BallFeed balls={balls} loading={false} />
+
+                  <OverRunChart overs={match?.recentOvers || []} />
+
+                  <div className="space-y-3">
+                    <div className="flex items-center justify-between gap-2">
+                      <h2 className="font-display text-sm font-bold uppercase tracking-wider text-ivory flex items-center gap-2">
+                        <Radio className="w-4 h-4 text-brand" aria-hidden="true" />
+                        Live Commentary ({balls.length})
+                      </h2>
+                      <button
+                        type="button"
+                        onClick={() => selectTab('commentary')}
+                        className="text-xs font-semibold text-brand hover:underline"
+                      >
+                        Full timeline
+                      </button>
+                    </div>
+                    <BallFeed
+                      balls={balls.slice(0, 18)}
+                      overSummaries={match?.recentOvers || []}
+                      hasOlder={hasOlder}
+                      loadingOlder={loadingOlder}
+                      onLoadOlder={handleLoadOlder}
+                    />
                   </div>
                 </div>
-              ) : null}
 
-              {mobileTab === 'scorecard' ? <ScorecardPanel match={match} /> : null}
+                {/* Sidebar (4 cols) */}
+                <aside className="lg:col-span-4 space-y-5 lg:sticky lg:top-[76px] min-w-0">
+                  <PredictionPanel
+                    matchId={matchId}
+                    match={match}
+                    myPredictions={myPredictions}
+                    onPredictionSaved={handlePredictionSaved}
+                  />
+                  <LeaderboardPanel entries={leaderboard} maxEntries={5} />
+                  <FanChatPanel matchId={matchId} messages={chatMessages} />
+                  <AskAIPanel matchId={matchId} />
+                </aside>
+              </div>
+            ) : null}
 
-              {mobileTab === 'overs' ? <OverRunChart overs={match?.recentOvers || []} /> : null}
-
-              {mobileTab === 'predict' ? (
-                <PredictionPanel
-                  matchId={matchId}
-                  match={match}
-                  myPredictions={myPredictions}
-                  onPredictionSaved={handlePredictionSaved}
+            {/* TAB 2: COMMENTARY */}
+            {activeTab === 'commentary' ? (
+              <div className="max-w-4xl space-y-4 animate-fade-in">
+                <div className="flex items-center justify-between gap-2">
+                  <h2 className="font-display text-lg font-bold text-ivory">
+                    Ball-by-Ball Commentary
+                  </h2>
+                  <span className="text-xs font-mono text-slate-400">
+                    {balls.length} deliveries loaded
+                  </span>
+                </div>
+                <BallFeed
+                  balls={balls}
+                  overSummaries={match?.recentOvers || []}
+                  hasOlder={hasOlder}
+                  loadingOlder={loadingOlder}
+                  onLoadOlder={handleLoadOlder}
                 />
-              ) : null}
+              </div>
+            ) : null}
 
-              {mobileTab === 'chat' ? (
+            {/* TAB 3: SCORECARD */}
+            {activeTab === 'scorecard' ? (
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start animate-fade-in">
+                <div className="lg:col-span-8 min-w-0">
+                  <ScorecardPanel match={match} />
+                </div>
+                <div className="lg:col-span-4 space-y-5 min-w-0">
+                  <OverRunChart overs={match?.recentOvers || []} />
+                </div>
+              </div>
+            ) : null}
+
+            {/* TAB 4: PREDICTIONS */}
+            {activeTab === 'predictions' ? (
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start animate-fade-in">
+                <div className="lg:col-span-5 min-w-0">
+                  <PredictionPanel
+                    matchId={matchId}
+                    match={match}
+                    myPredictions={myPredictions}
+                    onPredictionSaved={handlePredictionSaved}
+                  />
+                </div>
+                <div className="lg:col-span-7 min-w-0 space-y-5">
+                  <LeaderboardPanel entries={leaderboard} maxEntries={15} title="Championship Leaderboard" />
+                  <div className="rounded-xl border border-arena-700 bg-arena-850 p-4 flex items-center gap-3 text-xs text-slate-300">
+                    <BarChart3 className="w-5 h-5 text-gold shrink-0" aria-hidden="true" />
+                    <span>
+                      Scoring is idempotent and settled automatically at the end of every completed over:
+                      <strong className="text-brand-400"> +10 exact</strong>,{' '}
+                      <strong className="text-boundary-300">+3 adjacent</strong>, 0 otherwise. Incomplete overs are voided.
+                    </span>
+                  </div>
+                </div>
+              </div>
+            ) : null}
+
+            {/* TAB 5: FAN CHAT */}
+            {activeTab === 'chat' ? (
+              <div className="max-w-3xl animate-fade-in">
                 <FanChatPanel matchId={matchId} messages={chatMessages} />
-              ) : null}
+              </div>
+            ) : null}
 
-              {mobileTab === 'ranks' ? <LeaderboardPanel entries={leaderboard} /> : null}
-
-              {mobileTab === 'ask' ? <AskAIPanel matchId={matchId} /> : null}
-            </div>
+            {/* TAB 6: AI INSIGHTS */}
+            {activeTab === 'ai' ? (
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start animate-fade-in">
+                <div className="lg:col-span-7 min-w-0">
+                  <AskAIPanel matchId={matchId} />
+                </div>
+                <div className="lg:col-span-5 space-y-4 min-w-0">
+                  {(match?.inningsSummaries || []).length > 0 ? (
+                    <section className="rounded-xl border border-arena-700 bg-arena-850 p-4 space-y-3">
+                      <h2 className="font-display text-sm font-bold text-ivory flex items-center gap-1.5">
+                        <Sparkles className="w-4 h-4 text-boundary-300" aria-hidden="true" />
+                        AI Innings Summaries
+                      </h2>
+                      {[...(match.inningsSummaries || [])].reverse().slice(0, 4).map((s, idx) => (
+                        <article
+                          key={`${s.cycleNumber}-${s.innings}-${idx}`}
+                          className="rounded-lg border border-arena-700 bg-arena-900/60 p-3 text-xs space-y-1"
+                        >
+                          <p className="font-bold text-ivory">
+                            Innings {s.innings}: {s.headline}
+                          </p>
+                          <ul className="list-disc list-inside text-slate-300 space-y-0.5">
+                            {(s.highlights || []).map((h, hIdx) => (
+                              <li key={hIdx}>{h}</li>
+                            ))}
+                          </ul>
+                        </article>
+                      ))}
+                    </section>
+                  ) : (
+                    <div className="rounded-xl border border-dashed border-arena-700 bg-arena-900/50 p-6 text-center text-xs text-slate-400">
+                      AI innings highlights are generated automatically when each innings finishes.
+                    </div>
+                  )}
+                </div>
+              </div>
+            ) : null}
           </>
         )}
       </main>
+
+      <Footer />
+      <MobileBottomNav />
     </div>
   );
 }

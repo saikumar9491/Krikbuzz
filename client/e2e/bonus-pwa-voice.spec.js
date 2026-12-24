@@ -52,7 +52,7 @@ test.describe('Bonus Verification: PWA Offline Scorecard & Voice Ask AI', () => 
 
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/matches/demo');
-    await page.getByRole('tab', { name: 'Ask AI', exact: true }).click();
+    await page.getByRole('tab', { name: 'AI Insights', exact: true }).click();
 
     const askRegion = page.getByRole('region', { name: /Ask the match AI analyst/i });
     await askRegion.getByRole('button', { name: /Ask using voice/i }).click();

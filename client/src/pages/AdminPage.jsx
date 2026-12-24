@@ -5,6 +5,7 @@ import { api } from '../api/client.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useToast } from '../context/ToastContext.jsx';
 import { Navbar } from '../components/Navbar.jsx';
+import { Footer } from '../components/Footer.jsx';
 import { ScoreHeader } from '../components/ScoreHeader.jsx';
 
 export function AdminPage() {
@@ -40,18 +41,18 @@ export function AdminPage() {
   }
 
   return (
-    <div className="min-h-screen bg-surface-canvas flex flex-col">
+    <div className="min-h-screen bg-arena-950 text-ivory flex flex-col">
       <Navbar />
-      <main id="main-content" className="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 py-8 space-y-6">
-        <div className="flex items-center justify-between gap-2 flex-wrap">
+      <main id="main-content" className="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-8 space-y-6">
+        <div className="flex items-center justify-between gap-3 flex-wrap">
           <div>
-            <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 flex items-center gap-2">
-              <Shield className="w-5 h-5 text-amber-600" aria-hidden="true" />
+            <h1 className="font-display text-2xl font-bold text-ivory flex items-center gap-2">
+              <Shield className="w-5 h-5 text-gold" aria-hidden="true" />
               Admin Simulator Console
             </h1>
-            <p className="text-xs text-slate-600 mt-1">
-              Server-verified admin-only controls for{' '}
-              <code className="px-1.5 py-0.5 rounded bg-slate-200/70 text-slate-800 font-mono">
+            <p className="text-xs text-slate-400 mt-1">
+              Server-enforced admin controls for{' '}
+              <code className="px-1.5 py-0.5 rounded bg-arena-800 border border-arena-700 text-brand-400 font-mono">
                 POST /api/matches/demo/simulate
               </code>
               .
@@ -59,22 +60,22 @@ export function AdminPage() {
           </div>
           <Link
             to="/matches/demo"
-            className="px-3.5 py-2 rounded-lg border border-slate-200 bg-white text-xs font-bold text-slate-700 hover:border-brand-500 hover:text-brand-700 shadow-card transition"
+            className="px-4 py-2 rounded-xl border border-arena-700 bg-arena-850 text-xs font-semibold text-ivory hover:border-brand transition"
           >
             Back to Live Match
           </Link>
         </div>
 
         {authLoading ? (
-          <div className="h-40 rounded-xl bg-white border border-slate-200 shadow-card animate-pulse" />
+          <div className="h-44 rounded-2xl bg-arena-850 border border-arena-700 animate-pulse" />
         ) : !user || !isAdmin ? (
           <div
             role="alert"
-            className="rounded-xl border border-red-200 bg-white shadow-card p-8 text-center"
+            className="rounded-2xl border border-wicket/40 bg-arena-850 p-10 text-center space-y-3"
           >
-            <ShieldAlert className="w-8 h-8 text-wicket-500 mx-auto mb-2" aria-hidden="true" />
-            <h2 className="text-base font-bold text-slate-900">Admin access required</h2>
-            <p className="text-xs text-slate-600 mt-1">
+            <ShieldAlert className="w-9 h-9 text-wicket mx-auto" aria-hidden="true" />
+            <h2 className="font-display text-lg font-bold text-ivory">Admin access required</h2>
+            <p className="text-xs text-slate-400 max-w-md mx-auto">
               {user
                 ? `You are signed in as "${user.role}". Only admin accounts can control the simulator.`
                 : 'Sign in with an admin account to access simulation controls.'}
@@ -82,7 +83,7 @@ export function AdminPage() {
             {!user ? (
               <Link
                 to="/login"
-                className="inline-block mt-4 px-4 py-2 rounded-lg bg-brand-500 text-white text-xs font-bold hover:bg-brand-600"
+                className="inline-block mt-2 px-5 py-2.5 rounded-xl bg-brand text-arena-950 text-xs font-bold hover:bg-brand-400"
               >
                 Log in
               </Link>
@@ -92,15 +93,17 @@ export function AdminPage() {
           <>
             {match ? <ScoreHeader match={match} lastSeq={match.lastSeq} /> : null}
 
-            <section className="rounded-xl border border-slate-200 bg-white shadow-card p-5 space-y-5">
+            <section className="rounded-2xl border border-arena-700 bg-arena-850 p-6 space-y-5 shadow-surface">
               <div>
-                <h2 className="text-sm font-bold text-slate-900 mb-3">Simulation Loop & Stepping</h2>
+                <h2 className="font-display text-sm font-bold text-ivory mb-3">
+                  Simulation Loop &amp; Stepping
+                </h2>
                 <div className="flex flex-wrap gap-2">
                   <button
                     type="button"
                     disabled={busy}
                     onClick={() => run({ action: 'ball', count: 1 }, '+1 Delivery')}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-brand-500 text-white text-xs font-bold hover:bg-brand-600 disabled:opacity-50 transition"
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-brand text-arena-950 text-xs font-bold hover:bg-brand-400 disabled:opacity-50 transition"
                   >
                     <FastForward className="w-3.5 h-3.5" aria-hidden="true" />
                     +1 Delivery
@@ -109,7 +112,7 @@ export function AdminPage() {
                     type="button"
                     disabled={busy}
                     onClick={() => run({ action: 'ball', count: 6 }, '+6 Deliveries')}
-                    className="px-3.5 py-2 rounded-lg bg-white border border-slate-300 text-xs font-semibold text-slate-800 hover:border-brand-500 hover:bg-slate-50 disabled:opacity-50 transition"
+                    className="px-4 py-2 rounded-xl bg-arena-800 border border-arena-700 text-xs font-semibold text-ivory hover:border-brand/50 disabled:opacity-50 transition"
                   >
                     +6 Deliveries
                   </button>
@@ -117,7 +120,7 @@ export function AdminPage() {
                     type="button"
                     disabled={busy}
                     onClick={() => run({ action: 'start' }, 'Start Loop')}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-emerald-50 border border-emerald-200 text-xs font-bold text-brand-700 hover:bg-emerald-100 disabled:opacity-50 transition"
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-brand/12 border border-brand/35 text-xs font-bold text-brand-400 hover:bg-brand/20 disabled:opacity-50 transition"
                   >
                     <Play className="w-3.5 h-3.5" aria-hidden="true" />
                     Start Loop
@@ -126,7 +129,7 @@ export function AdminPage() {
                     type="button"
                     disabled={busy}
                     onClick={() => run({ action: 'pause' }, 'Pause Loop')}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-slate-100 border border-slate-300 text-xs font-semibold text-slate-700 hover:bg-slate-200 disabled:opacity-50 transition"
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-arena-800 border border-arena-700 text-xs font-semibold text-slate-300 hover:text-ivory disabled:opacity-50 transition"
                   >
                     <Pause className="w-3.5 h-3.5" aria-hidden="true" />
                     Pause Loop
@@ -135,7 +138,7 @@ export function AdminPage() {
                     type="button"
                     disabled={busy}
                     onClick={() => run({ action: 'reset' }, 'Reset Match Cycle')}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-red-50 border border-red-200 text-xs font-bold text-wicket-600 hover:bg-red-100 disabled:opacity-50 transition"
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-wicket/15 border border-wicket/40 text-xs font-bold text-[#FF8591] hover:bg-wicket/25 disabled:opacity-50 transition"
                   >
                     <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
                     Reset Cycle
@@ -143,8 +146,8 @@ export function AdminPage() {
                 </div>
               </div>
 
-              <div className="pt-4 border-t border-slate-200">
-                <h2 className="text-sm font-bold text-slate-900 mb-3">
+              <div className="pt-4 border-t border-arena-700">
+                <h2 className="font-display text-sm font-bold text-ivory mb-3">
                   Inject Deterministic Outcome (QA Testing)
                 </h2>
                 <div className="flex flex-wrap gap-2">
@@ -177,7 +180,7 @@ export function AdminPage() {
                       onClick={() =>
                         run({ action: 'ball', count: 1, delivery: item.delivery }, item.label)
                       }
-                      className="px-3 py-1.5 rounded-lg border border-slate-300 bg-slate-50 text-xs font-mono font-semibold text-slate-800 hover:border-brand-500 hover:bg-white disabled:opacity-50 transition"
+                      className="px-3.5 py-2 rounded-xl border border-arena-700 bg-arena-950 text-xs font-mono font-semibold text-slate-200 hover:border-boundary hover:text-boundary-300 disabled:opacity-50 transition"
                     >
                       {item.label}
                     </button>
@@ -188,6 +191,7 @@ export function AdminPage() {
           </>
         )}
       </main>
+      <Footer />
     </div>
   );
 }

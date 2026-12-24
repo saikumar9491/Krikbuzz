@@ -17,10 +17,10 @@ A mobile-first, real-time cricket match centre engineered for **sub-second WebSo
 
 ## Screenshots (Captured from Live Localhost Stack)
 
-### Desktop — Match List (`/`)
+### Desktop — Sports Landing & Live Match Preview (`/`)
 ![Krikbuzz Live Desktop Matches](./docs/screenshots/desktop-matches.png)
 
-### Desktop — 3-Column Live Match Centre (`/matches/demo`)
+### Desktop — Broadcast 12-Column Live Match Centre (`/matches/demo`)
 ![Krikbuzz Live Desktop Match Centre](./docs/screenshots/desktop-match-centre.png)
 
 ### Mobile — Match Centre (`390×844`)

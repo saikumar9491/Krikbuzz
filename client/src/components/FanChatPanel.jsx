@@ -1,20 +1,21 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { MessageSquare, Send, ShieldAlert } from 'lucide-react';
+import { MessageSquare, Send, ShieldAlert, ShieldCheck } from 'lucide-react';
 import { api } from '../api/client.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { formatTimeShort } from '../utils/format.js';
+import { UserAvatar } from './CricketAssets.jsx';
 
-export function FanChatPanel({ matchId, messages = [], loading = false, bare = false }) {
+export function FanChatPanel({ matchId, messages = [], loading = false }) {
   const { user } = useAuth();
   const [text, setText] = useState('');
   const [sending, setSending] = useState(false);
   const [error, setError] = useState(null);
-  const bottomRef = useRef(null);
+  const feedRef = useRef(null);
 
   useEffect(() => {
-    if (typeof bottomRef.current?.scrollIntoView === 'function') {
-      bottomRef.current.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    if (feedRef.current) {
+      feedRef.current.scrollTop = feedRef.current.scrollHeight;
     }
   }, [messages.length]);
 
@@ -37,7 +38,7 @@ export function FanChatPanel({ matchId, messages = [], loading = false, bare = f
       } else if (err.status === 429) {
         setError({
           kind: 'rate',
-          text: 'Slow down! Limit is 5 messages per 10 seconds.'
+          text: 'Rate limit reached: max 5 messages every 10 seconds.'
         });
       } else if (err.status === 503) {
         setError({
@@ -45,7 +46,7 @@ export function FanChatPanel({ matchId, messages = [], loading = false, bare = f
           text: 'Moderation is temporarily unavailable. Please retry in a moment.'
         });
       } else {
-        setError({ kind: 'err', text: err.message || 'Failed to send message.' });
+        setError({ kind: 'generic', text: err.message || 'Could not send message.' });
       }
     } finally {
       setSending(false);
@@ -55,110 +56,112 @@ export function FanChatPanel({ matchId, messages = [], loading = false, bare = f
   return (
     <section
       aria-label="Live fan chat"
-      className={
-        bare
-          ? 'flex flex-col h-[480px]'
-          : 'rounded-xl border border-slate-200 bg-white shadow-card flex flex-col h-[480px] overflow-hidden'
-      }
+      className="rounded-xl border border-arena-700 bg-arena-850 p-4 shadow-surface flex flex-col"
     >
-      <div className="px-4 py-2.5 border-b border-slate-100 flex items-center justify-between bg-slate-50/60">
-        <h2 className="text-xs font-bold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
-          <MessageSquare className="w-3.5 h-3.5 text-brand-500" aria-hidden="true" />
-          Live Fan Chat
+      <div className="flex items-center justify-between gap-2 pb-3 border-b border-arena-700/70">
+        <h2 className="text-sm font-display font-bold text-ivory flex items-center gap-1.5">
+          <MessageSquare className="w-4 h-4 text-boundary" aria-hidden="true" />
+          Fan Chat
         </h2>
-        <span className="text-[10px] font-medium text-slate-500">AI Moderated • 5/10s</span>
+        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-brand/10 border border-brand/25 text-[10px] font-semibold text-brand-400">
+          <ShieldCheck className="w-3 h-3" aria-hidden="true" />
+          Moderated
+        </span>
       </div>
 
-      <div className="flex-1 overflow-y-auto px-3.5 py-2.5 space-y-2 scrollbar-thin" aria-live="polite">
+      {/* Scrollable internal feed */}
+      <div ref={feedRef} className="my-3 space-y-2.5 h-64 overflow-y-auto scrollbar-thin pr-1">
         {loading ? (
           <div className="space-y-2" aria-busy="true">
             {[1, 2, 3].map((n) => (
-              <div key={n} className="h-10 rounded-lg bg-slate-100 animate-pulse" />
+              <div key={n} className="h-12 rounded-lg bg-arena-800/70 animate-pulse" />
             ))}
           </div>
         ) : messages.length === 0 ? (
-          <p className="text-xs text-slate-400 text-center py-10">
-            No messages yet. Kick off the match chat!
-          </p>
+          <div className="h-full flex items-center justify-center text-center px-4">
+            <p className="text-xs text-slate-400">
+              No messages yet. Say hello and react to the live action!
+            </p>
+          </div>
         ) : (
-          messages.map((msg) => (
+          messages.map((m) => (
             <div
-              key={msg.id}
-              className="rounded-lg bg-slate-50 border border-slate-100 px-3 py-2"
+              key={m.id}
+              className="flex items-start gap-2.5 rounded-xl bg-arena-900/65 border border-arena-700/60 px-3 py-2 text-xs animate-ball-in"
             >
-              <div className="flex items-center justify-between gap-2 text-[11px]">
-                <span
-                  className={`font-bold truncate ${
-                    msg.role === 'admin' ? 'text-amber-700' : 'text-brand-700'
-                  }`}
-                >
-                  {msg.userName}
-                  {msg.role === 'admin' ? ' (Admin)' : ''}
-                </span>
-                <span className="text-[10px] text-slate-400 shrink-0 font-mono">
-                  {formatTimeShort(msg.createdAt)}
-                </span>
+              <UserAvatar name={m.userName} size="sm" className="mt-0.5" />
+              <div className="flex-1 min-w-0">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-semibold text-ivory truncate">
+                    {m.userName}
+                    {m.role === 'admin' ? (
+                      <span className="ml-1.5 text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-gold/20 text-gold-300">
+                        Admin
+                      </span>
+                    ) : null}
+                  </span>
+                  <span className="text-[10px] font-mono text-slate-500 shrink-0">
+                    {formatTimeShort(m.createdAt)}
+                  </span>
+                </div>
+                <p className="text-slate-300 mt-0.5 break-words leading-relaxed">{m.text}</p>
               </div>
-              <p className="text-xs text-slate-800 mt-0.5 break-words leading-relaxed">
-                {msg.text}
-              </p>
             </div>
           ))
         )}
-        <div ref={bottomRef} />
       </div>
 
-      <div className="p-3 border-t border-slate-200 bg-white">
-        {error ? (
-          <p
-            role="alert"
-            className="mb-2 text-[11px] flex items-start gap-1.5 rounded-md px-2.5 py-1.5 bg-wicket-50 border border-wicket-100 text-wicket-600 font-medium"
-          >
-            <ShieldAlert className="w-3.5 h-3.5 shrink-0 mt-0.5" aria-hidden="true" />
-            <span>{error.text}</span>
-          </p>
-        ) : null}
+      {error ? (
+        <p
+          role="alert"
+          className={`mb-2.5 text-[11px] rounded-lg px-3 py-2 border flex items-start gap-2 ${
+            error.kind === 'rate' || error.kind === 'unavailable'
+              ? 'bg-gold/10 border-gold/35 text-gold-300'
+              : 'bg-wicket/12 border-wicket/40 text-[#FF8591]'
+          }`}
+        >
+          <ShieldAlert className="w-3.5 h-3.5 shrink-0 mt-0.5" aria-hidden="true" />
+          <span>{error.text}</span>
+        </p>
+      ) : null}
 
-        {user ? (
-          <form onSubmit={handleSend} className="space-y-1.5">
-            <div className="flex items-center gap-2">
-              <label htmlFor="fan-chat-input" className="sr-only">
-                Write a fan chat message
-              </label>
-              <input
-                id="fan-chat-input"
-                type="text"
-                value={text}
-                onChange={(e) => setText(e.target.value)}
-                maxLength={500}
-                placeholder="Write a comment..."
-                className="flex-1 min-w-0 rounded-lg bg-slate-50 border border-slate-200 px-3 py-2 text-xs text-slate-900 placeholder:text-slate-400 focus:bg-white focus:border-brand-500"
-              />
-              <button
-                type="submit"
-                disabled={sending || !text.trim()}
-                aria-label="Send chat message"
-                className="px-3 py-2 rounded-lg bg-brand-500 text-white hover:bg-brand-600 disabled:opacity-40 transition shrink-0"
-              >
-                <Send className="w-4 h-4" aria-hidden="true" />
-              </button>
-            </div>
-            <div className="flex items-center justify-between text-[10px] text-slate-400 px-0.5">
-              <span>{sending ? 'Moderating & sending...' : 'EN, HI, Hinglish & TE moderated'}</span>
-              <span className={`font-mono tabular-nums ${text.length >= 450 ? 'text-amber-600 font-semibold' : ''}`}>
-                {text.length}/500
-              </span>
-            </div>
-          </form>
-        ) : (
-          <p className="text-xs text-slate-500 text-center py-1">
-            <Link to="/login" className="text-brand-600 font-bold hover:underline">
-              Log in
-            </Link>{' '}
-            to join the live fan chat.
-          </p>
-        )}
-      </div>
+      {user ? (
+        <form onSubmit={handleSend} className="space-y-1.5">
+          <div className="flex gap-2">
+            <label htmlFor="fan-chat-input" className="sr-only">
+              Write a fan chat message
+            </label>
+            <input
+              id="fan-chat-input"
+              type="text"
+              value={text}
+              onChange={(e) => setText(e.target.value)}
+              placeholder="Share your reaction…"
+              maxLength={500}
+              className="flex-1 min-w-0 rounded-xl bg-arena-950 border border-arena-700 px-3 py-2 text-xs text-ivory placeholder:text-slate-500 focus:border-brand focus:outline-none"
+            />
+            <button
+              type="submit"
+              disabled={sending || !text.trim()}
+              aria-label="Send chat message"
+              className="px-3.5 py-2 rounded-xl bg-brand text-arena-950 hover:bg-brand-400 disabled:opacity-40 transition shrink-0"
+            >
+              <Send className="w-4 h-4" aria-hidden="true" />
+            </button>
+          </div>
+          <div className="flex items-center justify-between text-[10px] text-slate-500 px-0.5">
+            <span>Limit: 5 msgs / 10s</span>
+            <span className="font-mono tabular-nums">{text.length}/500</span>
+          </div>
+        </form>
+      ) : (
+        <p className="text-xs text-slate-400 text-center py-2.5 border-t border-arena-700/70">
+          <Link to="/login" className="text-brand font-bold hover:underline">
+            Log in
+          </Link>{' '}
+          to join the live fan chat.
+        </p>
+      )}
     </section>
   );
 }
