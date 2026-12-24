@@ -20,7 +20,7 @@ import { Navbar } from '../components/Navbar.jsx';
 import { Footer } from '../components/Footer.jsx';
 import { MobileBottomNav } from '../components/MobileBottomNav.jsx';
 import { LeaderboardPanel } from '../components/LeaderboardPanel.jsx';
-import { MediaImage, StadiumBackdrop, TeamFlag } from '../components/CricketAssets.jsx';
+import { MediaImage, PlayerPortrait, StadiumBackdrop, TeamFlag } from '../components/CricketAssets.jsx';
 import { getTeamMeta, outcomeBadgeStyle, parseTeams } from '../utils/format.js';
 
 export function MatchListPage() {
@@ -423,20 +423,34 @@ export function MatchListPage() {
                           ) : null}
                         </div>
 
-                        {/* Prominent Open Match Centre CTA + Action Thumbnail */}
-                        <div className="lg:col-span-3 flex flex-col sm:flex-row lg:flex-col items-stretch lg:items-end justify-center gap-2.5">
-                          <div className="hidden lg:block relative w-full h-20 rounded-xl overflow-hidden border border-arena-700">
-                            <MediaImage
-                              src="/images/players/batsman-action.webp"
-                              alt="Cricket batsman playing a cover drive"
-                              width={1024}
-                              height={768}
-                              className="w-full h-full object-cover opacity-80"
-                            />
-                            <div className="absolute inset-0 bg-gradient-to-t from-arena-950/90 via-arena-950/30 to-transparent" />
-                            <span className="absolute bottom-1.5 left-2.5 text-[10px] font-bold uppercase tracking-wider text-brand-400">
-                              Live Broadcast
+                        {/* Prominent Open Match Centre CTA + India vs Australia Archival Matchup */}
+                        <div className="lg:col-span-3 flex flex-col items-stretch lg:items-end justify-center gap-3">
+                          <div className="w-full rounded-xl border border-arena-700 bg-arena-900/90 p-3 flex items-center justify-between gap-2">
+                            <div className="flex items-center gap-2 min-w-0">
+                              <PlayerPortrait name="V. Kohli" team="India" size="md" />
+                              <div className="min-w-0">
+                                <span className="text-[10px] font-bold uppercase tracking-wider text-boundary-300 block">
+                                  IND
+                                </span>
+                                <span className="text-[11px] font-semibold text-ivory truncate block">
+                                  V. Kohli
+                                </span>
+                              </div>
+                            </div>
+                            <span className="text-[10px] font-display font-bold text-slate-500 px-1">
+                              VS
                             </span>
+                            <div className="flex items-center gap-2 min-w-0 text-right">
+                              <div className="min-w-0">
+                                <span className="text-[10px] font-bold uppercase tracking-wider text-gold-300 block">
+                                  AUS
+                                </span>
+                                <span className="text-[11px] font-semibold text-ivory truncate block">
+                                  P. Cummins
+                                </span>
+                              </div>
+                              <PlayerPortrait name="P. Cummins" team="Australia" size="md" />
+                            </div>
                           </div>
                           <Link
                             to={`/matches/${encodeURIComponent(full.matchId)}`}
@@ -471,10 +485,10 @@ export function MatchListPage() {
                 <article className="rounded-2xl border border-arena-700 bg-arena-850 overflow-hidden shadow-surface">
                   <div className="relative h-44 sm:h-52 overflow-hidden">
                     <MediaImage
-                      src="/images/highlights/wicket-moment.webp"
-                      alt="Cricket stumps and glowing bails highlight"
-                      width={1000}
-                      height={562}
+                      src="/images/highlights/match-action.webp"
+                      alt="Archival international cricket match at stadium"
+                      width={1200}
+                      height={678}
                       className="w-full h-full object-cover"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-arena-850 via-arena-950/55 to-transparent" />
@@ -546,15 +560,8 @@ export function MatchListPage() {
               </div>
               <div className="hidden sm:flex items-center gap-3">
                 <MediaImage
-                  src="/images/illustrations/cricket-equipment.svg"
-                  alt="Cricket bat, ball and stumps"
-                  width={180}
-                  height={120}
-                  className="w-20 h-14 rounded-xl border border-arena-700 object-cover"
-                />
-                <MediaImage
-                  src="/images/trophies/championship-trophy.webp"
-                  alt="Championship trophy"
+                  src="/images/trophies/cricket-trophy.webp"
+                  alt="ICC Cricket World Cup Trophy"
                   width={800}
                   height={600}
                   className="w-20 h-14 rounded-xl border border-gold/30 object-cover"
@@ -592,13 +599,80 @@ export function MatchListPage() {
             </div>
           </section>
 
+          {/* REAL CRICKET PHOTOGRAPHY GALLERY */}
+          <section className="space-y-4">
+            <div className="flex flex-wrap items-end justify-between gap-2">
+              <div>
+                <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-brand">
+                  Matchday Atmosphere
+                </p>
+                <h2 className="font-display text-2xl font-bold text-ivory tracking-tight mt-0.5">
+                  From the Boundary to the Pavilion
+                </h2>
+              </div>
+              <span className="text-[11px] text-slate-400">
+                Archival Wikimedia Commons photography • Live match data is simulated
+              </span>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              {[
+                {
+                  src: '/images/highlights/batting-action.webp',
+                  w: 1000,
+                  h: 754,
+                  tag: 'Batting Action',
+                  caption: 'Front-foot drive in competitive match play',
+                  credit: 'Kroome111 • CC BY 4.0'
+                },
+                {
+                  src: '/images/highlights/bowling-action.webp',
+                  w: 1200,
+                  h: 766,
+                  tag: 'Pace Attack',
+                  caption: 'Jasprit Bumrah steaming in at Trent Bridge',
+                  credit: 'Wikimedia Commons • CC BY 2.0'
+                },
+                {
+                  src: '/images/highlights/celebration.webp',
+                  w: 1000,
+                  h: 666,
+                  tag: 'Victory Moment',
+                  caption: 'Championship team celebration on the outfield',
+                  credit: 'Wikimedia Commons • CC BY-SA 4.0'
+                }
+              ].map((card) => (
+                <figure
+                  key={card.tag}
+                  className="relative rounded-2xl border border-arena-700 overflow-hidden bg-arena-850 h-56 group"
+                >
+                  <MediaImage
+                    src={card.src}
+                    alt={card.caption}
+                    width={card.w}
+                    height={card.h}
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-arena-950 via-arena-950/45 to-transparent" />
+                  <figcaption className="absolute inset-x-4 bottom-3.5 space-y-1">
+                    <span className="inline-block px-2 py-0.5 rounded bg-brand/20 border border-brand/40 text-brand-400 text-[10px] font-bold uppercase tracking-wider">
+                      {card.tag}
+                    </span>
+                    <p className="text-xs font-semibold text-ivory leading-snug">{card.caption}</p>
+                    <p className="text-[10px] text-slate-400">{card.credit}</p>
+                  </figcaption>
+                </figure>
+              ))}
+            </div>
+          </section>
+
           {/* 5. AI MATCH INSIGHTS INTRO + LIVE FEATURES */}
           <section className="relative rounded-2xl border border-arena-700 overflow-hidden bg-arena-900 p-6 sm:p-8 lg:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
             <MediaImage
-              src="/images/illustrations/ai-analytics-hero.webp"
+              src="/images/stadiums/wankhede-panorama.webp"
               alt=""
-              width={1200}
-              height={675}
+              width={1280}
+              height={960}
               className="pointer-events-none select-none absolute inset-0 w-full h-full object-cover opacity-20"
             />
             <div className="relative lg:col-span-5 space-y-4">

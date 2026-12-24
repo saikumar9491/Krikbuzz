@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { avatarTone, getInitials, getTeamMeta } from '../utils/format.js';
+import { getPlayerMedia } from '../utils/playerMedia.js';
 
 /** Reusable responsive image with fixed dimensions and graceful fallback */
 export function MediaImage({
@@ -9,15 +10,15 @@ export function MediaImage({
   height,
   priority = false,
   className = '',
-  fallbackSrc = null
+  fallback = null
 }) {
   const [failed, setFailed] = useState(false);
 
-  if (failed && !fallbackSrc) return null;
+  if (failed) return fallback;
 
   return (
     <img
-      src={failed && fallbackSrc ? fallbackSrc : src}
+      src={src}
       alt={alt}
       width={width}
       height={height}
@@ -73,7 +74,7 @@ export function KrikbuzzLogo({ className = 'w-9 h-9' }) {
   );
 }
 
-/** Crisp original SVG flags for India & Australia */
+/** Crisp SVG flags for India & Australia */
 export function TeamFlag({ teamName, size = 'md', className = '' }) {
   const meta = getTeamMeta(teamName);
   const dims =
@@ -119,28 +120,64 @@ export function TeamFlag({ teamName, size = 'md', className = '' }) {
   );
 }
 
-/** Original player role avatar portrait (batter / bowler) */
-export function PlayerPortrait({ role = 'batter', name = '', size = 'sm' }) {
-  const src =
-    role === 'bowler' ? '/images/players/bowler-avatar.svg' : '/images/players/batter-avatar.svg';
-  const sz = size === 'md' ? 'w-9 h-9' : 'w-6 h-6';
+/** Deterministic initials avatar for fans and players without a licensed photo */
+export function UserAvatar({ name = '', size = 'sm', className = '' }) {
+  const tone = avatarTone(name);
+  const sz =
+    size === 'lg'
+      ? 'w-12 h-12 text-sm'
+      : size === 'md'
+      ? 'w-9 h-9 text-xs'
+      : 'w-7 h-7 text-[10px]';
+  return (
+    <span
+      className={`${sz} rounded-full bg-gradient-to-br border inline-flex items-center justify-center font-display font-bold shrink-0 ${tone} ${className}`}
+      aria-hidden="true"
+    >
+      {getInitials(name)}
+    </span>
+  );
+}
+
+/** Real licensed player portrait with team-accent ring and neutral initials fallback */
+export function PlayerPortrait({ name = '', team = '', size = 'sm', className = '' }) {
+  const media = getPlayerMedia(name);
+  const sz =
+    size === 'lg'
+      ? 'w-12 h-12'
+      : size === 'md'
+      ? 'w-9 h-9'
+      : 'w-7 h-7';
+
+  const resolvedTeam = (media?.team || team || '').toLowerCase();
+  const ringTone = resolvedTeam.includes('india')
+    ? 'ring-boundary/65'
+    : resolvedTeam.includes('australia')
+    ? 'ring-gold/65'
+    : 'ring-arena-600';
+
+  if (!media) {
+    return <UserAvatar name={name} size={size} className={className} />;
+  }
+
   return (
     <MediaImage
-      src={src}
-      alt={name ? `${name} (${role})` : `${role} avatar`}
-      width={64}
-      height={64}
-      className={`${sz} rounded-full shrink-0 object-cover ring-1 ring-arena-700`}
+      src={media.src}
+      alt={`Archival photograph of ${media.fullName} (${media.credit})`}
+      width={480}
+      height={480}
+      fallback={<UserAvatar name={name} size={size} className={className} />}
+      className={`${sz} rounded-full shrink-0 object-cover ${media.objectPosition} ring-2 ${ringTone} bg-arena-800 ${className}`}
     />
   );
 }
 
-/** Atmospheric night-stadium backdrop combining photographic WebP + dark broadcast gradient */
+/** Real Wankhede Stadium photographic backdrop with dark navy gradient overlay */
 export function StadiumBackdrop({ variant = 'hero' }) {
   const isScoreboard = variant === 'scoreboard';
   const src = isScoreboard
-    ? '/images/stadiums/scoreboard-stadium.webp'
-    : '/images/stadiums/hero-stadium.webp';
+    ? '/images/stadiums/wankhede-panorama.webp'
+    : '/images/stadiums/wankhede-night.webp';
 
   return (
     <div
@@ -150,37 +187,21 @@ export function StadiumBackdrop({ variant = 'hero' }) {
       <MediaImage
         src={src}
         alt=""
-        width={1344}
-        height={756}
+        width={1400}
+        height={1050}
         priority={!isScoreboard}
         className={`w-full h-full object-cover object-center ${
-          isScoreboard ? 'opacity-20 scale-105' : 'opacity-30'
+          isScoreboard ? 'opacity-20 scale-105' : 'opacity-32'
         }`}
       />
-      {/* Directional dark navy gradient overlay for crisp text readability */}
       <div
         className={`absolute inset-0 ${
           isScoreboard
-            ? 'bg-gradient-to-r from-arena-950/92 via-arena-850/88 to-arena-950/94'
-            : 'bg-gradient-to-r from-arena-950/95 via-arena-950/80 to-arena-950/70'
+            ? 'bg-gradient-to-r from-arena-950/94 via-arena-850/90 to-arena-950/95'
+            : 'bg-gradient-to-r from-arena-950/95 via-arena-950/82 to-arena-950/72'
         }`}
       />
-      <div className="absolute inset-0 bg-gradient-to-t from-arena-950 via-transparent to-arena-950/60" />
+      <div className="absolute inset-0 bg-gradient-to-t from-arena-950 via-transparent to-arena-950/65" />
     </div>
-  );
-}
-
-/** Deterministic initials avatar for fans and predictors */
-export function UserAvatar({ name = '', size = 'sm', className = '' }) {
-  const tone = avatarTone(name);
-  const sz =
-    size === 'md' ? 'w-9 h-9 text-xs' : size === 'lg' ? 'w-11 h-11 text-sm' : 'w-7 h-7 text-[10px]';
-  return (
-    <span
-      className={`${sz} rounded-full bg-gradient-to-br border inline-flex items-center justify-center font-display font-bold shrink-0 ${tone} ${className}`}
-      aria-hidden="true"
-    >
-      {getInitials(name)}
-    </span>
   );
 }

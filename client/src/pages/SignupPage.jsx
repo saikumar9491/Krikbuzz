@@ -35,14 +35,17 @@ export function SignupPage() {
       <main id="main-content" className="flex-1 grid grid-cols-1 lg:grid-cols-12">
         {/* Left Stadium Brand Showcase (Desktop) */}
         <section className="hidden lg:flex lg:col-span-6 relative overflow-hidden bg-arena-950 border-r border-arena-700/80 flex-col justify-between p-12">
-          <StadiumBackdrop variant="hero" />
-          <MediaImage
-            src="/images/players/player-silhouette.svg"
-            alt=""
-            width={240}
-            height={280}
-            className="pointer-events-none select-none absolute right-6 bottom-8 w-56 h-64 opacity-70"
-          />
+          <div className="pointer-events-none absolute inset-0 overflow-hidden select-none" aria-hidden="true">
+            <MediaImage
+              src="/images/highlights/bowling-action.webp"
+              alt=""
+              width={1200}
+              height={766}
+              priority
+              className="w-full h-full object-cover opacity-35"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-arena-950 via-arena-950/80 to-arena-950/65" />
+          </div>
           <div className="relative flex items-center gap-3">
             <KrikbuzzLogo className="w-11 h-11" />
             <div>
@@ -80,7 +83,7 @@ export function SignupPage() {
           </div>
 
           <p className="relative text-[11px] text-slate-500">
-            All public signups receive standard fan accounts.
+            All public signups receive standard fan accounts • Photo: Trent Bridge via Wikimedia Commons (CC BY 2.0)
           </p>
         </section>
 

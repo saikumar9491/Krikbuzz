@@ -62,11 +62,11 @@ export function PredictionPanel({ matchId, match, myPredictions = [], onPredicti
       <div className="flex items-start justify-between gap-2 mb-3">
         <div className="flex items-center gap-2.5">
           <MediaImage
-            src="/images/illustrations/cricket-equipment.svg"
-            alt="Cricket bat, ball and stumps"
-            width={180}
-            height={120}
-            className="w-12 h-8 rounded-lg object-cover border border-arena-700 shrink-0"
+            src="/images/trophies/cricket-trophy.webp"
+            alt="Cricket World Cup Trophy"
+            width={800}
+            height={600}
+            className="w-11 h-8 rounded-lg object-cover border border-gold/35 shrink-0"
           />
           <div>
             <h2 className="text-sm font-display font-bold text-ivory flex items-center gap-1.5">

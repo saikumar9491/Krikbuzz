@@ -190,7 +190,7 @@ export function ScoreHeader({ match, lastSeq, wsStatus, replayedCount = 0 }) {
               <div className="space-y-2 text-xs">
                 <div className="flex items-center justify-between gap-2">
                   <span className="font-semibold text-ivory truncate flex items-center gap-2">
-                    <PlayerPortrait role="batter" name={sc.striker} size="sm" />
+                    <PlayerPortrait name={sc.striker} team={battingTeam} size="sm" />
                     <span className="truncate">
                       {sc.striker || '—'}
                       <span className="text-brand font-bold"> *</span>
@@ -206,7 +206,7 @@ export function ScoreHeader({ match, lastSeq, wsStatus, replayedCount = 0 }) {
 
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-slate-300 truncate flex items-center gap-2">
-                    <PlayerPortrait role="batter" name={sc.nonStriker} size="sm" />
+                    <PlayerPortrait name={sc.nonStriker} team={battingTeam} size="sm" />
                     <span className="truncate">{sc.nonStriker || '—'}</span>
                   </span>
                   <span className="font-mono tabular-nums text-slate-400 shrink-0">
@@ -221,7 +221,7 @@ export function ScoreHeader({ match, lastSeq, wsStatus, replayedCount = 0 }) {
               {/* Bowler */}
               <div className="pt-2 border-t border-arena-700/70 flex items-center justify-between gap-2 text-xs">
                 <span className="inline-flex items-center gap-2 text-slate-300 truncate">
-                  <PlayerPortrait role="bowler" name={sc.currentBowler} size="sm" />
+                  <PlayerPortrait name={sc.currentBowler} team={bowlingTeam} size="sm" />
                   <span className="font-semibold text-ivory truncate">{sc.currentBowler || '—'}</span>
                 </span>
                 <span className="font-mono tabular-nums text-slate-300 shrink-0">

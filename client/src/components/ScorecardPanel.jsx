@@ -1,6 +1,6 @@
 import React from 'react';
 import { Sparkles } from 'lucide-react';
-import { TeamFlag } from './CricketAssets.jsx';
+import { PlayerPortrait, TeamFlag } from './CricketAssets.jsx';
 
 export function ScorecardPanel({ match }) {
   const inningsList = match?.inningsData || [];
@@ -60,22 +60,27 @@ export function ScorecardPanel({ match }) {
                       }`}
                     >
                       <td className="py-2.5 px-4">
-                        <div className="font-semibold text-ivory flex items-center gap-1.5">
-                          {isActive ? (
-                            <span
-                              className="w-1.5 h-1.5 rounded-full bg-brand shrink-0"
-                              aria-label="Currently batting"
-                            />
-                          ) : null}
-                          <span>
-                            {b.name}
-                            {!b.isOut && b.name === inn.striker ? (
-                              <span className="text-brand font-bold"> *</span>
-                            ) : null}
-                          </span>
-                        </div>
-                        <div className="text-[11px] text-slate-400 mt-0.5">
-                          {b.isOut ? b.dismissal : 'not out'}
+                        <div className="flex items-center gap-2.5">
+                          <PlayerPortrait name={b.name} team={inn.battingTeam} size="sm" />
+                          <div className="min-w-0">
+                            <div className="font-semibold text-ivory flex items-center gap-1.5">
+                              {isActive ? (
+                                <span
+                                  className="w-1.5 h-1.5 rounded-full bg-brand shrink-0"
+                                  aria-label="Currently batting"
+                                />
+                              ) : null}
+                              <span className="truncate">
+                                {b.name}
+                                {!b.isOut && b.name === inn.striker ? (
+                                  <span className="text-brand font-bold"> *</span>
+                                ) : null}
+                              </span>
+                            </div>
+                            <div className="text-[11px] text-slate-400 mt-0.5">
+                              {b.isOut ? b.dismissal : 'not out'}
+                            </div>
+                          </div>
                         </div>
                       </td>
                       <td className="py-2.5 px-2 text-right font-mono tabular-nums font-bold text-ivory">
@@ -132,7 +137,12 @@ export function ScorecardPanel({ match }) {
                       idx % 2 === 1 ? 'bg-arena-900/35' : ''
                     }`}
                   >
-                    <td className="py-2.5 px-4 font-semibold text-slate-200">{bw.name}</td>
+                    <td className="py-2.5 px-4 font-semibold text-slate-200">
+                      <div className="flex items-center gap-2.5">
+                        <PlayerPortrait name={bw.name} team={inn.bowlingTeam} size="sm" />
+                        <span className="truncate">{bw.name}</span>
+                      </div>
+                    </td>
                     <td className="py-2.5 px-2 text-right font-mono tabular-nums text-slate-300">
                       {bw.overs}
                     </td>

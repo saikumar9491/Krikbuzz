@@ -525,10 +525,10 @@ export function MatchCentre() {
                     >
                       <div className="sm:col-span-4 relative min-h-[120px]">
                         <MediaImage
-                          src="/images/highlights/wicket-moment.webp"
-                          alt="Match highlight moment"
-                          width={1000}
-                          height={562}
+                          src="/images/highlights/match-action.webp"
+                          alt="Archival international cricket match photograph"
+                          width={1200}
+                          height={678}
                           className="w-full h-full object-cover"
                         />
                         <div className="absolute inset-0 bg-gradient-to-r from-transparent to-arena-850/90 hidden sm:block" />
@@ -555,7 +555,7 @@ export function MatchCentre() {
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
                     {topScorer ? (
                       <div className="rounded-xl border border-arena-700 bg-arena-850 p-3.5 flex items-center gap-3">
-                        <PlayerPortrait role="batter" name={topScorer.name} size="md" />
+                        <PlayerPortrait name={topScorer.name} team={topScorer.team} size="lg" />
                         <div className="min-w-0">
                           <span className="text-[10px] font-bold uppercase tracking-wider text-brand-400 block">
                             Top Scorer
@@ -572,7 +572,7 @@ export function MatchCentre() {
 
                     {topBowler ? (
                       <div className="rounded-xl border border-arena-700 bg-arena-850 p-3.5 flex items-center gap-3">
-                        <PlayerPortrait role="bowler" name={topBowler.name} size="md" />
+                        <PlayerPortrait name={topBowler.name} team={topBowler.team} size="lg" />
                         <div className="min-w-0">
                           <span className="text-[10px] font-bold uppercase tracking-wider text-[#FF8591] block">
                             Leading Bowler

@@ -23,8 +23,8 @@ export function LeaderboardPanel({
       <div className="flex items-center justify-between gap-2 mb-3">
         <div className="flex items-center gap-2">
           <MediaImage
-            src="/images/trophies/championship-trophy.webp"
-            alt="Championship trophy"
+            src="/images/trophies/cricket-trophy.webp"
+            alt="Cricket Championship Trophy"
             width={800}
             height={600}
             className="w-8 h-6 rounded-md object-cover border border-gold/30 shrink-0"

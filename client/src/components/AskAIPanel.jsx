@@ -78,11 +78,11 @@ export function AskAIPanel({ matchId }) {
     >
       <div className="relative rounded-xl overflow-hidden border border-arena-700/80 mb-3">
         <MediaImage
-          src="/images/illustrations/ai-analytics-hero.webp"
-          alt="Cricket ball-tracking analytics visualization"
-          width={1200}
-          height={675}
-          className="w-full h-24 object-cover opacity-55"
+          src="/images/stadiums/wankhede-panorama.webp"
+          alt="Wankhede Stadium matchday overview"
+          width={1280}
+          height={960}
+          className="w-full h-24 object-cover opacity-40"
         />
         <div className="absolute inset-0 bg-gradient-to-r from-arena-950/95 via-arena-950/75 to-transparent flex items-center px-3.5">
           <div className="flex items-center gap-2.5">
