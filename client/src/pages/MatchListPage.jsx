@@ -350,92 +350,35 @@ export function MatchListPage() {
       <Navbar wsStatus={wsStatus} replayedCount={replayedCount} alertCount={alertCount} />
 
       <main id="main-content" className="flex-1">
-        {/* 2. HERO (~345px on desktop): Floodlit stadium, India left, Australia right */}
-        <section className="relative overflow-hidden bg-[#060D28] text-white min-h-[310px] lg:h-[345px] flex items-center pb-7 lg:pb-8">
-          {/* Floodlit Wankhede Stadium background */}
-          <div className="pointer-events-none absolute inset-0 overflow-hidden select-none" aria-hidden="true">
-            <MediaImage
-              src="/images/stadiums/wankhede-night.webp"
-              alt=""
-              width={1400}
-              height={1050}
-              priority
-              className="w-full h-full object-cover object-center opacity-55"
-            />
-            <div className="absolute inset-0 bg-gradient-to-r from-[#060D28]/90 via-[#0B1B52]/65 to-[#060D28]/90" />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#060D28] via-transparent to-[#060D28]/55" />
-          </div>
+        {/* 2. HERO BANNER */}
+        <section className="relative overflow-hidden bg-[#060D28] text-white h-[240px] sm:h-[340px] lg:h-[445px] flex items-end justify-center pb-5 sm:pb-7 lg:pb-9">
+          <MediaImage
+            src="/images/branding/hero-banner.jpg"
+            alt="Krikbuzz Live IND vs AUS T20 Simulated Match Banner"
+            width={1440}
+            height={420}
+            priority
+            className="absolute inset-0 w-full h-full object-cover object-top"
+          />
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#060D28]/70 to-transparent" aria-hidden="true" />
 
-          <div className="relative max-w-[1440px] w-full h-full mx-auto px-4 sm:px-6 flex items-center justify-center">
-            {/* Left Player (India - Virat Kohli) */}
-            <div className="hidden lg:block pointer-events-none select-none absolute left-0 xl:left-4 bottom-0 w-[320px] xl:w-[370px] h-[335px]">
-              <MediaImage
-                src="/images/players/virat-kohli.webp"
-                alt="Archival photograph of Virat Kohli"
-                width={480}
-                height={508}
-                priority
-                className="w-full h-full object-cover object-top scale-105 [mask-image:radial-gradient(ellipse_68%_78%_at_50%_44%,black_38%,transparent_88%)]"
-              />
-            </div>
-
-            {/* Right Player (Australia - Pat Cummins) */}
-            <div className="hidden lg:block pointer-events-none select-none absolute right-0 xl:right-4 bottom-0 w-[320px] xl:w-[370px] h-[335px]">
-              <MediaImage
-                src="/images/players/pat-cummins.webp"
-                alt="Archival photograph of Pat Cummins"
-                width={480}
-                height={615}
-                priority
-                className="w-full h-full object-cover object-top scale-105 [mask-image:radial-gradient(ellipse_68%_78%_at_50%_44%,black_38%,transparent_88%)]"
-              />
-            </div>
-
-            {/* Centre Players (mobile) & CTAs (no text overlay in banner) */}
-            <div className="relative z-10 text-center space-y-4 max-w-xl mx-auto pt-4 lg:pt-28">
-              {/* Mobile dual players */}
-              <div className="flex lg:hidden items-end justify-center gap-1 pt-1">
-                <div className="relative w-36 h-40 overflow-hidden">
-                  <MediaImage
-                    src="/images/players/virat-kohli.webp"
-                    alt="Archival photograph of Virat Kohli"
-                    width={480}
-                    height={508}
-                    priority
-                    className="w-full h-full object-cover object-top [mask-image:radial-gradient(ellipse_70%_78%_at_50%_42%,black_42%,transparent_90%)]"
-                  />
-                </div>
-                <div className="relative w-36 h-40 overflow-hidden">
-                  <MediaImage
-                    src="/images/players/pat-cummins.webp"
-                    alt="Archival photograph of Pat Cummins"
-                    width={480}
-                    height={615}
-                    priority
-                    className="w-full h-full object-cover object-top [mask-image:radial-gradient(ellipse_70%_78%_at_50%_42%,black_42%,transparent_90%)]"
-                  />
-                </div>
-              </div>
-
-              <div className="flex flex-wrap items-center justify-center gap-3 pt-1.5">
-                <Link
-                  to="/matches/demo"
-                  style={{ background: 'linear-gradient(180deg, #FFD600 0%, #FFB800 100%)' }}
-                  className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full hover:brightness-105 text-[#111D48] font-display font-bold text-base shadow-lg transition"
-                >
-                  <Play className="w-4 h-4 fill-current text-[#111D48]" aria-hidden="true" />
-                  <span className="sm:hidden">Watch Live</span>
-                  <span className="hidden sm:inline">Watch Live Match</span>
-                </Link>
-                <Link
-                  to="/matches/demo?tab=predictions"
-                  className="hidden sm:inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-[#0B1437]/85 hover:bg-[#16245C] border border-white/45 text-white font-display font-semibold text-base backdrop-blur-sm transition"
-                >
-                  <BarChart3 className="w-4 h-4 text-white" aria-hidden="true" />
-                  Predict &amp; Compete
-                </Link>
-              </div>
-            </div>
+          <div className="relative z-10 flex flex-wrap items-center justify-center gap-3 px-4">
+            <Link
+              to="/matches/demo"
+              style={{ background: 'linear-gradient(180deg, #FFD600 0%, #FFB800 100%)' }}
+              className="inline-flex items-center gap-2 px-5 py-2 sm:px-6 sm:py-2.5 rounded-full hover:brightness-105 text-[#111D48] font-display font-bold text-sm sm:text-base shadow-lg transition"
+            >
+              <Play className="w-4 h-4 fill-current text-[#111D48]" aria-hidden="true" />
+              <span className="sm:hidden">Watch Live</span>
+              <span className="hidden sm:inline">Watch Live Match</span>
+            </Link>
+            <Link
+              to="/matches/demo?tab=predictions"
+              className="hidden sm:inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-[#0B1437]/85 hover:bg-[#16245C] border border-white/45 text-white font-display font-semibold text-base backdrop-blur-sm transition"
+            >
+              <BarChart3 className="w-4 h-4 text-white" aria-hidden="true" />
+              Predict &amp; Compete
+            </Link>
           </div>
         </section>
 
