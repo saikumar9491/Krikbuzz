@@ -350,8 +350,8 @@ export function MatchListPage() {
       <Navbar wsStatus={wsStatus} replayedCount={replayedCount} alertCount={alertCount} />
 
       <main id="main-content" className="flex-1">
-        {/* 2. HERO (~400px on desktop): Floodlit stadium, India left, Australia right, gold & blue diagonal stripes */}
-        <section className="relative overflow-hidden bg-[#0B1246] text-white min-h-[340px] lg:h-[395px] flex items-center pb-8 lg:pb-10">
+        {/* 2. HERO (~340px on desktop): Floodlit stadium, India left, Australia right, gold & blue diagonal stripes */}
+        <section className="relative overflow-hidden bg-[#0B1246] text-white min-h-[310px] lg:h-[345px] flex items-center pb-7 lg:pb-8">
           {/* Floodlit Wankhede Stadium background */}
           <div className="pointer-events-none absolute inset-0 overflow-hidden select-none" aria-hidden="true">
             <MediaImage
@@ -386,7 +386,7 @@ export function MatchListPage() {
 
           <div className="relative max-w-[1440px] w-full h-full mx-auto px-4 sm:px-6 flex items-center justify-center">
             {/* Left Player (India - Virat Kohli) */}
-            <div className="hidden lg:block pointer-events-none select-none absolute left-4 xl:left-10 bottom-0 w-[300px] xl:w-[340px] h-[365px]">
+            <div className="hidden lg:block pointer-events-none select-none absolute left-0 xl:left-4 bottom-0 w-[320px] xl:w-[370px] h-[335px]">
               <MediaImage
                 src="/images/players/virat-kohli.webp"
                 alt="Archival photograph of Virat Kohli"
@@ -398,7 +398,7 @@ export function MatchListPage() {
             </div>
 
             {/* Right Player (Australia - Pat Cummins) */}
-            <div className="hidden lg:block pointer-events-none select-none absolute right-4 xl:right-10 bottom-0 w-[300px] xl:w-[340px] h-[365px]">
+            <div className="hidden lg:block pointer-events-none select-none absolute right-0 xl:right-4 bottom-0 w-[320px] xl:w-[370px] h-[335px]">
               <MediaImage
                 src="/images/players/pat-cummins.webp"
                 alt="Archival photograph of Pat Cummins"
@@ -480,9 +480,9 @@ export function MatchListPage() {
           </div>
         </section>
 
-        <div className="relative z-10 max-w-[1440px] mx-auto px-4 sm:px-6 -mt-7 pb-8 space-y-4">
+        <div className="relative z-10 max-w-[1440px] mx-auto px-4 sm:px-6 -mt-6 pb-6 space-y-3.5">
           {/* 3. WIDE SCORE CARD + WANKHEDE STADIUM PHOTO CARD */}
-          <section id="live-matches" className="scroll-mt-20 grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+          <section id="live-matches" className="scroll-mt-20 grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-stretch">
             <div className="lg:col-span-8 rounded-[14px] bg-white border border-[#DCE4F2] shadow-surface overflow-hidden flex flex-col justify-between">
               {loading ? (
                 <div className="m-4 h-32 rounded-xl bg-slate-100 animate-pulse" aria-busy="true" />
@@ -520,7 +520,7 @@ export function MatchListPage() {
                   </div>
 
                   {/* 3-column body: IND | AUS | Format/Venue/Connection */}
-                  <div className="px-4 py-3 sm:px-5 grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
+                  <div className="px-4 py-2 sm:px-5 grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
                     {/* Team A (India) + Team B (Australia) */}
                     <div className="sm:col-span-8 grid grid-cols-1 sm:grid-cols-2 gap-4 items-center">
                       {/* Team A (India) */}
@@ -627,7 +627,7 @@ export function MatchListPage() {
                   </div>
 
                   {/* This Over */}
-                  <div className="px-4 py-2.5 sm:px-5 border-t border-[#DCE4F2] bg-[#F8FAFF]/60 flex flex-wrap items-center justify-between gap-2">
+                  <div className="px-4 py-2 sm:px-5 border-t border-[#DCE4F2] bg-[#F8FAFF]/60 flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center gap-1.5 flex-wrap">
                       <span className="text-xs font-medium text-[#64748B] mr-1">This Over:</span>
                       {recentBalls.length === 0 ? (
@@ -658,7 +658,7 @@ export function MatchListPage() {
             {/* Wankhede Stadium Photo Card (Desktop & Tablet) */}
             <Link
               to="/matches/demo"
-              className="hidden sm:block lg:col-span-4 relative rounded-[14px] overflow-hidden border border-slate-200 shadow-surface h-[160px] lg:h-auto min-h-[150px] group"
+              className="hidden sm:block lg:col-span-4 relative rounded-[14px] overflow-hidden border border-slate-200 shadow-surface h-[156px] group"
             >
               <MediaImage
                 src="/images/stadiums/wankhede-panorama.webp"
@@ -796,16 +796,16 @@ export function MatchListPage() {
             </div>
 
             {/* Column 2: Predict Next Over! Purple Card with Trophy */}
-            <div className="lg:col-span-4 relative rounded-[14px] overflow-hidden bg-gradient-to-r from-[#101A5C] via-[#25156B] to-[#5B21B6] text-white shadow-surface p-4 sm:p-5 flex flex-col justify-between gap-3">
+            <div className="lg:col-span-4 relative rounded-[14px] overflow-hidden bg-gradient-to-r from-[#101A5C] via-[#25156B] to-[#5B21B6] text-white shadow-surface p-4 flex flex-col justify-between gap-2.5">
               <MediaImage
                 src="/images/trophies/cricket-trophy-banner.jpg"
                 alt="Cricket Championship Trophy"
                 width={800}
                 height={600}
-                className="pointer-events-none select-none hidden sm:block absolute left-0 bottom-0 w-44 h-full object-cover object-center opacity-95 [mask-image:linear-gradient(to_right,black_62%,transparent_100%)]"
+                className="pointer-events-none select-none hidden sm:block absolute left-0 bottom-0 w-40 h-full object-cover object-center opacity-95 [mask-image:linear-gradient(to_right,black_55%,transparent_100%)]"
               />
 
-              <div className="relative sm:pl-24 text-center space-y-1">
+              <div className="relative sm:pl-32 text-center space-y-0.5">
                 <h2 className="font-display text-2xl font-bold text-white leading-tight">
                   Predict <span className="text-[#FFC21A]">Next Over!</span>
                 </h2>
@@ -816,16 +816,16 @@ export function MatchListPage() {
               </div>
 
               {allOversStarted ? (
-                <div className="relative sm:pl-24 rounded-xl bg-white/15 border border-white/25 p-3 text-center text-xs">
+                <div className="relative sm:pl-32 rounded-xl bg-white/15 border border-white/25 p-3 text-center text-xs">
                   All overs started in this innings. Next window opens next innings.
                 </div>
               ) : existingPred ? (
-                <div className="relative sm:pl-24 rounded-xl bg-white/15 border border-[#FFC21A]/60 p-3 text-center text-xs">
+                <div className="relative sm:pl-32 rounded-xl bg-white/15 border border-[#FFC21A]/60 p-3 text-center text-xs">
                   Locked in <strong className="text-[#FFC21A]">{existingPred.bucket}</strong> for
                   Over {targetOver} (+10 exact / +3 adjacent)
                 </div>
               ) : (
-                <div className="relative sm:pl-24 space-y-3">
+                <div className="relative sm:pl-32 space-y-2.5">
                   <div className="grid grid-cols-3 gap-2">
                     {HOME_PREDICT_BUCKETS.map((b) => {
                       const active = selectedBucket === b.value;
@@ -1056,7 +1056,7 @@ export function MatchListPage() {
                       to="/matches/demo?tab=commentary"
                       className="group rounded-xl border border-[#DCE4F2] overflow-hidden bg-white hover:border-[#007BFF] shadow-sm transition flex flex-col"
                     >
-                      <div className="relative h-28 overflow-hidden bg-[#111D48]">
+                      <div className="relative h-24 overflow-hidden bg-[#111D48]">
                         {card.isDualFlag ? (
                           <div className="w-full h-full relative flex items-center justify-center gap-4">
                             <MediaImage
