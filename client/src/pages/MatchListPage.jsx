@@ -517,7 +517,7 @@ export function MatchListPage() {
                       <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" aria-hidden="true" />
                       LIVE (Simulated)
                     </span>
-                    <span className="hidden sm:inline text-[11px] font-medium text-[#64748B] mx-auto">
+                    <span className="hidden sm:inline text-[11px] font-medium text-[#334155] mx-auto">
                       {match?.format || 'T20'} (Simulated Match) &nbsp;|&nbsp; Match ID: {match?.matchId || 'demo'}
                     </span>
                   </div>
@@ -538,7 +538,7 @@ export function MatchListPage() {
                               <span className="font-display text-4xl font-extrabold tabular-nums text-[#111D48] leading-none">
                                 {sc.runs ?? 0}/{sc.wickets ?? 0}
                               </span>
-                              <span className="text-xs font-semibold text-[#64748B] tabular-nums">
+                              <span className="text-xs font-semibold text-[#334155] tabular-nums">
                                 ({sc.overs ?? '0.0'} Ov)
                               </span>
                             </div>
@@ -547,15 +547,15 @@ export function MatchListPage() {
                               <span className="font-display text-3xl font-bold tabular-nums text-[#111D48] leading-none">
                                 {innA.runs}/{innA.wickets}
                               </span>
-                              <span className="text-xs text-[#64748B] tabular-nums">
+                              <span className="text-xs text-[#334155] tabular-nums">
                                 ({innA.overs} Ov)
                               </span>
                             </div>
                           ) : (
-                            <span className="text-sm font-semibold text-[#64748B]">Yet to bat</span>
+                            <span className="text-sm font-semibold text-[#334155]">Yet to bat</span>
                           )}
                           {battingA ? (
-                            <p className="text-[11px] font-medium text-[#64748B] mt-0.5 tabular-nums">
+                            <p className="text-[11px] font-medium text-[#334155] mt-0.5 tabular-nums">
                               CRR: <strong className="text-[#111D48]">{Number(sc.runRate ?? 0).toFixed(2)}</strong>
                             </p>
                           ) : null}
@@ -573,7 +573,7 @@ export function MatchListPage() {
                               <span className="font-display text-4xl font-extrabold tabular-nums text-[#111D48] leading-none">
                                 {sc.runs ?? 0}/{sc.wickets ?? 0}
                               </span>
-                              <span className="text-xs font-semibold text-[#64748B] tabular-nums">
+                              <span className="text-xs font-semibold text-[#334155] tabular-nums">
                                 ({sc.overs ?? '0.0'} Ov)
                               </span>
                             </div>
@@ -582,7 +582,7 @@ export function MatchListPage() {
                               <span className="font-display text-3xl font-bold tabular-nums text-[#111D48] leading-none">
                                 {innB.runs}/{innB.wickets}
                               </span>
-                              <span className="text-xs text-[#64748B] tabular-nums">
+                              <span className="text-xs text-[#334155] tabular-nums">
                                 ({innB.overs} Ov)
                               </span>
                             </div>
@@ -592,7 +592,7 @@ export function MatchListPage() {
                             </span>
                           )}
                           {battingB ? (
-                            <p className="text-[11px] font-medium text-[#64748B] mt-0.5 tabular-nums">
+                            <p className="text-[11px] font-medium text-[#334155] mt-0.5 tabular-nums">
                               CRR: <strong className="text-[#111D48]">{Number(sc.runRate ?? 0).toFixed(2)}</strong>
                             </p>
                           ) : null}
@@ -602,7 +602,7 @@ export function MatchListPage() {
                     </div>
 
                     {/* Right Metadata Column (Format, Venue, Connection) */}
-                    <div className="hidden sm:flex sm:col-span-4 border-l border-[#DCE4F2] pl-4 flex-col gap-1.5 text-[11px] text-[#64748B]">
+                    <div className="hidden sm:flex sm:col-span-4 border-l border-[#DCE4F2] pl-4 flex-col gap-1.5 text-[11px] text-[#334155]">
                       <div className="flex items-center gap-1.5">
                         <Trophy className="w-3.5 h-3.5 text-[#FFB800] shrink-0" aria-hidden="true" />
                         <span>Format: <strong className="text-[#111D48]">{match?.format || 'T20'}</strong></span>
@@ -631,9 +631,9 @@ export function MatchListPage() {
 
                   {/* Centered This Over */}
                   <div className="pt-1 flex items-center justify-center gap-1.5 flex-wrap">
-                    <span className="text-xs font-medium text-[#64748B] mr-1">This Over:</span>
+                    <span className="text-xs font-medium text-[#334155] mr-1">This Over:</span>
                     {recentBalls.length === 0 ? (
-                      <span className="text-xs text-slate-400 italic">New over…</span>
+                      <span className="text-xs text-slate-600 italic">New over…</span>
                     ) : (
                       recentBalls.map((o, idx) => (
                         <span
@@ -741,14 +741,14 @@ export function MatchListPage() {
                       <p className="font-semibold text-sm text-[#111D48] truncate">
                         {topScorer.name}
                       </p>
-                      <p className="text-[11px] text-[#64748B]">
+                      <p className="text-[11px] text-[#334155]">
                         Top Scorer ({getTeamMeta(topScorer.team).code})
                       </p>
                       <p className="font-display font-bold text-2xl text-[#111D48] tabular-nums leading-tight mt-0.5">
                         {topScorer.runs}{' '}
-                        <span className="text-xs font-normal text-[#64748B]">({topScorer.balls})</span>
+                        <span className="text-xs font-normal text-[#334155]">({topScorer.balls})</span>
                       </p>
-                      <p className="text-[11px] text-[#64748B] tabular-nums">
+                      <p className="text-[11px] text-[#334155] tabular-nums">
                         4s: {topScorer.fours} | 6s: {topScorer.sixes} | SR:{' '}
                         {topScorer.balls > 0
                           ? ((topScorer.runs / topScorer.balls) * 100).toFixed(1)
@@ -757,7 +757,7 @@ export function MatchListPage() {
                     </div>
                   </div>
                 ) : (
-                  <div className="py-4 text-center text-xs text-slate-400">
+                  <div className="py-4 text-center text-xs text-slate-600">
                     Waiting for batters
                   </div>
                 )}
@@ -769,20 +769,20 @@ export function MatchListPage() {
                       <p className="font-semibold text-sm text-[#111D48] truncate">
                         {topBowler.name}
                       </p>
-                      <p className="text-[11px] text-[#64748B]">
+                      <p className="text-[11px] text-[#334155]">
                         Leading Wicket-Taker ({getTeamMeta(topBowler.team).code})
                       </p>
                       <p className="font-display font-bold text-2xl text-[#111D48] tabular-nums leading-tight mt-0.5">
                         {topBowler.wickets}/{topBowler.runsConceded}{' '}
-                        <span className="text-xs font-normal text-[#64748B]">({topBowler.overs})</span>
+                        <span className="text-xs font-normal text-[#334155]">({topBowler.overs})</span>
                       </p>
-                      <p className="text-[11px] text-[#64748B] tabular-nums">
+                      <p className="text-[11px] text-[#334155] tabular-nums">
                         Econ: {Number(topBowler.economy ?? 0).toFixed(2)}
                       </p>
                     </div>
                   </div>
                 ) : (
-                  <div className="py-4 text-center text-xs text-slate-400">
+                  <div className="py-4 text-center text-xs text-slate-600">
                     Waiting for bowlers
                   </div>
                 )}
@@ -867,7 +867,7 @@ export function MatchListPage() {
                   <h2 className="font-display font-bold text-base text-slate-900 leading-tight">
                     Ask the Match
                   </h2>
-                  <p className="text-[11px] text-slate-500">Your Cricket AI Assistant</p>
+                  <p className="text-[11px] text-[#334155]">Your Cricket AI Assistant</p>
                 </div>
               </div>
 
@@ -888,7 +888,7 @@ export function MatchListPage() {
                   onChange={(e) => setAskInput(e.target.value)}
                   placeholder="Ask a question about the match..."
                   maxLength={300}
-                  className="flex-1 min-w-0 rounded-full bg-[#F8FAFF] border border-[#DCE4F2] px-3.5 py-2 text-xs text-[#111D48] placeholder:text-slate-400 focus:border-[#007BFF] focus:outline-none"
+                  className="flex-1 min-w-0 rounded-full bg-[#F8FAFF] border border-[#DCE4F2] px-3.5 py-2 text-xs text-[#111D48] placeholder:text-slate-600 focus:border-[#007BFF] focus:outline-none"
                 />
                 <button
                   type="submit"
@@ -949,7 +949,7 @@ export function MatchListPage() {
                       className={`px-3 py-1 rounded-full text-[11px] font-semibold transition ${
                         active
                           ? 'bg-[#007BFF] text-white shadow-sm'
-                          : 'bg-[#F1F5FF] text-[#64748B] hover:text-[#111D48]'
+                          : 'bg-[#F1F5FF] text-[#334155] hover:text-[#111D48]'
                       }`}
                     >
                       {filter}
@@ -1100,11 +1100,11 @@ export function MatchListPage() {
                           <h3 className="font-display font-bold text-base text-[#111D48] leading-snug line-clamp-2">
                             {card.title}
                           </h3>
-                          <p className="text-xs text-[#64748B] leading-relaxed line-clamp-2">
+                          <p className="text-xs text-[#334155] leading-relaxed line-clamp-2">
                             {card.desc}
                           </p>
                         </div>
-                        <p className="text-[11px] font-medium text-[#64748B] pt-2 border-t border-[#DCE4F2]/70 truncate">
+                        <p className="text-[11px] font-medium text-[#334155] pt-2 border-t border-[#DCE4F2]/70 truncate">
                           {card.footer}
                         </p>
                       </div>

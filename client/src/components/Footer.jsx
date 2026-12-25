@@ -65,7 +65,7 @@ export function Footer() {
           {/* About */}
           <div className="lg:col-span-2 space-y-1.5">
             <h3 className="text-xs font-bold text-white">About</h3>
-            <ul className="space-y-1 text-[11px] text-slate-300">
+            <ul className="space-y-1 text-[11px] text-slate-100">
               <li>
                 <button type="button" onClick={() => setModalKey('about')} className="hover:text-white transition">
                   About Krikbuzz Live
@@ -82,7 +82,7 @@ export function Footer() {
           {/* Image Credits */}
           <div className="lg:col-span-2 space-y-1.5">
             <h3 className="text-xs font-bold text-white">Image Credits</h3>
-            <ul className="space-y-1 text-[11px] text-slate-300">
+            <ul className="space-y-1 text-[11px] text-slate-100">
               <li>
                 <button type="button" onClick={() => setModalKey('sources')} className="hover:text-white transition">
                   Photo Sources
@@ -99,7 +99,7 @@ export function Footer() {
           {/* Project Information */}
           <div className="lg:col-span-1 space-y-1.5">
             <h3 className="text-xs font-bold text-white whitespace-nowrap">Project Info</h3>
-            <ul className="space-y-1 text-[11px] text-slate-300">
+            <ul className="space-y-1 text-[11px] text-slate-100">
               <li>
                 <button type="button" onClick={() => setModalKey('stack')} className="hover:text-white transition">
                   Tech Stack
@@ -121,7 +121,7 @@ export function Footer() {
           {/* Navigation */}
           <div className="lg:col-span-2 space-y-1.5">
             <h3 className="text-xs font-bold text-white">Navigation</h3>
-            <div className="grid grid-cols-2 gap-x-3 gap-y-1 text-[11px] text-slate-300">
+            <div className="grid grid-cols-2 gap-x-3 gap-y-1 text-[11px] text-slate-100">
               <Link to="/" className="hover:text-white transition">Home</Link>
               <Link to="/#live-matches" className="hover:text-white transition">Live Matches</Link>
               <Link to="/matches/demo?tab=predictions" className="hover:text-white transition">Predictions</Link>
@@ -133,8 +133,8 @@ export function Footer() {
 
           {/* Simulated Match Box */}
           <div className="lg:col-span-3">
-            <div className="rounded-xl border border-white/15 bg-white/5 px-3.5 py-2.5 flex items-start gap-2.5 text-[11px] text-slate-300 leading-relaxed">
-              <Info className="w-4 h-4 text-slate-300 shrink-0 mt-0.5" aria-hidden="true" />
+            <div className="rounded-xl border border-white/15 bg-white/5 px-3.5 py-2.5 flex items-start gap-2.5 text-[11px] text-slate-100 leading-relaxed">
+              <Info className="w-4 h-4 text-slate-100 shrink-0 mt-0.5" aria-hidden="true" />
               <p>
                 <strong className="text-white">Simulated Match:</strong> This is an AI-powered
                 simulated cricket match for demonstration and educational purposes only. Not a real
@@ -144,7 +144,7 @@ export function Footer() {
           </div>
         </div>
 
-        <div className="mt-5 pt-3 border-t border-white/10 text-[11px] text-slate-400">
+        <div className="mt-5 pt-3 border-t border-white/10 text-[11px] text-slate-200">
           © 2026 Krikbuzz Live. All Rights Reserved.
         </div>
       </div>
