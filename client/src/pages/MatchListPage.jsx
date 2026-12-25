@@ -350,15 +350,15 @@ export function MatchListPage() {
       <Navbar wsStatus={wsStatus} replayedCount={replayedCount} alertCount={alertCount} />
 
       <main id="main-content" className="flex-1">
-        {/* 2. HERO BANNER */}
-        <section className="relative overflow-hidden bg-[#060D28] text-white h-[210px] sm:h-[300px] lg:h-[365px] flex items-end justify-center pb-5 sm:pb-6 lg:pb-8">
+        {/* 2. HERO BANNER (full 3:1 aspect ratio on desktop so nothing clips) */}
+        <section className="relative overflow-hidden bg-[#060D28] text-white aspect-[2.1/1] sm:aspect-[3/1] max-h-[480px] w-full flex items-end justify-center pb-5 sm:pb-8 lg:pb-10">
           <MediaImage
             src="/images/branding/hero-banner.webp"
             alt="Krikbuzz Live IND vs AUS T20 Simulated Match Banner"
             width={1920}
             height={640}
             priority
-            className="absolute inset-0 w-full h-full object-cover object-top"
+            className="absolute inset-0 w-full h-full object-cover object-center"
           />
           <div className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#060D28]/70 to-transparent" aria-hidden="true" />
 
