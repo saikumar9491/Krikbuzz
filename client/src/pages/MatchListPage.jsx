@@ -391,17 +391,10 @@ export function MatchListPage() {
               />
             </div>
 
-            {/* Centre Headline & CTAs */}
-            <div className="relative z-10 text-center space-y-2.5 max-w-xl mx-auto pt-4 lg:pt-0">
-              <div className="hidden sm:inline-flex items-center justify-center">
-                <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-[#EF233C] text-white text-[11px] font-bold uppercase tracking-wider shadow-sm">
-                  <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" aria-hidden="true" />
-                  LIVE • SIMULATED {match?.format || 'T20'}
-                </span>
-              </div>
-
+            {/* Centre Players (mobile) & CTAs (no text overlay in banner) */}
+            <div className="relative z-10 text-center space-y-4 max-w-xl mx-auto pt-4 lg:pt-28">
               {/* Mobile dual players */}
-              <div className="flex lg:hidden items-end justify-center gap-1 -mb-5 pt-1">
+              <div className="flex lg:hidden items-end justify-center gap-1 pt-1">
                 <div className="relative w-36 h-40 overflow-hidden">
                   <MediaImage
                     src="/images/players/virat-kohli.webp"
@@ -423,20 +416,6 @@ export function MatchListPage() {
                   />
                 </div>
               </div>
-
-              <div className="font-display font-extrabold italic text-5xl sm:text-[78px] tracking-tight leading-[0.95] drop-shadow-[0_4px_12px_rgba(0,0,0,0.6)]">
-                <span className="text-white">IND</span>{' '}
-                <span className="text-[#FFD600] mx-1">VS</span>{' '}
-                <span className="text-white">AUS</span>
-              </div>
-
-              <h1 className="font-display italic text-2xl sm:text-[32px] font-bold tracking-tight text-white leading-tight drop-shadow">
-                Every Ball. Every Moment.
-              </h1>
-
-              <p className="text-xs sm:text-[15px] font-medium text-white/95 max-w-lg mx-auto leading-snug drop-shadow-sm">
-                Experience cricket live with realtime updates, predictions and AI insights.
-              </p>
 
               <div className="flex flex-wrap items-center justify-center gap-3 pt-1.5">
                 <Link

@@ -14,7 +14,7 @@ test.describe('Krikbuzz Live — Full Frontend & Responsive E2E', () => {
   test('homepage loads live demo match from backend and navigates to Match Centre', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/');
-    await expect(page.getByRole('heading', { name: /Every Ball\.\s*Every Moment\./i })).toBeVisible();
+    await expect(page.getByRole('link', { name: /Watch Live Match/i })).toBeVisible();
     await expect(page.getByText(/^(IND|India)$/i).first()).toBeVisible();
     await expect(page.getByText(/^(AUS|Australia)$/i).first()).toBeVisible();
     await expect(page.getByText(/Simulated Match/i).first()).toBeVisible();
@@ -55,7 +55,7 @@ test.describe('Krikbuzz Live — Full Frontend & Responsive E2E', () => {
     for (const vp of VIEWPORTS) {
       await page.setViewportSize({ width: vp.width, height: vp.height });
       await page.goto('/');
-      await expect(page.getByRole('heading', { name: /Every Ball\./i })).toBeVisible();
+      await expect(page.getByRole('link', { name: /Watch Live/i })).toBeVisible();
       const homeOverflow = await page.evaluate(
         () => document.documentElement.scrollWidth > document.documentElement.clientWidth + 1
       );
