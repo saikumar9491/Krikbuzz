@@ -351,7 +351,7 @@ export function MatchListPage() {
 
       <main id="main-content" className="flex-1">
         {/* 2. HERO BANNER */}
-        <section className="relative overflow-hidden bg-[#060D28] text-white h-[240px] sm:h-[340px] lg:h-[445px] flex items-end justify-center pb-5 sm:pb-7 lg:pb-9">
+        <section className="relative overflow-hidden bg-[#060D28] text-white h-[210px] sm:h-[300px] lg:h-[365px] flex items-end justify-center pb-5 sm:pb-6 lg:pb-8">
           <MediaImage
             src="/images/branding/hero-banner.webp"
             alt="Krikbuzz Live IND vs AUS T20 Simulated Match Banner"
@@ -382,16 +382,16 @@ export function MatchListPage() {
           </div>
         </section>
 
-        <div className="relative z-10 max-w-[1440px] mx-auto px-4 sm:px-6 -mt-6 pb-6 space-y-3.5">
+        <div className="relative z-10 max-w-[1440px] mx-auto px-2.5 sm:px-4 -mt-7 pb-6 space-y-3">
           {/* 3. WIDE SCORE CARD + WANKHEDE STADIUM PHOTO CARD (inside unified white shell) */}
           <section
             id="live-matches"
-            className="scroll-mt-20 rounded-[18px] bg-white border border-[#DCE4F2] shadow-surface p-2.5 grid grid-cols-1 lg:grid-cols-12 gap-3 items-stretch"
+            className="scroll-mt-20 rounded-[16px] bg-white border border-[#DCE4F2] shadow-surface p-2 grid grid-cols-1 lg:grid-cols-12 gap-2.5 items-stretch"
           >
             <Link
               to="/matches/demo"
               aria-label="Open Match Centre"
-              className="lg:col-span-8 rounded-[14px] bg-white border border-[#DCE4F2] px-4 py-2.5 flex flex-col justify-between gap-2 hover:border-[#007BFF]/60 transition"
+              className="lg:col-span-8 rounded-[12px] bg-white border border-[#DCE4F2] px-3.5 py-2 flex flex-col justify-between gap-1.5 hover:border-[#007BFF]/60 transition"
             >
               {loading ? (
                 <div className="h-28 rounded-xl bg-slate-100 animate-pulse" aria-busy="true" />
@@ -556,7 +556,7 @@ export function MatchListPage() {
             {/* Wankhede Stadium Photo Card (Desktop & Tablet) */}
             <Link
               to="/matches/demo"
-              className="hidden sm:block lg:col-span-4 relative rounded-[14px] overflow-hidden border border-[#DCE4F2] h-[156px] group"
+              className="hidden sm:block lg:col-span-4 relative rounded-[12px] overflow-hidden border border-[#DCE4F2] h-[144px] group"
             >
               <MediaImage
                 src="/images/stadiums/wankhede-panorama.webp"
