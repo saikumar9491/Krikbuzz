@@ -1,4 +1,4 @@
-const CACHE_NAME = 'krikbuzz-live-v1';
+const CACHE_NAME = 'krikbuzz-live-v2';
 const APP_SHELL = ['/', '/index.html', '/manifest.json', '/icon.svg'];
 
 self.addEventListener('install', (event) => {
@@ -42,6 +42,20 @@ self.addEventListener('fetch', (event) => {
 
   // Skip other API/WS calls
   if (url.pathname.startsWith('/api/') || url.pathname.startsWith('/ws')) return;
+
+  // Network-first for HTML navigation so UI updates always appear immediately
+  if (request.mode === 'navigate') {
+    event.respondWith(
+      fetch(request)
+        .then((res) => {
+          const clone = res.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(request, clone));
+          return res;
+        })
+        .catch(() => caches.match('/index.html'))
+    );
+    return;
+  }
 
   // Stale-while-revalidate for static assets
   event.respondWith(
