@@ -93,9 +93,9 @@ function RoundFlag({ teamName }) {
     <img
       src={src}
       alt={`${meta.name} flag`}
-      width={48}
-      height={48}
-      className="w-11 h-11 sm:w-12 sm:h-12 rounded-full object-cover ring-2 ring-slate-200 shadow-sm shrink-0"
+      width={56}
+      height={56}
+      className="w-12 h-12 sm:w-14 sm:h-14 rounded-full object-cover ring-2 ring-slate-200 shadow-sm shrink-0"
     />
   );
 }
@@ -312,7 +312,7 @@ export function MatchListPage() {
 
       <main id="main-content" className="flex-1">
         {/* 2. HERO (~400px on desktop): Floodlit stadium, India left, Australia right, gold & blue diagonal stripes */}
-        <section className="relative overflow-hidden bg-[#0B1246] text-white min-h-[340px] lg:min-h-[400px] flex items-center pb-10 lg:pb-12">
+        <section className="relative overflow-hidden bg-[#0B1246] text-white min-h-[340px] lg:h-[395px] flex items-center pb-8 lg:pb-10">
           {/* Floodlit Wankhede Stadium background */}
           <div className="pointer-events-none absolute inset-0 overflow-hidden select-none" aria-hidden="true">
             <MediaImage
@@ -321,136 +321,132 @@ export function MatchListPage() {
               width={1400}
               height={1050}
               priority
-              className="w-full h-full object-cover object-center opacity-35"
+              className="w-full h-full object-cover object-center opacity-50"
             />
-            <div className="absolute inset-0 bg-gradient-to-r from-[#101A5C]/92 via-[#0B1246]/78 to-[#101A5C]/92" />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#0B1246] via-transparent to-[#101A5C]/70" />
+            <div className="absolute inset-0 bg-gradient-to-r from-[#101A5C]/85 via-[#0B1246]/60 to-[#101A5C]/85" />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#0B1246] via-transparent to-[#101A5C]/60" />
           </div>
 
           {/* Gold & Blue Diagonal Stripes */}
           <div
-            className="pointer-events-none hidden sm:block absolute -left-16 bottom-0 w-72 h-full opacity-90"
+            className="pointer-events-none hidden sm:block absolute left-0 bottom-0 w-96 h-full opacity-80"
             style={{
               background:
-                'linear-gradient(125deg, transparent 58%, #FFC21A 58%, #FFC21A 66%, transparent 66%)'
+                'linear-gradient(125deg, transparent 42%, rgba(255,194,26,0.85) 42%, rgba(255,194,26,0.85) 47%, transparent 47%, transparent 50%, rgba(18,104,224,0.65) 50%, rgba(18,104,224,0.65) 58%, transparent 58%)'
             }}
             aria-hidden="true"
           />
           <div
-            className="pointer-events-none hidden sm:block absolute -right-16 bottom-0 w-72 h-full opacity-90"
+            className="pointer-events-none hidden sm:block absolute right-0 bottom-0 w-96 h-full opacity-80"
             style={{
               background:
-                'linear-gradient(55deg, transparent 58%, #1268E0 58%, #1268E0 66%, transparent 66%)'
+                'linear-gradient(55deg, transparent 42%, rgba(18,104,224,0.75) 42%, rgba(18,104,224,0.75) 50%, transparent 50%, transparent 53%, rgba(255,194,26,0.8) 53%, rgba(255,194,26,0.8) 57%, transparent 57%)'
             }}
             aria-hidden="true"
           />
 
-          <div className="relative max-w-[1440px] w-full mx-auto px-4 sm:px-6 pt-6 pb-4">
-            <div className="grid grid-cols-1 lg:grid-cols-12 items-center gap-4">
-              {/* Left Player (India - Virat Kohli) */}
-              <div className="hidden lg:flex lg:col-span-3 justify-start items-end">
-                <div className="relative w-72 h-80 overflow-hidden">
+          <div className="relative max-w-[1440px] w-full h-full mx-auto px-4 sm:px-6 flex items-center justify-center">
+            {/* Left Player (India - Virat Kohli) */}
+            <div className="hidden lg:block pointer-events-none select-none absolute left-4 xl:left-10 bottom-0 w-[300px] xl:w-[340px] h-[365px]">
+              <MediaImage
+                src="/images/players/virat-kohli.webp"
+                alt="Archival photograph of Virat Kohli"
+                width={480}
+                height={508}
+                priority
+                className="w-full h-full object-cover object-top scale-105 [mask-image:radial-gradient(ellipse_68%_78%_at_50%_44%,black_38%,transparent_88%)]"
+              />
+            </div>
+
+            {/* Right Player (Australia - Pat Cummins) */}
+            <div className="hidden lg:block pointer-events-none select-none absolute right-4 xl:right-10 bottom-0 w-[300px] xl:w-[340px] h-[365px]">
+              <MediaImage
+                src="/images/players/pat-cummins.webp"
+                alt="Archival photograph of Pat Cummins"
+                width={480}
+                height={615}
+                priority
+                className="w-full h-full object-cover object-top scale-105 [mask-image:radial-gradient(ellipse_68%_78%_at_50%_44%,black_38%,transparent_88%)]"
+              />
+            </div>
+
+            {/* Centre Headline & CTAs */}
+            <div className="relative z-10 text-center space-y-2.5 max-w-xl mx-auto pt-4 lg:pt-0">
+              <div className="hidden sm:inline-flex items-center gap-2 flex-wrap justify-center">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#E5172F] text-white text-[11px] font-bold uppercase tracking-wider shadow-sm">
+                  <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" aria-hidden="true" />
+                  LIVE • {match?.format || 'T20'}
+                </span>
+                <span className="px-2.5 py-1 rounded-full bg-white/10 border border-white/25 text-amber-200 text-[10px] font-semibold uppercase tracking-wider">
+                  Simulated match
+                </span>
+              </div>
+
+              {/* Mobile dual players */}
+              <div className="flex lg:hidden items-end justify-center gap-1 -mb-5 pt-1">
+                <div className="relative w-36 h-40 overflow-hidden">
                   <MediaImage
                     src="/images/players/virat-kohli.webp"
                     alt="Archival photograph of Virat Kohli"
                     width={480}
                     height={508}
                     priority
-                    className="w-full h-full object-cover object-top [mask-image:radial-gradient(ellipse_75%_85%_at_50%_45%,black_48%,transparent_94%)]"
+                    className="w-full h-full object-cover object-top [mask-image:radial-gradient(ellipse_70%_78%_at_50%_42%,black_42%,transparent_90%)]"
                   />
                 </div>
-              </div>
-
-              {/* Centre Headline & CTAs */}
-              <div className="lg:col-span-6 text-center space-y-3 py-2">
-                <div className="inline-flex items-center gap-2 flex-wrap justify-center">
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#E5172F] text-white text-[11px] font-bold uppercase tracking-wider shadow-sm">
-                    <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" aria-hidden="true" />
-                    LIVE • {match?.format || 'T20'}
-                  </span>
-                  <span className="px-2.5 py-1 rounded-full bg-white/10 border border-white/25 text-amber-200 text-[10px] font-semibold uppercase tracking-wider">
-                    Simulated match
-                  </span>
-                </div>
-
-                {/* Mobile dual players */}
-                <div className="flex lg:hidden items-end justify-center gap-4 pt-1">
-                  <div className="relative w-28 h-28 overflow-hidden">
-                    <MediaImage
-                      src="/images/players/virat-kohli.webp"
-                      alt="Archival photograph of Virat Kohli"
-                      width={480}
-                      height={508}
-                      priority
-                      className="w-full h-full object-cover object-top [mask-image:radial-gradient(ellipse_75%_85%_at_50%_45%,black_52%,transparent_96%)]"
-                    />
-                  </div>
-                  <div className="relative w-28 h-28 overflow-hidden">
-                    <MediaImage
-                      src="/images/players/pat-cummins.webp"
-                      alt="Archival photograph of Pat Cummins"
-                      width={480}
-                      height={615}
-                      priority
-                      className="w-full h-full object-cover object-top [mask-image:radial-gradient(ellipse_75%_85%_at_50%_45%,black_52%,transparent_96%)]"
-                    />
-                  </div>
-                </div>
-
-                <div className="font-display font-extrabold italic text-5xl sm:text-7xl tracking-tight leading-none">
-                  <span className="text-white">IND</span>{' '}
-                  <span className="text-[#FFC21A] mx-1">vs</span>{' '}
-                  <span className="text-white">AUS</span>
-                </div>
-
-                <h1 className="font-display text-2xl sm:text-4xl font-bold tracking-tight text-white">
-                  Every Ball. Every Moment.
-                </h1>
-
-                <p className="text-xs sm:text-sm text-slate-200 max-w-md mx-auto leading-relaxed">
-                  Experience cricket live with real-time updates, predictions and AI insights.
-                </p>
-
-                <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
-                  <Link
-                    to="/matches/demo"
-                    className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-[#FFC21A] hover:bg-amber-300 text-slate-950 font-display font-bold text-base shadow-lg transition"
-                  >
-                    <Play className="w-4 h-4 fill-current" aria-hidden="true" />
-                    <span className="sm:hidden">Watch Live</span>
-                    <span className="hidden sm:inline">Watch Live Match</span>
-                  </Link>
-                  <Link
-                    to="/matches/demo?tab=predictions"
-                    className="hidden sm:inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-[#24135F]/85 hover:bg-[#341B84] border border-purple-300/45 text-white font-display font-semibold text-base backdrop-blur-sm transition"
-                  >
-                    <BarChart3 className="w-4 h-4 text-[#FFC21A]" aria-hidden="true" />
-                    Predict &amp; Compete
-                  </Link>
-                </div>
-              </div>
-
-              {/* Right Player (Australia - Pat Cummins) */}
-              <div className="hidden lg:flex lg:col-span-3 justify-end items-end">
-                <div className="relative w-72 h-80 overflow-hidden">
+                <div className="relative w-36 h-40 overflow-hidden">
                   <MediaImage
                     src="/images/players/pat-cummins.webp"
                     alt="Archival photograph of Pat Cummins"
                     width={480}
                     height={615}
                     priority
-                    className="w-full h-full object-cover object-top [mask-image:radial-gradient(ellipse_75%_85%_at_50%_45%,black_48%,transparent_94%)]"
+                    className="w-full h-full object-cover object-top [mask-image:radial-gradient(ellipse_70%_78%_at_50%_42%,black_42%,transparent_90%)]"
                   />
                 </div>
+              </div>
+
+              <div className="font-display font-extrabold italic text-5xl sm:text-7xl tracking-tight leading-none drop-shadow-md">
+                <span className="text-white">IND</span>{' '}
+                <span className="text-[#FFC21A] mx-1">vs</span>{' '}
+                <span className="text-white">AUS</span>
+              </div>
+
+              <h1 className="font-display text-2xl sm:text-[34px] font-bold tracking-tight text-white leading-tight drop-shadow">
+                Every Ball. Every Moment.
+              </h1>
+
+              <p className="text-xs sm:text-sm text-slate-200 max-w-md mx-auto leading-snug">
+                Experience cricket live with real-time updates, predictions and AI insights.
+              </p>
+
+              <div className="flex flex-wrap items-center justify-center gap-3 pt-1.5">
+                <Link
+                  to="/matches/demo"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-gradient-to-r from-[#FFAE00] to-[#FFC82C] hover:brightness-105 text-slate-950 font-display font-bold text-base shadow-lg transition"
+                >
+                  <span className="w-5 h-5 rounded-full bg-slate-950 text-[#FFC21A] inline-flex items-center justify-center">
+                    <Play className="w-2.5 h-2.5 fill-current ml-0.5" aria-hidden="true" />
+                  </span>
+                  <span className="sm:hidden">Watch Live</span>
+                  <span className="hidden sm:inline">Watch Live Match</span>
+                </Link>
+                <Link
+                  to="/matches/demo?tab=predictions"
+                  className="hidden sm:inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#1C124D]/85 hover:bg-[#2B1B74] border border-purple-300/45 text-white font-display font-semibold text-base backdrop-blur-sm transition"
+                >
+                  <BarChart3 className="w-4 h-4 text-[#FFC21A]" aria-hidden="true" />
+                  Predict &amp; Compete
+                </Link>
               </div>
             </div>
           </div>
         </section>
 
-        <div className="relative z-10 max-w-[1440px] mx-auto px-4 sm:px-6 -mt-8 pb-8 space-y-5">
+        <div className="relative z-10 max-w-[1440px] mx-auto px-4 sm:px-6 -mt-7 pb-8 space-y-4">
           {/* 3. WIDE SCORE CARD + WANKHEDE STADIUM PHOTO CARD */}
           <section id="live-matches" className="scroll-mt-20 grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
-            <div className="lg:col-span-8 rounded-[14px] bg-white border border-slate-200/80 shadow-surface p-4 sm:p-5 flex flex-col justify-between gap-3.5">
+            <div className="lg:col-span-8 rounded-[14px] bg-white border border-slate-200/80 shadow-surface px-4 py-3.5 sm:px-5 sm:py-4 flex flex-col justify-between gap-2.5">
               {loading ? (
                 <div className="h-32 rounded-xl bg-slate-100 animate-pulse" aria-busy="true" />
               ) : error && !match ? (
@@ -469,10 +465,15 @@ export function MatchListPage() {
               ) : (
                 <>
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#E5172F] text-white text-[10px] font-bold uppercase tracking-wider">
-                      <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" aria-hidden="true" />
-                      LIVE
-                    </span>
+                    <div className="inline-flex items-center gap-2">
+                      <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#E5172F] text-white text-[10px] font-bold uppercase tracking-wider">
+                        <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" aria-hidden="true" />
+                        LIVE
+                      </span>
+                      <span className="sm:hidden text-[10px] font-semibold text-slate-500 uppercase tracking-wider">
+                        Simulated match
+                      </span>
+                    </div>
                     <Link
                       to="/matches/demo"
                       className="text-xs font-semibold text-[#1268E0] hover:underline inline-flex items-center gap-1"
@@ -590,7 +591,7 @@ export function MatchListPage() {
             {/* Wankhede Stadium Photo Card (Desktop & Tablet) */}
             <Link
               to="/matches/demo"
-              className="hidden sm:block lg:col-span-4 relative rounded-[14px] overflow-hidden border border-slate-200 shadow-surface min-h-[160px] group"
+              className="hidden sm:block lg:col-span-4 relative rounded-[14px] overflow-hidden border border-slate-200 shadow-surface h-[160px] lg:h-auto min-h-[150px] group"
             >
               <MediaImage
                 src="/images/stadiums/wankhede-panorama.webp"
@@ -618,9 +619,9 @@ export function MatchListPage() {
                   key={tile.title}
                   to={tile.to}
                   style={{ backgroundColor: tile.bg }}
-                  className="rounded-[14px] text-white px-5 py-4 shadow-surface hover:brightness-110 transition flex items-center gap-3.5"
+                  className="rounded-[14px] text-white px-5 py-3.5 shadow-surface hover:brightness-110 transition flex items-center justify-center gap-3"
                 >
-                  <span className="w-11 h-11 rounded-xl bg-white/15 border border-white/25 flex items-center justify-center shrink-0">
+                  <span className="w-10 h-10 rounded-xl bg-white/15 border border-white/25 flex items-center justify-center shrink-0">
                     <Icon className="w-5 h-5 text-white" aria-hidden="true" />
                   </span>
                   <div className="min-w-0">
@@ -668,16 +669,16 @@ export function MatchListPage() {
                 </Link>
               </div>
 
-              <div className="p-4 grid grid-cols-2 gap-3 flex-1 items-center">
+              <div className="p-4 grid grid-cols-2 divide-x divide-slate-100 flex-1 items-center">
                 {topScorer ? (
-                  <div className="rounded-xl border border-slate-100 bg-slate-50/60 p-3 flex items-center gap-2.5">
+                  <div className="pr-3 flex items-center gap-3">
                     <PlayerPortrait name={topScorer.name} team={topScorer.team} size="lg" />
                     <div className="min-w-0">
                       <p className="font-semibold text-xs text-slate-900 truncate">
                         {topScorer.name}
                       </p>
                       <p className="text-[10px] text-slate-500">Top Scorer</p>
-                      <p className="font-display font-bold text-xl text-slate-900 tabular-nums leading-tight mt-0.5">
+                      <p className="font-display font-bold text-2xl text-slate-900 tabular-nums leading-tight mt-0.5">
                         {topScorer.runs}{' '}
                         <span className="text-xs font-normal text-slate-500">({topScorer.balls})</span>
                       </p>
@@ -687,20 +688,20 @@ export function MatchListPage() {
                     </div>
                   </div>
                 ) : (
-                  <div className="rounded-xl border border-dashed border-slate-200 p-4 text-center text-xs text-slate-400">
+                  <div className="pr-3 text-center text-xs text-slate-400">
                     Waiting for batters
                   </div>
                 )}
 
                 {topBowler ? (
-                  <div className="rounded-xl border border-slate-100 bg-slate-50/60 p-3 flex items-center gap-2.5">
+                  <div className="pl-3 flex items-center gap-3">
                     <PlayerPortrait name={topBowler.name} team={topBowler.team} size="lg" />
                     <div className="min-w-0">
                       <p className="font-semibold text-xs text-slate-900 truncate">
                         {topBowler.name}
                       </p>
-                      <p className="text-[10px] text-slate-500">Leading Bowler</p>
-                      <p className="font-display font-bold text-xl text-slate-900 tabular-nums leading-tight mt-0.5">
+                      <p className="text-[10px] text-slate-500">Leading Wicket-Taker</p>
+                      <p className="font-display font-bold text-2xl text-slate-900 tabular-nums leading-tight mt-0.5">
                         {topBowler.wickets}/{topBowler.runsConceded}{' '}
                         <span className="text-xs font-normal text-slate-500">({topBowler.overs})</span>
                       </p>
@@ -710,7 +711,7 @@ export function MatchListPage() {
                     </div>
                   </div>
                 ) : (
-                  <div className="rounded-xl border border-dashed border-slate-200 p-4 text-center text-xs text-slate-400">
+                  <div className="pl-3 text-center text-xs text-slate-400">
                     Waiting for bowlers
                   </div>
                 )}
@@ -718,13 +719,13 @@ export function MatchListPage() {
             </div>
 
             {/* Column 2: Predict Next Over! Purple Card with Real Trophy */}
-            <div className="lg:col-span-4 relative rounded-[14px] overflow-hidden bg-gradient-to-r from-[#101A5C] via-[#25156B] to-[#5B21B6] text-white shadow-surface p-5 flex flex-col justify-between gap-3">
+            <div className="lg:col-span-4 relative rounded-[14px] overflow-hidden bg-gradient-to-r from-[#101A5C] via-[#25156B] to-[#5B21B6] text-white shadow-surface p-4 sm:p-5 flex flex-col justify-between gap-3">
               <MediaImage
                 src="/images/trophies/cricket-trophy.webp"
                 alt="ICC Cricket World Cup Trophy"
                 width={800}
                 height={600}
-                className="pointer-events-none select-none hidden sm:block absolute left-0 bottom-0 w-36 h-full object-cover opacity-90 [mask-image:linear-gradient(to_right,black_55%,transparent_100%)]"
+                className="pointer-events-none select-none hidden sm:block absolute -left-2 bottom-0 w-36 h-full object-cover object-center scale-125 opacity-95 [mask-image:radial-gradient(ellipse_65%_80%_at_42%_50%,black_38%,transparent_90%)]"
               />
 
               <div className="relative sm:pl-24 text-center space-y-1">
@@ -852,16 +853,6 @@ export function MatchListPage() {
                 </div>
               </div>
             </div>
-          </section>
-
-          {/* Top Predictors anchor section */}
-          <section id="top-predictors" className="scroll-mt-20">
-            <LeaderboardPanel
-              entries={leaderboard}
-              maxEntries={5}
-              title="Top Predictors"
-              showPodium
-            />
           </section>
         </div>
       </main>

@@ -1,15 +1,15 @@
 import React, { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Bell, BellOff, ChevronDown, LogOut, Menu, Shield, X } from 'lucide-react';
+import { Bell, BellOff, ChevronDown, Home, LogOut, Menu, Shield, X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.jsx';
 import { ConnectionBadge } from './ConnectionBadge.jsx';
 import { KrikbuzzLogo, UserAvatar } from './CricketAssets.jsx';
 
 const NAV_LINKS = [
-  { label: 'Home', to: '/' },
+  { label: 'Home', to: '/', icon: Home },
   { label: 'Live Matches', to: '/#live-matches' },
   { label: 'Predictions', to: '/matches/demo?tab=predictions' },
-  { label: 'Leaderboard', to: '/#top-predictors' },
+  { label: 'Leaderboard', to: '/matches/demo?tab=predictions' },
   { label: 'AI Insights', to: '/matches/demo?tab=ai' }
 ];
 
@@ -56,12 +56,12 @@ export function Navbar({
         Skip to main content
       </a>
 
-      <div className="max-w-[1440px] mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div className="max-w-[1440px] mx-auto px-3 sm:px-6 h-14 flex items-center justify-between gap-3">
         {/* Brand + Connection status */}
         <div className="flex items-center gap-3 min-w-0">
           <Link to="/" className="flex items-center gap-2 shrink-0 group">
             <div className="relative">
-              <KrikbuzzLogo className="w-9 h-9 transition-transform group-hover:scale-105" />
+              <KrikbuzzLogo className="w-8 h-8 transition-transform group-hover:scale-105" />
               {wsStatus === 'live' ? (
                 <span
                   className="sm:hidden absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-300 ring-2 ring-[#EE2A6B] animate-pulse"
@@ -74,7 +74,7 @@ export function Navbar({
             </span>
           </Link>
 
-          {wsStatus ? (
+          {wsStatus && location.pathname !== '/' ? (
             <div className="hidden sm:flex shrink-0">
               <ConnectionBadge status={wsStatus} replayedCount={replayedCount} />
             </div>
@@ -84,15 +84,17 @@ export function Navbar({
         {/* Center Desktop Navigation */}
         <nav className="hidden lg:flex items-center gap-1" aria-label="Primary navigation">
           {NAV_LINKS.map((item) => {
-            const active = isNavActive(item.to);
+            const active = isNavActive(item.to) && item.label !== 'Leaderboard';
+            const Icon = item.icon;
             return (
               <Link
                 key={item.label}
                 to={item.to}
-                className={`relative px-3.5 py-2 text-xs font-semibold transition whitespace-nowrap ${
+                className={`relative inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold transition whitespace-nowrap ${
                   active ? 'text-white' : 'text-white/90 hover:text-white'
                 }`}
               >
+                {Icon ? <Icon className="w-3.5 h-3.5" aria-hidden="true" /> : null}
                 {item.label}
                 {active ? (
                   <span className="absolute inset-x-3 bottom-0.5 h-[2.5px] rounded-full bg-[#FFC21A]" />
