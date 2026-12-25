@@ -353,10 +353,10 @@ export function MatchListPage() {
         {/* 2. HERO BANNER */}
         <section className="relative overflow-hidden bg-[#060D28] text-white h-[240px] sm:h-[340px] lg:h-[445px] flex items-end justify-center pb-5 sm:pb-7 lg:pb-9">
           <MediaImage
-            src="/images/branding/hero-banner.jpg"
+            src="/images/branding/hero-banner.webp"
             alt="Krikbuzz Live IND vs AUS T20 Simulated Match Banner"
-            width={1440}
-            height={420}
+            width={1920}
+            height={640}
             priority
             className="absolute inset-0 w-full h-full object-cover object-top"
           />
