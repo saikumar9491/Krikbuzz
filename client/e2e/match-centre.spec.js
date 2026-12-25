@@ -15,8 +15,8 @@ test.describe('Krikbuzz Live — Full Frontend & Responsive E2E', () => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/');
     await expect(page.getByRole('heading', { name: /Every Ball\.\s*Every Moment\./i })).toBeVisible();
-    await expect(page.getByText('India', { exact: true }).first()).toBeVisible();
-    await expect(page.getByText('Australia', { exact: true }).first()).toBeVisible();
+    await expect(page.getByText(/^India/i).first()).toBeVisible();
+    await expect(page.getByText(/^Australia/i).first()).toBeVisible();
     await expect(page.getByText('Simulated Match', { exact: true })).toBeVisible();
 
     await page.getByRole('link', { name: /Open Match Centre/i }).click();

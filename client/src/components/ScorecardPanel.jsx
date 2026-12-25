@@ -21,14 +21,14 @@ export function ScorecardPanel({ match }) {
           key={inn.innings}
           className="rounded-xl border border-arena-700 bg-arena-850 overflow-hidden shadow-surface"
         >
-          <div className="px-4 py-3 bg-brand text-white border-b border-brand-700 flex flex-wrap items-center justify-between gap-2">
+          <div className="px-4 py-3 bg-[#0F172A] text-white border-b border-slate-800 flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2.5">
               <TeamFlag teamName={inn.battingTeam} size="sm" />
               <h2 className="font-display text-sm font-bold text-white">
                 {inn.battingTeam} — Innings {inn.innings}
               </h2>
             </div>
-            <span className="font-mono text-xs sm:text-sm tabular-nums font-bold text-emerald-100">
+            <span className="font-mono text-xs sm:text-sm tabular-nums font-bold text-[#FACC15]">
               {inn.runs}/{inn.wickets} ({inn.overs} ov • RR {Number(inn.runRate || 0).toFixed(2)})
             </span>
           </div>
