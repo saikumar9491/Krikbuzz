@@ -350,17 +350,17 @@ export function MatchListPage() {
       <Navbar wsStatus={wsStatus} replayedCount={replayedCount} alertCount={alertCount} />
 
       <main id="main-content" className="flex-1">
-        {/* 2. HERO BANNER (full 3:1 aspect ratio on desktop so nothing clips) */}
-        <section className="relative overflow-hidden bg-[#060D28] text-white aspect-[2.1/1] sm:aspect-[3/1] max-h-[480px] w-full flex items-end justify-center pb-5 sm:pb-8 lg:pb-10">
+        {/* 2. HERO BANNER (extends behind the top two-thirds of the Scorecard) */}
+        <section className="relative overflow-hidden bg-[#060D28] text-white h-[280px] sm:h-[390px] lg:h-[520px] flex items-end justify-center pb-20 sm:pb-24 lg:pb-28">
           <MediaImage
             src="/images/branding/hero-banner.webp"
             alt="Krikbuzz Live IND vs AUS T20 Simulated Match Banner"
             width={1920}
             height={640}
             priority
-            className="absolute inset-0 w-full h-full object-cover object-center"
+            className="absolute inset-0 w-full h-full object-cover object-top"
           />
-          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#060D28]/70 to-transparent" aria-hidden="true" />
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-[#060D28]/80 to-transparent" aria-hidden="true" />
 
           <div className="relative z-10 flex flex-wrap items-center justify-center gap-3 px-4">
             <Link
@@ -382,7 +382,7 @@ export function MatchListPage() {
           </div>
         </section>
 
-        <div className="relative z-10 w-full mx-auto px-3 sm:px-5 -mt-7 pb-6 space-y-3">
+        <div className="relative z-10 w-full mx-auto px-3 sm:px-5 -mt-16 sm:-mt-20 lg:-mt-24 pb-6 space-y-3">
           {/* 3. WIDE SCORE CARD + WANKHEDE STADIUM PHOTO CARD (inside unified white shell) */}
           <section
             id="live-matches"
