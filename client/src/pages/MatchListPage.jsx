@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   AlertCircle,
@@ -17,41 +17,46 @@ import {
 import { api } from '../api/client.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useToast } from '../context/ToastContext.jsx';
+import { useMatchSocket } from '../hooks/useMatchSocket.js';
 import { Navbar } from '../components/Navbar.jsx';
 import { Footer } from '../components/Footer.jsx';
 import { MobileBottomNav } from '../components/MobileBottomNav.jsx';
 import { LeaderboardPanel } from '../components/LeaderboardPanel.jsx';
-import { MediaImage, PlayerPortrait, TeamFlag } from '../components/CricketAssets.jsx';
+import { MediaImage, PlayerPortrait } from '../components/CricketAssets.jsx';
 import { getTeamMeta, outcomeBadgeStyle, parseTeams } from '../utils/format.js';
 
-const QUICK_TILES = [
+const SHORTCUT_TILES = [
   {
     title: 'Predict',
     subtitle: 'Next Over',
     to: '/matches/demo?tab=predictions',
     icon: Trophy,
-    gradient: 'from-[#2563EB] to-[#1D4ED8]'
+    bg: '#1268E0',
+    iconColor: '#1268E0'
   },
   {
     title: 'Leaderboard',
     subtitle: 'Top Fans',
     to: '/#top-predictors',
     icon: BarChart3,
-    gradient: 'from-[#9333EA] to-[#6D28D9]'
+    bg: '#8B2FD0',
+    iconColor: '#8B2FD0'
   },
   {
     title: 'AI Insights',
     subtitle: 'Match Analysis',
     to: '/matches/demo?tab=ai',
     icon: Sparkles,
-    gradient: 'from-[#10B981] to-[#0D9488]'
+    bg: '#048F87',
+    iconColor: '#048F87'
   },
   {
     title: 'Fan Chat',
     subtitle: 'Join the Discussion',
     to: '/matches/demo?tab=chat',
     icon: MessageSquare,
-    gradient: 'from-[#EC4899] to-[#DB2777]'
+    bg: '#E0247F',
+    iconColor: '#E0247F'
   }
 ];
 
@@ -67,50 +72,76 @@ const AI_CHIPS = [
   { label: 'Run Rate?', q: 'What is the current run rate?' }
 ];
 
+function RoundFlag({ teamName }) {
+  const meta = getTeamMeta(teamName);
+  const src =
+    meta.countryKey === 'india'
+      ? '/images/teams/india-flag.svg'
+      : meta.countryKey === 'australia'
+      ? '/images/teams/australia-flag.svg'
+      : null;
+
+  if (!src) {
+    return (
+      <span className="w-12 h-12 rounded-full bg-slate-100 border border-slate-200 inline-flex items-center justify-center font-display font-bold text-sm text-[#101A5C] shrink-0">
+        {meta.code}
+      </span>
+    );
+  }
+
+  return (
+    <img
+      src={src}
+      alt={`${meta.name} flag`}
+      width={48}
+      height={48}
+      className="w-11 h-11 sm:w-12 sm:h-12 rounded-full object-cover ring-2 ring-slate-200 shadow-sm shrink-0"
+    />
+  );
+}
+
 export function MatchListPage() {
   const { user } = useAuth();
   const { notify } = useToast();
   const navigate = useNavigate();
 
-  const [matches, setMatches] = useState([]);
-  const [featuredDetail, setFeaturedDetail] = useState(null);
+  const [match, setMatch] = useState(null);
   const [leaderboard, setLeaderboard] = useState([]);
   const [myPredictions, setMyPredictions] = useState([]);
+  const [lastSeq, setLastSeq] = useState(0);
+  const [alertCount, setAlertCount] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
-  // Interactive Homepage Prediction Widget state
   const [selectedBucket, setSelectedBucket] = useState('6-10');
   const [submittingPred, setSubmittingPred] = useState(false);
 
-  // Interactive Homepage Ask the Match Widget state
   const [askInput, setAskInput] = useState('');
   const [askLoading, setAskLoading] = useState(false);
   const [askAnswer, setAskAnswer] = useState(null);
 
-  async function fetchAll() {
+  const fetchAll = useCallback(async () => {
     setError(null);
     try {
-      const [listRes, detailRes, lbRes] = await Promise.all([
-        api.listMatches(),
-        api.getMatch('demo').catch(() => null),
+      const [detailRes, lbRes] = await Promise.all([
+        api.getMatch('demo'),
         api.getLeaderboard('demo').catch(() => ({ leaderboard: [] }))
       ]);
-      setMatches(listRes.matches || []);
-      if (detailRes?.match) setFeaturedDetail(detailRes.match);
+      if (detailRes?.match) {
+        setMatch(detailRes.match);
+        setLastSeq(detailRes.match.lastSeq || 0);
+      }
       setLeaderboard(lbRes?.leaderboard || []);
     } catch (err) {
-      setError(err.message || 'Unable to load live matches.');
+      setError(err.message || 'Unable to load live match data.');
     } finally {
       setLoading(false);
     }
-  }
+  }, []);
 
   useEffect(() => {
     fetchAll();
-    const interval = setInterval(fetchAll, 5000);
-    return () => clearInterval(interval);
-  }, []);
+  }, [fetchAll]);
 
   useEffect(() => {
     if (!user) {
@@ -123,15 +154,75 @@ export function MatchListPage() {
       .catch(() => {});
   }, [user]);
 
-  const primary = featuredDetail || matches[0] || null;
-  const sc = primary?.scorecard || {};
-  const [teamA, teamB] = primary ? parseTeams(primary.title) : ['India', 'Australia'];
+  const handleBall = useCallback(
+    (msg) => {
+      const incoming = msg.ball;
+      if (!incoming) return;
+      setLastSeq((prev) => Math.max(prev, msg.seq));
+
+      let needsRefresh = false;
+      setMatch((prev) => {
+        if (!prev) return prev;
+        const nextCycle =
+          msg.predictionWindow?.cycleNumber ?? incoming.cycleNumber ?? prev.cycleNumber;
+        const nextInnings = msg.predictionWindow?.innings ?? incoming.innings ?? prev.innings;
+        const nextSc = msg.scorecard || incoming.snapshot || prev.scorecard;
+        if (nextCycle !== prev.cycleNumber || nextInnings !== prev.innings) {
+          needsRefresh = true;
+        }
+        return {
+          ...prev,
+          lastSeq: Math.max(prev.lastSeq || 0, msg.seq),
+          cycleNumber: nextCycle,
+          innings: nextInnings,
+          startedOver: msg.predictionWindow?.lockedUpToOver ?? prev.startedOver,
+          scorecard: nextSc,
+          predictionWindow: msg.predictionWindow || prev.predictionWindow,
+          lastResult: incoming.resultText || prev.lastResult
+        };
+      });
+
+      if (!msg.replayed && (incoming.isWicket || incoming.outcome === '4' || incoming.outcome === '6')) {
+        setAlertCount((c) => Math.min(99, c + 1));
+      }
+
+      if (
+        !msg.replayed &&
+        (needsRefresh || incoming.isWicket || incoming.legalBallNumberInOver === 6 || incoming.inningsEnded)
+      ) {
+        api
+          .getMatch('demo')
+          .then((res) => {
+            if (res?.match) setMatch(res.match);
+          })
+          .catch(() => {});
+      }
+    },
+    []
+  );
+
+  const handleLeaderboard = useCallback((msg) => {
+    if (Array.isArray(msg.leaderboard)) {
+      setLeaderboard(msg.leaderboard);
+    }
+  }, []);
+
+  const { status: wsStatus, replayedCount } = useMatchSocket({
+    matchId: 'demo',
+    initialSeq: lastSeq,
+    enabled: !loading && !error,
+    onBall: handleBall,
+    onLeaderboard: handleLeaderboard
+  });
+
+  const sc = match?.scorecard || {};
+  const [teamA, teamB] = match ? parseTeams(match.title) : ['India', 'Australia'];
   const metaA = getTeamMeta(teamA);
   const metaB = getTeamMeta(teamB);
-  const innA = primary?.inningsData?.find(
+  const innA = match?.inningsData?.find(
     (i) => String(i.battingTeam).toLowerCase() === teamA.toLowerCase()
   );
-  const innB = primary?.inningsData?.find(
+  const innB = match?.inningsData?.find(
     (i) => String(i.battingTeam).toLowerCase() === teamB.toLowerCase()
   );
   const battingA = String(sc.battingTeam || '').toLowerCase() === teamA.toLowerCase();
@@ -139,17 +230,17 @@ export function MatchListPage() {
   const recentBalls =
     Array.isArray(sc.thisOver) && sc.thisOver.length > 0
       ? sc.thisOver
-      : (primary?.recentBalls || []).slice(-5).map((b) => b.outcome);
+      : (match?.recentBalls || []).slice(-5).map((b) => b.outcome);
 
-  // Real Top Scorer & Leading Bowler from live inningsData
-  const allBatters = (primary?.inningsData || []).flatMap((inn) =>
+  // Real Top Scorer & Leading Wicket-Taker from live inningsData
+  const allBatters = (match?.inningsData || []).flatMap((inn) =>
     (inn.batters || []).map((b) => ({ ...b, team: inn.battingTeam }))
   );
   const topScorer = allBatters.reduce(
     (best, b) => (!best || b.runs > best.runs ? b : best),
     null
   );
-  const allBowlers = (primary?.inningsData || []).flatMap((inn) =>
+  const allBowlers = (match?.inningsData || []).flatMap((inn) =>
     (inn.bowlers || []).map((bw) => ({ ...bw, team: inn.bowlingTeam }))
   );
   const topBowler = allBowlers.reduce(
@@ -162,14 +253,15 @@ export function MatchListPage() {
     null
   );
 
-  // Live prediction window
-  const predWin = primary?.predictionWindow || {
-    cycleNumber: primary?.cycleNumber || 1,
-    innings: primary?.innings || 1,
-    openOver: (primary?.startedOver || 0) + 1,
-    oversPerInnings: primary?.oversPerInnings || 20
+  // Live server-authoritative prediction window
+  const predWin = match?.predictionWindow || {
+    cycleNumber: match?.cycleNumber || 1,
+    innings: match?.innings || 1,
+    openOver: (match?.startedOver || 0) + 1,
+    oversPerInnings: match?.oversPerInnings || 20
   };
   const targetOver = Math.min(predWin.openOver, predWin.oversPerInnings);
+  const allOversStarted = predWin.openOver > predWin.oversPerInnings;
   const existingPred = myPredictions.find(
     (p) =>
       p.cycleNumber === predWin.cycleNumber &&
@@ -182,7 +274,7 @@ export function MatchListPage() {
       navigate('/login');
       return;
     }
-    if (!selectedBucket || submittingPred || existingPred) return;
+    if (!selectedBucket || submittingPred || existingPred || allOversStarted) return;
     setSubmittingPred(true);
     try {
       const res = await api.submitPrediction('demo', {
@@ -214,17 +306,14 @@ export function MatchListPage() {
     }
   }
 
-  const summaries = primary?.inningsSummaries || [];
-  const latestSummary = summaries.length > 0 ? summaries[summaries.length - 1] : null;
-
   return (
-    <div className="min-h-screen bg-[#F1F5F9] text-slate-900 flex flex-col overflow-x-hidden">
-      <Navbar />
+    <div className="min-h-screen bg-[#EEF0FA] text-slate-900 flex flex-col overflow-x-hidden">
+      <Navbar wsStatus={wsStatus} replayedCount={replayedCount} alertCount={alertCount} />
 
       <main id="main-content" className="flex-1">
-        {/* 1. FULL-WIDTH STADIUM HERO WITH REAL INDIA & AUSTRALIA PLAYERS */}
-        <section className="relative overflow-hidden bg-[#081226] text-white pb-14 sm:pb-16">
-          {/* Wankhede Stadium Night Background */}
+        {/* 2. HERO (~400px on desktop): Floodlit stadium, India left, Australia right, gold & blue diagonal stripes */}
+        <section className="relative overflow-hidden bg-[#0B1246] text-white min-h-[340px] lg:min-h-[400px] flex items-center pb-10 lg:pb-12">
+          {/* Floodlit Wankhede Stadium background */}
           <div className="pointer-events-none absolute inset-0 overflow-hidden select-none" aria-hidden="true">
             <MediaImage
               src="/images/stadiums/wankhede-night.webp"
@@ -234,118 +323,144 @@ export function MatchListPage() {
               priority
               className="w-full h-full object-cover object-center opacity-35"
             />
-            <div className="absolute inset-0 bg-gradient-to-r from-[#0F2C67]/90 via-[#081226]/75 to-[#5B3A08]/85" />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#081226] via-transparent to-[#081226]/65" />
+            <div className="absolute inset-0 bg-gradient-to-r from-[#101A5C]/92 via-[#0B1246]/78 to-[#101A5C]/92" />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#0B1246] via-transparent to-[#101A5C]/70" />
           </div>
 
-          <div className="relative max-w-[1440px] mx-auto px-4 sm:px-6 pt-8 sm:pt-12">
-            <div className="grid grid-cols-1 lg:grid-cols-12 items-center gap-6">
-              {/* Left Player Spotlight: India (Virat Kohli) */}
-              <div className="hidden lg:flex lg:col-span-3 justify-start">
-                <div className="relative w-56 h-64 rounded-2xl overflow-hidden border-2 border-blue-400/50 shadow-2xl bg-slate-900">
+          {/* Gold & Blue Diagonal Stripes */}
+          <div
+            className="pointer-events-none hidden sm:block absolute -left-16 bottom-0 w-72 h-full opacity-90"
+            style={{
+              background:
+                'linear-gradient(125deg, transparent 58%, #FFC21A 58%, #FFC21A 66%, transparent 66%)'
+            }}
+            aria-hidden="true"
+          />
+          <div
+            className="pointer-events-none hidden sm:block absolute -right-16 bottom-0 w-72 h-full opacity-90"
+            style={{
+              background:
+                'linear-gradient(55deg, transparent 58%, #1268E0 58%, #1268E0 66%, transparent 66%)'
+            }}
+            aria-hidden="true"
+          />
+
+          <div className="relative max-w-[1440px] w-full mx-auto px-4 sm:px-6 pt-6 pb-4">
+            <div className="grid grid-cols-1 lg:grid-cols-12 items-center gap-4">
+              {/* Left Player (India - Virat Kohli) */}
+              <div className="hidden lg:flex lg:col-span-3 justify-start items-end">
+                <div className="relative w-72 h-80 overflow-hidden">
                   <MediaImage
                     src="/images/players/virat-kohli.webp"
                     alt="Archival photograph of Virat Kohli"
                     width={480}
                     height={508}
                     priority
-                    className="w-full h-full object-cover object-top"
+                    className="w-full h-full object-cover object-top [mask-image:radial-gradient(ellipse_75%_85%_at_50%_45%,black_48%,transparent_94%)]"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-blue-950/90 via-transparent to-transparent" />
-                  <div className="absolute bottom-2.5 left-3 flex items-center gap-2">
-                    <TeamFlag teamName="India" size="sm" />
-                    <span className="font-display font-bold text-xs text-white">V. Kohli</span>
-                  </div>
                 </div>
               </div>
 
-              {/* Center Hero Headline & CTAs */}
-              <div className="lg:col-span-6 text-center space-y-4 py-2">
+              {/* Centre Headline & CTAs */}
+              <div className="lg:col-span-6 text-center space-y-3 py-2">
                 <div className="inline-flex items-center gap-2 flex-wrap justify-center">
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-red-600 text-white text-[11px] font-bold uppercase tracking-wider shadow-sm">
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#E5172F] text-white text-[11px] font-bold uppercase tracking-wider shadow-sm">
                     <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" aria-hidden="true" />
-                    Live • {primary?.format || 'T20'}
+                    LIVE • {match?.format || 'T20'}
                   </span>
-                  <span className="px-2.5 py-1 rounded-full bg-amber-400/20 border border-amber-300/45 text-amber-200 text-[10px] font-bold uppercase tracking-wider">
-                    Simulated Match
+                  <span className="px-2.5 py-1 rounded-full bg-white/10 border border-white/25 text-amber-200 text-[10px] font-semibold uppercase tracking-wider">
+                    Simulated match
                   </span>
                 </div>
 
-                {/* Mobile dual player portraits */}
-                <div className="flex lg:hidden items-center justify-center gap-3 pt-1">
-                  <PlayerPortrait name="V. Kohli" team="India" size="lg" />
-                  <span className="font-display font-bold text-sm text-amber-300">VS</span>
-                  <PlayerPortrait name="P. Cummins" team="Australia" size="lg" />
+                {/* Mobile dual players */}
+                <div className="flex lg:hidden items-end justify-center gap-4 pt-1">
+                  <div className="relative w-28 h-28 overflow-hidden">
+                    <MediaImage
+                      src="/images/players/virat-kohli.webp"
+                      alt="Archival photograph of Virat Kohli"
+                      width={480}
+                      height={508}
+                      priority
+                      className="w-full h-full object-cover object-top [mask-image:radial-gradient(ellipse_75%_85%_at_50%_45%,black_52%,transparent_96%)]"
+                    />
+                  </div>
+                  <div className="relative w-28 h-28 overflow-hidden">
+                    <MediaImage
+                      src="/images/players/pat-cummins.webp"
+                      alt="Archival photograph of Pat Cummins"
+                      width={480}
+                      height={615}
+                      priority
+                      className="w-full h-full object-cover object-top [mask-image:radial-gradient(ellipse_75%_85%_at_50%_45%,black_52%,transparent_96%)]"
+                    />
+                  </div>
                 </div>
 
-                <div className="font-display text-4xl sm:text-6xl font-extrabold tracking-tight leading-none">
+                <div className="font-display font-extrabold italic text-5xl sm:text-7xl tracking-tight leading-none">
                   <span className="text-white">IND</span>{' '}
-                  <span className="text-[#FACC15] italic text-3xl sm:text-5xl mx-1">vs</span>{' '}
+                  <span className="text-[#FFC21A] mx-1">vs</span>{' '}
                   <span className="text-white">AUS</span>
                 </div>
 
-                <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-white">
+                <h1 className="font-display text-2xl sm:text-4xl font-bold tracking-tight text-white">
                   Every Ball. Every Moment.
                 </h1>
 
-                <p className="text-xs sm:text-sm text-slate-200 max-w-lg mx-auto leading-relaxed">
-                  Experience cricket live with real-time updates, fan predictions and AI-powered
-                  match insights.
+                <p className="text-xs sm:text-sm text-slate-200 max-w-md mx-auto leading-relaxed">
+                  Experience cricket live with real-time updates, predictions and AI insights.
                 </p>
 
                 <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
                   <Link
                     to="/matches/demo"
-                    className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#F59E0B] hover:bg-amber-400 text-slate-950 font-display font-bold text-sm shadow-lg transition"
+                    className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-[#FFC21A] hover:bg-amber-300 text-slate-950 font-display font-bold text-base shadow-lg transition"
                   >
                     <Play className="w-4 h-4 fill-current" aria-hidden="true" />
-                    Watch Live Match
+                    <span className="sm:hidden">Watch Live</span>
+                    <span className="hidden sm:inline">Watch Live Match</span>
                   </Link>
                   <Link
                     to="/matches/demo?tab=predictions"
-                    className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#4C1D95]/75 hover:bg-[#5B21B6] border border-purple-300/40 text-white font-display font-semibold text-sm backdrop-blur-sm transition"
+                    className="hidden sm:inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-[#24135F]/85 hover:bg-[#341B84] border border-purple-300/45 text-white font-display font-semibold text-base backdrop-blur-sm transition"
                   >
-                    <BarChart3 className="w-4 h-4 text-amber-300" aria-hidden="true" />
+                    <BarChart3 className="w-4 h-4 text-[#FFC21A]" aria-hidden="true" />
                     Predict &amp; Compete
                   </Link>
                 </div>
               </div>
 
-              {/* Right Player Spotlight: Australia (Pat Cummins) */}
-              <div className="hidden lg:flex lg:col-span-3 justify-end">
-                <div className="relative w-56 h-64 rounded-2xl overflow-hidden border-2 border-amber-400/60 shadow-2xl bg-slate-900">
+              {/* Right Player (Australia - Pat Cummins) */}
+              <div className="hidden lg:flex lg:col-span-3 justify-end items-end">
+                <div className="relative w-72 h-80 overflow-hidden">
                   <MediaImage
                     src="/images/players/pat-cummins.webp"
                     alt="Archival photograph of Pat Cummins"
                     width={480}
                     height={615}
                     priority
-                    className="w-full h-full object-cover object-top"
+                    className="w-full h-full object-cover object-top [mask-image:radial-gradient(ellipse_75%_85%_at_50%_45%,black_48%,transparent_94%)]"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-amber-950/90 via-transparent to-transparent" />
-                  <div className="absolute bottom-2.5 right-3 flex items-center gap-2">
-                    <span className="font-display font-bold text-xs text-white">P. Cummins</span>
-                    <TeamFlag teamName="Australia" size="sm" />
-                  </div>
                 </div>
               </div>
             </div>
           </div>
         </section>
 
-        <div className="relative z-10 max-w-[1440px] mx-auto px-4 sm:px-6 -mt-8 pb-8 space-y-6">
-          {/* 2. FLOATING LIVE MATCH SCORE CARD + WANKHEDE STADIUM CARD */}
+        <div className="relative z-10 max-w-[1440px] mx-auto px-4 sm:px-6 -mt-8 pb-8 space-y-5">
+          {/* 3. WIDE SCORE CARD + WANKHEDE STADIUM PHOTO CARD */}
           <section id="live-matches" className="scroll-mt-20 grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
-            {/* Live Scoreboard Strip */}
-            <div className="lg:col-span-8 rounded-2xl bg-white border border-slate-200 shadow-broadcast p-4 sm:p-5 flex flex-col justify-between gap-4">
-              {error && !primary ? (
+            <div className="lg:col-span-8 rounded-[14px] bg-white border border-slate-200/80 shadow-surface p-4 sm:p-5 flex flex-col justify-between gap-3.5">
+              {loading ? (
+                <div className="h-32 rounded-xl bg-slate-100 animate-pulse" aria-busy="true" />
+              ) : error && !match ? (
                 <div role="alert" className="text-center py-6 space-y-2">
-                  <AlertCircle className="w-7 h-7 text-red-600 mx-auto" aria-hidden="true" />
+                  <AlertCircle className="w-7 h-7 text-[#E5172F] mx-auto" aria-hidden="true" />
                   <p className="text-sm font-semibold text-slate-900">{error}</p>
                   <button
                     type="button"
                     onClick={fetchAll}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#047857] text-white text-xs font-bold"
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#101A5C] text-white text-xs font-bold"
                   >
                     <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
                     Retry
@@ -354,13 +469,13 @@ export function MatchListPage() {
               ) : (
                 <>
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-red-600 text-white text-[10px] font-bold uppercase tracking-wider">
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#E5172F] text-white text-[10px] font-bold uppercase tracking-wider">
                       <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" aria-hidden="true" />
-                      Live
+                      LIVE
                     </span>
                     <Link
                       to="/matches/demo"
-                      className="text-xs font-bold text-[#2563EB] hover:underline inline-flex items-center gap-1"
+                      className="text-xs font-semibold text-[#1268E0] hover:underline inline-flex items-center gap-1"
                     >
                       Open Match Centre
                       <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
@@ -370,27 +485,26 @@ export function MatchListPage() {
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center">
                     {/* Team A (India) */}
                     <div className="flex items-center gap-3.5">
-                      <TeamFlag teamName={teamA} size="xl" />
+                      <RoundFlag teamName={teamA} />
                       <div>
-                        <p className="font-display font-bold text-sm text-slate-900">
-                          {teamA}{' '}
-                          <span className="text-xs font-mono text-slate-500">({metaA.code})</span>
+                        <p className="font-display font-bold text-base text-slate-800 leading-none">
+                          {metaA.code}
                         </p>
                         {battingA ? (
-                          <div className="flex items-baseline gap-2 flex-wrap">
-                            <span className="font-display text-3xl font-extrabold tabular-nums text-slate-900">
+                          <div className="flex items-baseline gap-2 flex-wrap mt-0.5">
+                            <span className="font-display text-4xl font-extrabold tabular-nums text-slate-900 leading-none">
                               {sc.runs ?? 0}/{sc.wickets ?? 0}
                             </span>
-                            <span className="text-xs font-mono text-slate-500">
+                            <span className="text-xs font-semibold text-slate-500 tabular-nums">
                               ({sc.overs ?? '0.0'} Ov)
                             </span>
                           </div>
                         ) : innA ? (
-                          <div className="flex items-baseline gap-2 flex-wrap">
-                            <span className="font-display text-2xl font-bold tabular-nums text-slate-800">
+                          <div className="flex items-baseline gap-2 flex-wrap mt-0.5">
+                            <span className="font-display text-3xl font-bold tabular-nums text-slate-800 leading-none">
                               {innA.runs}/{innA.wickets}
                             </span>
-                            <span className="text-xs font-mono text-slate-500">
+                            <span className="text-xs text-slate-500 tabular-nums">
                               ({innA.overs} Ov)
                             </span>
                           </div>
@@ -398,55 +512,56 @@ export function MatchListPage() {
                           <span className="text-sm font-semibold text-slate-500">Yet to bat</span>
                         )}
                         {battingA ? (
-                          <p className="text-[11px] font-mono text-slate-500">
-                            CRR: <strong className="text-slate-800">{Number(sc.runRate ?? 0).toFixed(2)}</strong>
+                          <p className="text-[11px] font-medium text-slate-600 mt-0.5 tabular-nums">
+                            CRR: <strong className="text-slate-900">{Number(sc.runRate ?? 0).toFixed(2)}</strong>
                           </p>
                         ) : null}
                       </div>
                     </div>
 
                     {/* Team B (Australia) */}
-                    <div className="sm:border-l sm:border-slate-200 sm:pl-5 flex items-center justify-between gap-3">
+                    <div className="sm:border-l sm:border-slate-200 sm:pl-6 flex items-center justify-between gap-3">
                       <div>
-                        <p className="font-display font-bold text-sm text-slate-900">
-                          {teamB}{' '}
-                          <span className="text-xs font-mono text-slate-500">({metaB.code})</span>
+                        <p className="font-display font-bold text-base text-slate-800 leading-none">
+                          {metaB.code}
                         </p>
                         {battingB ? (
-                          <div className="flex items-baseline gap-2 flex-wrap">
-                            <span className="font-display text-3xl font-extrabold tabular-nums text-slate-900">
+                          <div className="flex items-baseline gap-2 flex-wrap mt-0.5">
+                            <span className="font-display text-4xl font-extrabold tabular-nums text-slate-900 leading-none">
                               {sc.runs ?? 0}/{sc.wickets ?? 0}
                             </span>
-                            <span className="text-xs font-mono text-slate-500">
+                            <span className="text-xs font-semibold text-slate-500 tabular-nums">
                               ({sc.overs ?? '0.0'} Ov)
                             </span>
                           </div>
                         ) : innB ? (
-                          <div className="flex items-baseline gap-2 flex-wrap">
-                            <span className="font-display text-2xl font-bold tabular-nums text-slate-800">
+                          <div className="flex items-baseline gap-2 flex-wrap mt-0.5">
+                            <span className="font-display text-3xl font-bold tabular-nums text-slate-800 leading-none">
                               {innB.runs}/{innB.wickets}
                             </span>
-                            <span className="text-xs font-mono text-slate-500">
+                            <span className="text-xs text-slate-500 tabular-nums">
                               ({innB.overs} Ov)
                             </span>
                           </div>
                         ) : (
-                          <span className="text-base font-bold text-slate-600">Yet to bat</span>
+                          <span className="text-base font-bold text-slate-700 mt-1 block">
+                            Yet to bat
+                          </span>
                         )}
                         {battingB ? (
-                          <p className="text-[11px] font-mono text-slate-500">
-                            CRR: <strong className="text-slate-800">{Number(sc.runRate ?? 0).toFixed(2)}</strong>
+                          <p className="text-[11px] font-medium text-slate-600 mt-0.5 tabular-nums">
+                            CRR: <strong className="text-slate-900">{Number(sc.runRate ?? 0).toFixed(2)}</strong>
                           </p>
                         ) : null}
                       </div>
-                      <TeamFlag teamName={teamB} size="xl" />
+                      <RoundFlag teamName={teamB} />
                     </div>
                   </div>
 
-                  {/* This Over Pills */}
+                  {/* This Over */}
                   <div className="pt-2 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center gap-1.5 flex-wrap">
-                      <span className="text-xs font-semibold text-slate-600 mr-1">This Over:</span>
+                      <span className="text-xs font-medium text-slate-600 mr-1">This Over:</span>
                       {recentBalls.length === 0 ? (
                         <span className="text-xs text-slate-400 italic">New over…</span>
                       ) : (
@@ -462,9 +577,9 @@ export function MatchListPage() {
                         ))
                       )}
                     </div>
-                    {primary?.lastResult ? (
-                      <span className="text-[11px] font-medium text-amber-700">
-                        Prev: {primary.lastResult}
+                    {match?.lastResult ? (
+                      <span className="text-[11px] font-medium text-slate-500">
+                        Prev: {match.lastResult}
                       </span>
                     ) : null}
                   </div>
@@ -472,10 +587,10 @@ export function MatchListPage() {
               )}
             </div>
 
-            {/* Wankhede Stadium Card */}
+            {/* Wankhede Stadium Photo Card (Desktop & Tablet) */}
             <Link
               to="/matches/demo"
-              className="lg:col-span-4 relative rounded-2xl overflow-hidden border border-slate-200 shadow-broadcast min-h-[168px] group"
+              className="hidden sm:block lg:col-span-4 relative rounded-[14px] overflow-hidden border border-slate-200 shadow-surface min-h-[160px] group"
             >
               <MediaImage
                 src="/images/stadiums/wankhede-panorama.webp"
@@ -484,121 +599,137 @@ export function MatchListPage() {
                 height={960}
                 className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/25 to-transparent" />
-              <div className="absolute bottom-3.5 left-4 right-4 flex items-center justify-between gap-2 text-white">
-                <span className="inline-flex items-center gap-1.5 text-xs font-bold">
-                  <MapPin className="w-4 h-4 text-[#FACC15] shrink-0" aria-hidden="true" />
-                  {primary?.venue || 'Wankhede Stadium, Mumbai'}
+              <div className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/20 to-transparent" />
+              <div className="absolute bottom-3 left-4 right-4 flex items-center justify-between gap-2 text-white">
+                <span className="inline-flex items-center gap-1.5 text-xs font-semibold">
+                  <MapPin className="w-4 h-4 text-[#FFC21A] shrink-0" aria-hidden="true" />
+                  {match?.venue || 'Wankhede Stadium, Mumbai'}
                 </span>
-                <span className="text-[10px] font-mono text-slate-300">CC BY 3.0</span>
               </div>
             </Link>
           </section>
 
-          {/* 3. FOUR COLORFUL QUICK-ACTION FEATURE TILES */}
-          <section className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
-            {QUICK_TILES.map((tile) => {
+          {/* 4A. DESKTOP FOUR COLOURED SHORTCUT TILES */}
+          <section className="hidden sm:grid sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+            {SHORTCUT_TILES.map((tile) => {
               const Icon = tile.icon;
               return (
                 <Link
                   key={tile.title}
                   to={tile.to}
-                  className={`rounded-2xl bg-gradient-to-r ${tile.gradient} text-white px-5 py-4 shadow-md hover:brightness-110 transition flex items-center gap-3.5`}
+                  style={{ backgroundColor: tile.bg }}
+                  className="rounded-[14px] text-white px-5 py-4 shadow-surface hover:brightness-110 transition flex items-center gap-3.5"
                 >
                   <span className="w-11 h-11 rounded-xl bg-white/15 border border-white/25 flex items-center justify-center shrink-0">
                     <Icon className="w-5 h-5 text-white" aria-hidden="true" />
                   </span>
                   <div className="min-w-0">
-                    <h2 className="font-display font-bold text-sm sm:text-base leading-tight">
-                      {tile.title}
-                    </h2>
-                    <p className="text-[11px] text-white/85 truncate">{tile.subtitle}</p>
+                    <h2 className="font-display font-bold text-lg leading-tight">{tile.title}</h2>
+                    <p className="text-[11px] text-white/90 truncate">{tile.subtitle}</p>
                   </div>
                 </Link>
               );
             })}
           </section>
 
-          {/* 4. THREE-COLUMN SHOWCASE: TOP PERFORMERS | PREDICT NEXT OVER | ASK THE MATCH */}
+          {/* 4B. MOBILE FOUR WHITE SHORTCUT TILES IN ONE ROW */}
+          <section className="grid sm:hidden grid-cols-4 gap-2">
+            {SHORTCUT_TILES.map((tile) => {
+              const Icon = tile.icon;
+              return (
+                <Link
+                  key={tile.title}
+                  to={tile.to}
+                  className="rounded-[14px] bg-white border border-slate-200/80 shadow-surface py-2.5 px-1 flex flex-col items-center justify-center gap-1 text-center"
+                >
+                  <Icon className="w-5 h-5" style={{ color: tile.iconColor }} aria-hidden="true" />
+                  <span className="text-[10px] font-semibold text-slate-800 leading-tight truncate max-w-full">
+                    {tile.title}
+                  </span>
+                </Link>
+              );
+            })}
+          </section>
+
+          {/* 5. THREE COLUMNS: TOP PERFORMERS | PREDICT NEXT OVER | ASK THE MATCH */}
           <section className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
-            {/* Column 1: Top Performers (Real live stats + real portraits) */}
-            <div className="lg:col-span-4 rounded-2xl bg-white border border-slate-200 shadow-surface overflow-hidden flex flex-col">
-              <div className="px-4 py-3 bg-[#0F172A] text-white flex items-center justify-between gap-2">
-                <h2 className="font-display font-bold text-sm flex items-center gap-2">
-                  <Star className="w-4 h-4 text-[#FACC15] fill-[#FACC15]" aria-hidden="true" />
+            {/* Column 1: Top Performers */}
+            <div className="lg:col-span-4 rounded-[14px] bg-white border border-slate-200/80 shadow-surface overflow-hidden flex flex-col">
+              <div className="px-4 py-3 bg-[#101A5C] text-white flex items-center justify-between gap-2">
+                <h2 className="font-display font-bold text-base flex items-center gap-2">
+                  <Star className="w-4 h-4 text-[#FFC21A] fill-[#FFC21A]" aria-hidden="true" />
                   Top Performers
                 </h2>
                 <Link
                   to="/matches/demo?tab=scorecard"
-                  className="text-xs font-semibold text-slate-300 hover:text-white inline-flex items-center gap-1"
+                  className="text-xs font-medium text-slate-200 hover:text-white inline-flex items-center gap-1"
                 >
                   View All <ArrowRight className="w-3 h-3" aria-hidden="true" />
                 </Link>
               </div>
 
-              <div className="p-4 grid grid-cols-1 sm:grid-cols-2 gap-3 flex-1 items-center">
+              <div className="p-4 grid grid-cols-2 gap-3 flex-1 items-center">
                 {topScorer ? (
-                  <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3 flex items-center gap-2.5">
+                  <div className="rounded-xl border border-slate-100 bg-slate-50/60 p-3 flex items-center gap-2.5">
                     <PlayerPortrait name={topScorer.name} team={topScorer.team} size="lg" />
                     <div className="min-w-0">
-                      <p className="font-display font-bold text-xs text-slate-900 truncate">
+                      <p className="font-semibold text-xs text-slate-900 truncate">
                         {topScorer.name}
                       </p>
                       <p className="text-[10px] text-slate-500">Top Scorer</p>
-                      <p className="font-display font-extrabold text-lg text-slate-900 tabular-nums leading-tight mt-0.5">
+                      <p className="font-display font-bold text-xl text-slate-900 tabular-nums leading-tight mt-0.5">
                         {topScorer.runs}{' '}
                         <span className="text-xs font-normal text-slate-500">({topScorer.balls})</span>
                       </p>
-                      <p className="text-[10px] font-mono text-slate-500">
+                      <p className="text-[10px] text-slate-500">
                         4s: {topScorer.fours} | 6s: {topScorer.sixes}
                       </p>
                     </div>
                   </div>
                 ) : (
                   <div className="rounded-xl border border-dashed border-slate-200 p-4 text-center text-xs text-slate-400">
-                    Waiting for batting stats
+                    Waiting for batters
                   </div>
                 )}
 
                 {topBowler ? (
-                  <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3 flex items-center gap-2.5">
+                  <div className="rounded-xl border border-slate-100 bg-slate-50/60 p-3 flex items-center gap-2.5">
                     <PlayerPortrait name={topBowler.name} team={topBowler.team} size="lg" />
                     <div className="min-w-0">
-                      <p className="font-display font-bold text-xs text-slate-900 truncate">
+                      <p className="font-semibold text-xs text-slate-900 truncate">
                         {topBowler.name}
                       </p>
                       <p className="text-[10px] text-slate-500">Leading Bowler</p>
-                      <p className="font-display font-extrabold text-lg text-slate-900 tabular-nums leading-tight mt-0.5">
+                      <p className="font-display font-bold text-xl text-slate-900 tabular-nums leading-tight mt-0.5">
                         {topBowler.wickets}/{topBowler.runsConceded}{' '}
                         <span className="text-xs font-normal text-slate-500">({topBowler.overs})</span>
                       </p>
-                      <p className="text-[10px] font-mono text-slate-500">
+                      <p className="text-[10px] text-slate-500">
                         Econ: {Number(topBowler.economy ?? 0).toFixed(2)}
                       </p>
                     </div>
                   </div>
                 ) : (
                   <div className="rounded-xl border border-dashed border-slate-200 p-4 text-center text-xs text-slate-400">
-                    Waiting for bowling stats
+                    Waiting for bowlers
                   </div>
                 )}
               </div>
             </div>
 
-            {/* Column 2: Predict Next Over! Interactive Card with Real Trophy */}
-            <div className="lg:col-span-4 relative rounded-2xl overflow-hidden bg-[#1E1B4B] text-white shadow-surface p-5 flex flex-col justify-between gap-3">
+            {/* Column 2: Predict Next Over! Purple Card with Real Trophy */}
+            <div className="lg:col-span-4 relative rounded-[14px] overflow-hidden bg-gradient-to-r from-[#101A5C] via-[#25156B] to-[#5B21B6] text-white shadow-surface p-5 flex flex-col justify-between gap-3">
               <MediaImage
                 src="/images/trophies/cricket-trophy.webp"
                 alt="ICC Cricket World Cup Trophy"
                 width={800}
                 height={600}
-                className="pointer-events-none select-none absolute -left-8 bottom-0 w-44 h-full object-cover opacity-30"
+                className="pointer-events-none select-none hidden sm:block absolute left-0 bottom-0 w-36 h-full object-cover opacity-90 [mask-image:linear-gradient(to_right,black_55%,transparent_100%)]"
               />
-              <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#0F172A]/85 via-[#1E1B4B]/80 to-[#312E81]/85" />
 
-              <div className="relative text-center space-y-1">
-                <h2 className="font-display text-xl font-extrabold text-white">
-                  Predict <span className="text-[#FACC15]">Next Over!</span>
+              <div className="relative sm:pl-24 text-center space-y-1">
+                <h2 className="font-display text-2xl font-bold text-white leading-tight">
+                  Predict <span className="text-[#FFC21A]">Next Over!</span>
                 </h2>
                 <p className="text-xs text-slate-200">
                   How many runs will be scored in{' '}
@@ -606,13 +737,17 @@ export function MatchListPage() {
                 </p>
               </div>
 
-              {existingPred ? (
-                <div className="relative rounded-xl bg-white/15 border border-emerald-400/50 p-3 text-center text-xs">
-                  Locked in <strong className="text-[#FACC15]">{existingPred.bucket}</strong> for
+              {allOversStarted ? (
+                <div className="relative sm:pl-24 rounded-xl bg-white/15 border border-white/25 p-3 text-center text-xs">
+                  All overs started in this innings. Next window opens next innings.
+                </div>
+              ) : existingPred ? (
+                <div className="relative sm:pl-24 rounded-xl bg-white/15 border border-[#FFC21A]/60 p-3 text-center text-xs">
+                  Locked in <strong className="text-[#FFC21A]">{existingPred.bucket}</strong> for
                   Over {targetOver} (+10 exact / +3 adjacent)
                 </div>
               ) : (
-                <div className="relative space-y-3">
+                <div className="relative sm:pl-24 space-y-3">
                   <div className="grid grid-cols-3 gap-2">
                     {HOME_PREDICT_BUCKETS.map((b) => {
                       const active = selectedBucket === b.value;
@@ -623,12 +758,12 @@ export function MatchListPage() {
                           onClick={() => setSelectedBucket(b.value)}
                           className={`rounded-xl py-2.5 px-2 text-center transition font-display ${
                             active
-                              ? 'bg-[#FACC15] text-slate-950 font-extrabold shadow-md ring-2 ring-white'
+                              ? 'bg-[#FFC21A] text-slate-950 font-extrabold shadow-md ring-2 ring-white'
                               : 'bg-white text-slate-900 font-bold hover:bg-slate-100'
                           }`}
                         >
-                          <span className="block text-sm tabular-nums">{b.label}</span>
-                          <span className="block text-[10px] opacity-75">{b.sub}</span>
+                          <span className="block text-base tabular-nums leading-none">{b.label}</span>
+                          <span className="block text-[10px] opacity-75 mt-0.5">{b.sub}</span>
                         </button>
                       );
                     })}
@@ -638,26 +773,26 @@ export function MatchListPage() {
                     type="button"
                     disabled={submittingPred}
                     onClick={handleHomePredict}
-                    className="w-full py-2.5 rounded-full bg-[#F59E0B] hover:bg-amber-400 text-slate-950 font-display font-bold text-xs shadow-md transition disabled:opacity-50"
+                    className="w-full py-2.5 rounded-full bg-[#FFC21A] hover:bg-amber-300 text-slate-950 font-display font-bold text-sm shadow-md transition disabled:opacity-50"
                   >
                     {submittingPred
                       ? 'Submitting…'
                       : user
-                      ? `Submit Prediction →`
-                      : `Log in to Predict →`}
+                      ? 'Submit Prediction →'
+                      : 'Submit Prediction →'}
                   </button>
                 </div>
               )}
             </div>
 
-            {/* Column 3: Ask the Match Interactive Card */}
-            <div className="lg:col-span-4 rounded-2xl bg-white border border-slate-200 shadow-surface p-5 flex flex-col justify-between gap-3">
+            {/* Column 3: Ask the Match */}
+            <div className="lg:col-span-4 rounded-[14px] bg-white border border-slate-200/80 shadow-surface p-5 flex flex-col justify-between gap-3">
               <div className="flex items-center gap-2.5">
-                <span className="w-9 h-9 rounded-xl bg-blue-50 border border-blue-200 flex items-center justify-center shrink-0">
-                  <Bot className="w-5 h-5 text-[#2563EB]" aria-hidden="true" />
+                <span className="w-10 h-10 rounded-xl bg-blue-50 border border-blue-200 flex items-center justify-center shrink-0">
+                  <Bot className="w-5 h-5 text-[#1268E0]" aria-hidden="true" />
                 </span>
                 <div>
-                  <h2 className="font-display font-bold text-sm text-slate-900 leading-tight">
+                  <h2 className="font-display font-bold text-base text-slate-900 leading-tight">
                     Ask the Match
                   </h2>
                   <p className="text-[11px] text-slate-500">Your Cricket AI Assistant</p>
@@ -681,13 +816,13 @@ export function MatchListPage() {
                   onChange={(e) => setAskInput(e.target.value)}
                   placeholder="Ask a question..."
                   maxLength={300}
-                  className="flex-1 min-w-0 rounded-full bg-slate-50 border border-slate-200 px-3.5 py-2 text-xs text-slate-900 placeholder:text-slate-400 focus:border-[#2563EB] focus:outline-none"
+                  className="flex-1 min-w-0 rounded-full bg-slate-50 border border-slate-200 px-3.5 py-2 text-xs text-slate-900 placeholder:text-slate-400 focus:border-[#1268E0] focus:outline-none"
                 />
                 <button
                   type="submit"
                   disabled={askLoading || !askInput.trim()}
                   aria-label="Ask AI"
-                  className="w-9 h-9 rounded-full bg-[#2563EB] hover:bg-blue-700 text-white inline-flex items-center justify-center shrink-0 disabled:opacity-40 transition"
+                  className="w-9 h-9 rounded-full bg-[#1268E0] hover:bg-blue-700 text-white inline-flex items-center justify-center shrink-0 disabled:opacity-40 transition"
                 >
                   <Send className="w-4 h-4" aria-hidden="true" />
                 </button>
@@ -709,7 +844,7 @@ export function MatchListPage() {
                       type="button"
                       disabled={askLoading}
                       onClick={() => handleHomeAsk(c.q)}
-                      className="px-2.5 py-1 rounded-full border border-slate-200 bg-slate-50 hover:border-[#2563EB] hover:text-[#2563EB] text-[11px] font-medium text-slate-700 transition"
+                      className="px-2.5 py-1 rounded-full border border-slate-200 bg-slate-50 hover:border-[#1268E0] hover:text-[#1268E0] text-[11px] font-medium text-slate-700 transition"
                     >
                       {c.label}
                     </button>
@@ -719,56 +854,14 @@ export function MatchListPage() {
             </div>
           </section>
 
-          {/* 5. REAL TOP PREDICTORS + LATEST HIGHLIGHTS */}
-          <section className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start pt-2">
-            <div id="top-predictors" className="lg:col-span-5 scroll-mt-20">
-              <LeaderboardPanel
-                entries={leaderboard}
-                maxEntries={5}
-                title="Top Predictors"
-                showPodium
-              />
-            </div>
-
-            <div className="lg:col-span-7">
-              {latestSummary ? (
-                <article className="rounded-2xl border border-slate-200 bg-white shadow-surface overflow-hidden grid grid-cols-1 sm:grid-cols-12">
-                  <div className="sm:col-span-5 relative min-h-[180px]">
-                    <MediaImage
-                      src="/images/highlights/match-action.webp"
-                      alt="Archival international cricket match photograph"
-                      width={1200}
-                      height={678}
-                      className="w-full h-full object-cover"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-slate-950/75 via-transparent to-transparent" />
-                    <span className="absolute bottom-2.5 left-3 px-2 py-0.5 rounded bg-blue-600 text-white text-[10px] font-bold uppercase tracking-wider">
-                      Innings {latestSummary.innings} Recap
-                    </span>
-                  </div>
-                  <div className="sm:col-span-7 p-5 space-y-2.5">
-                    <h2 className="font-display font-bold text-base text-slate-900">
-                      {latestSummary.headline}
-                    </h2>
-                    <ul className="space-y-1.5 text-xs text-slate-600 list-disc list-inside">
-                      {(latestSummary.highlights || []).map((h, i) => (
-                        <li key={i}>{h}</li>
-                      ))}
-                    </ul>
-                    <Link
-                      to="/matches/demo?tab=scorecard"
-                      className="inline-flex items-center gap-1 text-xs font-bold text-[#2563EB] hover:underline pt-1"
-                    >
-                      View full scorecard <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
-                    </Link>
-                  </div>
-                </article>
-              ) : (
-                <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center text-sm text-slate-500">
-                  Match highlights appear automatically when an innings concludes.
-                </div>
-              )}
-            </div>
+          {/* Top Predictors anchor section */}
+          <section id="top-predictors" className="scroll-mt-20">
+            <LeaderboardPanel
+              entries={leaderboard}
+              maxEntries={5}
+              title="Top Predictors"
+              showPodium
+            />
           </section>
         </div>
       </main>

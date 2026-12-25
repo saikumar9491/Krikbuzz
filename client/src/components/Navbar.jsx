@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Bell, BellOff, LogOut, Menu, Shield, X } from 'lucide-react';
+import { Bell, BellOff, ChevronDown, LogOut, Menu, Shield, X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.jsx';
 import { ConnectionBadge } from './ConnectionBadge.jsx';
 import { KrikbuzzLogo, UserAvatar } from './CricketAssets.jsx';
@@ -13,10 +13,23 @@ const NAV_LINKS = [
   { label: 'AI Insights', to: '/matches/demo?tab=ai' }
 ];
 
-export function Navbar({ wsStatus, replayedCount, notificationsEnabled, onToggleNotifications }) {
+const MORE_LINKS = [
+  { label: 'Ball-by-Ball Commentary', to: '/matches/demo?tab=commentary' },
+  { label: 'Full Scorecard', to: '/matches/demo?tab=scorecard' },
+  { label: 'Fan Chat', to: '/matches/demo?tab=chat' }
+];
+
+export function Navbar({
+  wsStatus,
+  replayedCount,
+  notificationsEnabled,
+  onToggleNotifications,
+  alertCount = 0
+}) {
   const { user, isAdmin, logout } = useAuth();
   const location = useLocation();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [moreOpen, setMoreOpen] = useState(false);
 
   const isNavActive = (to) => {
     if (to === '/') return location.pathname === '/' && !location.hash;
@@ -32,7 +45,10 @@ export function Navbar({ wsStatus, replayedCount, notificationsEnabled, onToggle
   };
 
   return (
-    <header className="sticky top-0 z-40 bg-gradient-to-r from-[#FF6B1A] via-[#D91B5C] to-[#7E22CE] text-white shadow-md">
+    <header
+      className="sticky top-0 z-40 text-white shadow-md"
+      style={{ background: 'linear-gradient(90deg, #FF7A00 0%, #EE2A6B 52%, #7B16C9 100%)' }}
+    >
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:px-3 focus:py-2 focus:rounded-lg focus:bg-white focus:text-slate-900 focus:font-bold"
@@ -48,13 +64,13 @@ export function Navbar({ wsStatus, replayedCount, notificationsEnabled, onToggle
               <KrikbuzzLogo className="w-9 h-9 transition-transform group-hover:scale-105" />
               {wsStatus === 'live' ? (
                 <span
-                  className="sm:hidden absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-300 ring-2 ring-[#D91B5C] animate-pulse"
+                  className="sm:hidden absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-300 ring-2 ring-[#EE2A6B] animate-pulse"
                   aria-label="Live connected"
                 />
               ) : null}
             </div>
-            <span className="font-display font-bold tracking-tight text-lg sm:text-xl text-white whitespace-nowrap">
-              Krikbuzz <span className="text-[#FACC15]">Live</span>
+            <span className="font-display font-bold tracking-tight text-xl sm:text-2xl text-white whitespace-nowrap">
+              Krikbuzz <span className="text-[#FFC21A]">Live</span>
             </span>
           </Link>
 
@@ -73,22 +89,63 @@ export function Navbar({ wsStatus, replayedCount, notificationsEnabled, onToggle
               <Link
                 key={item.label}
                 to={item.to}
-                className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition whitespace-nowrap ${
-                  active
-                    ? 'bg-white/20 text-white shadow-sm'
-                    : 'text-white/90 hover:text-white hover:bg-white/10'
+                className={`relative px-3.5 py-2 text-xs font-semibold transition whitespace-nowrap ${
+                  active ? 'text-white' : 'text-white/90 hover:text-white'
                 }`}
               >
                 {item.label}
+                {active ? (
+                  <span className="absolute inset-x-3 bottom-0.5 h-[2.5px] rounded-full bg-[#FFC21A]" />
+                ) : null}
               </Link>
             );
           })}
+
+          {/* More dropdown */}
+          <div className="relative">
+            <button
+              type="button"
+              onClick={() => setMoreOpen((o) => !o)}
+              aria-expanded={moreOpen}
+              className="inline-flex items-center gap-1 px-3 py-2 text-xs font-semibold text-white/90 hover:text-white transition whitespace-nowrap"
+            >
+              <span>More</span>
+              <ChevronDown className="w-3.5 h-3.5" aria-hidden="true" />
+            </button>
+            {moreOpen ? (
+              <div
+                onMouseLeave={() => setMoreOpen(false)}
+                className="absolute right-0 mt-1 w-52 rounded-[14px] bg-white text-slate-900 shadow-xl border border-slate-200 py-1.5 z-50"
+              >
+                {MORE_LINKS.map((m) => (
+                  <Link
+                    key={m.label}
+                    to={m.to}
+                    onClick={() => setMoreOpen(false)}
+                    className="block px-4 py-2 text-xs font-medium text-slate-700 hover:bg-slate-100 hover:text-[#101A5C]"
+                  >
+                    {m.label}
+                  </Link>
+                ))}
+                {isAdmin ? (
+                  <Link
+                    to="/admin"
+                    onClick={() => setMoreOpen(false)}
+                    className="block px-4 py-2 text-xs font-semibold text-amber-700 hover:bg-amber-50 border-t border-slate-100 mt-1 pt-2"
+                  >
+                    Admin Simulator
+                  </Link>
+                ) : null}
+              </div>
+            ) : null}
+          </div>
+
           {isAdmin ? (
             <Link
               to="/admin"
               className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition whitespace-nowrap ${
                 location.pathname === '/admin'
-                  ? 'bg-[#FACC15] text-slate-950'
+                  ? 'bg-[#FFC21A] text-slate-950'
                   : 'text-amber-200 hover:bg-white/10'
               }`}
             >
@@ -99,7 +156,7 @@ export function Navbar({ wsStatus, replayedCount, notificationsEnabled, onToggle
         </nav>
 
         {/* Right Controls */}
-        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <div className="flex items-center gap-2 shrink-0">
           {typeof onToggleNotifications === 'function' ? (
             <button
               type="button"
@@ -107,9 +164,9 @@ export function Navbar({ wsStatus, replayedCount, notificationsEnabled, onToggle
               aria-pressed={notificationsEnabled}
               aria-label={notificationsEnabled ? 'Disable wicket alerts' : 'Enable wicket alerts'}
               title={notificationsEnabled ? 'Wicket alerts ON' : 'Enable wicket alerts'}
-              className={`p-2 rounded-full border transition shrink-0 ${
+              className={`relative p-2 rounded-full border transition shrink-0 ${
                 notificationsEnabled
-                  ? 'border-white bg-white text-[#D91B5C]'
+                  ? 'border-white bg-white text-[#EE2A6B]'
                   : 'border-white/35 bg-white/10 text-white hover:bg-white/20'
               }`}
             >
@@ -118,8 +175,26 @@ export function Navbar({ wsStatus, replayedCount, notificationsEnabled, onToggle
               ) : (
                 <BellOff className="w-4 h-4" aria-hidden="true" />
               )}
+              {alertCount > 0 ? (
+                <span className="absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-[#E5172F] text-white text-[9px] font-bold inline-flex items-center justify-center ring-2 ring-[#7B16C9]">
+                  {alertCount}
+                </span>
+              ) : null}
             </button>
-          ) : null}
+          ) : (
+            <Link
+              to="/matches/demo"
+              aria-label="Live match alerts"
+              className="relative p-2 rounded-full border border-white/35 bg-white/10 text-white hover:bg-white/20 transition shrink-0"
+            >
+              <Bell className="w-4 h-4" aria-hidden="true" />
+              {alertCount > 0 ? (
+                <span className="absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-[#E5172F] text-white text-[9px] font-bold inline-flex items-center justify-center ring-2 ring-[#7B16C9]">
+                  {alertCount}
+                </span>
+              ) : null}
+            </Link>
+          )}
 
           {user ? (
             <div className="hidden sm:flex items-center gap-2">
@@ -144,15 +219,15 @@ export function Navbar({ wsStatus, replayedCount, notificationsEnabled, onToggle
               {location.pathname !== '/login' ? (
                 <Link
                   to="/login"
-                  className="px-4 py-1.5 rounded-full text-xs font-semibold border border-white/60 text-white hover:bg-white/15 transition whitespace-nowrap"
+                  className="px-4 py-1.5 rounded-full text-xs font-semibold border border-white/75 text-white hover:bg-white/15 transition whitespace-nowrap"
                 >
-                  Log in
+                  Login
                 </Link>
               ) : null}
               {location.pathname !== '/signup' ? (
                 <Link
                   to="/signup"
-                  className="px-4 py-1.5 rounded-full text-xs font-bold bg-[#FACC15] text-slate-950 hover:bg-amber-300 shadow-sm transition whitespace-nowrap"
+                  className="px-4 py-1.5 rounded-full text-xs font-bold bg-[#FFC21A] text-slate-950 hover:bg-amber-300 shadow-sm transition whitespace-nowrap"
                 >
                   Sign Up
                 </Link>
@@ -177,7 +252,7 @@ export function Navbar({ wsStatus, replayedCount, notificationsEnabled, onToggle
       {menuOpen ? (
         <div className="lg:hidden border-t border-slate-200 bg-white text-slate-900 px-4 py-4 space-y-3 shadow-lg animate-fade-in">
           <nav className="flex flex-col gap-1" aria-label="Mobile navigation">
-            {NAV_LINKS.map((item) => (
+            {[...NAV_LINKS, ...MORE_LINKS].map((item) => (
               <Link
                 key={item.label}
                 to={item.to}
@@ -225,12 +300,12 @@ export function Navbar({ wsStatus, replayedCount, notificationsEnabled, onToggle
                   onClick={() => setMenuOpen(false)}
                   className="py-2.5 rounded-lg text-center text-xs font-bold border border-slate-300 bg-white text-slate-800"
                 >
-                  Log in
+                  Login
                 </Link>
                 <Link
                   to="/signup"
                   onClick={() => setMenuOpen(false)}
-                  className="py-2.5 rounded-lg text-center text-xs font-bold bg-[#FACC15] text-slate-950"
+                  className="py-2.5 rounded-lg text-center text-xs font-bold bg-[#FFC21A] text-slate-950"
                 >
                   Sign Up
                 </Link>
