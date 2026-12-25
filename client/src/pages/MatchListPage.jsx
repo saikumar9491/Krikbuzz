@@ -936,10 +936,10 @@ export function MatchListPage() {
             </div>
           </section>
 
-          {/* 6. LATEST MATCH HIGHLIGHTS (5-column filterable editorial row) */}
-          <section className="rounded-[14px] bg-white border border-[#DCE4F2] shadow-surface p-4 space-y-3.5">
+          {/* 6. LATEST MATCH HIGHLIGHTS (3-column wide editorial cards) */}
+          <section className="rounded-[14px] bg-white border border-[#DCE4F2] shadow-surface p-4 sm:p-5 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 className="font-display font-bold text-lg text-[#111D48] flex items-center gap-2">
+              <h2 className="font-display font-bold text-xl text-[#111D48] flex items-center gap-2">
                 <Clapperboard className="w-5 h-5 text-[#111D48]" aria-hidden="true" />
                 Latest Highlights
               </h2>
@@ -970,7 +970,6 @@ export function MatchListPage() {
               const boundaryBalls = recent.filter((b) => b.outcome === '4' || b.outcome === '6');
               const wicketBalls = recent.filter((b) => b.isWicket);
               const b1 = boundaryBalls[0];
-              const b2 = boundaryBalls[1];
               const w1 = wicketBalls[0];
 
               const allCards = [
@@ -981,11 +980,14 @@ export function MatchListPage() {
                   badge: 'BOUNDARY',
                   badgeColor: 'bg-[#007BFF] text-white',
                   title: b1
-                    ? `${b1.batter} strikes a ${b1.outcome === '6' ? 'SIX' : 'FOUR'} off ${b1.bowler}!`
+                    ? `${b1.batter} smashes a ${b1.outcome === '6' ? 'SIX' : 'FOUR'} off ${b1.bowler}!`
                     : `${topScorer?.name || 'India'} sets the tempo at the crease`,
+                  desc: b1
+                    ? b1.aiCommentary || b1.commentary || `${b1.batter} finds the fence in Over ${b1.over - 1}.${b1.legalBallNumberInOver || 1} to keep the run rate moving.`
+                    : `Live batting momentum at ${Number(sc.runRate ?? 0).toFixed(2)} runs per over in ${match?.format || 'T20'} play.`,
                   footer: b1
-                    ? `Over ${b1.over - 1}.${b1.legalBallNumberInOver || 1} | ${sc.runs ?? 0}/${sc.wickets ?? 0}`
-                    : `${sc.battingTeam || 'IND'}: ${sc.runs ?? 0}/${sc.wickets ?? 0}`
+                    ? `Over ${b1.over - 1}.${b1.legalBallNumberInOver || 1}  •  Score: ${sc.runs ?? 0}/${sc.wickets ?? 0}`
+                    : `${sc.battingTeam || 'IND'}: ${sc.runs ?? 0}/${sc.wickets ?? 0} (${sc.overs ?? '0.0'} Ov)`
                 },
                 {
                   category: 'Wickets',
@@ -994,71 +996,79 @@ export function MatchListPage() {
                   badge: 'WICKET',
                   badgeColor: 'bg-[#EF233C] text-white',
                   title: w1
-                    ? `${w1.bowler} dismisses ${w1.batter}!`
+                    ? `${w1.bowler} strikes! ${w1.batter} departs!`
                     : topBowler
-                    ? `${topBowler.name} leads with ${topBowler.wickets}/${topBowler.runsConceded}`
+                    ? `${topBowler.name} leads the attack (${topBowler.wickets}/${topBowler.runsConceded})`
                     : 'Bowlers hunting the next breakthrough',
+                  desc: w1
+                    ? w1.aiCommentary || w1.commentary || `Key breakthrough by ${w1.bowler} in Over ${w1.over - 1}.${w1.legalBallNumberInOver || 1}.`
+                    : topBowler
+                    ? `${topBowler.name} has bowled ${topBowler.overs} overs at an economy of ${Number(topBowler.economy ?? 0).toFixed(2)}.`
+                    : 'Every wicket breakthrough and key spell updates live from the database.',
                   footer: w1
-                    ? `Over ${w1.over - 1}.${w1.legalBallNumberInOver || 1} | Wicket`
-                    : `Innings ${match?.innings || 1} | ${sc.overs ?? '0.0'} Ov`
-                },
-                {
-                  category: 'Boundaries',
-                  img: '/images/highlights/match-action.webp',
-                  alt: 'Archival cricket match action photograph',
-                  badge: 'BOUNDARY',
-                  badgeColor: 'bg-[#007BFF] text-white',
-                  title: b2
-                    ? `${b2.batter} sends it to the ropes (${b2.outcome})!`
-                    : `Run rate at ${Number(sc.runRate ?? 0).toFixed(2)} RPO`,
-                  footer: b2
-                    ? `Over ${b2.over - 1}.${b2.legalBallNumberInOver || 1} | ${sc.overs ?? '0.0'} Ov`
-                    : `CRR: ${Number(sc.runRate ?? 0).toFixed(2)}`
+                    ? `Over ${w1.over - 1}.${w1.legalBallNumberInOver || 1}  •  Wicket`
+                    : `Innings ${match?.innings || 1}  •  ${sc.overs ?? '0.0'} Ov`
                 },
                 {
                   category: 'Top Performances',
-                  img: '/images/highlights/celebration.webp',
-                  alt: 'Archival cricket celebration photograph',
+                  img: '/images/stadiums/wankhede-panorama.webp',
+                  alt: 'Archival Wankhede Stadium cricket photograph',
                   badge: 'TOP PERFORMANCE',
                   badgeColor: 'bg-[#00BFA6] text-white',
                   title: topScorer
                     ? `${topScorer.name} — ${topScorer.runs} (${topScorer.balls})`
                     : 'Top Batting Performance',
+                  desc: topScorer
+                    ? `Leading the innings with ${topScorer.fours} fours and ${topScorer.sixes} sixes at a strike rate of ${topScorer.balls > 0 ? ((topScorer.runs / topScorer.balls) * 100).toFixed(1) : '0.0'}.`
+                    : 'Top batter and bowler statistics update dynamically after every delivery.',
                   footer: topScorer
-                    ? `SR: ${topScorer.balls > 0 ? ((topScorer.runs / topScorer.balls) * 100).toFixed(1) : '0.0'} | 4s: ${topScorer.fours}`
+                    ? `${getTeamMeta(topScorer.team).name}  •  SR: ${topScorer.balls > 0 ? ((topScorer.runs / topScorer.balls) * 100).toFixed(1) : '0.0'}`
                     : 'Live Scorecard'
                 },
                 {
-                  category: match?.inningsSummaries?.[0] ? 'Innings Summary' : 'Results',
+                  category: 'Innings Summary',
+                  img: '/images/highlights/match-action.webp',
+                  alt: 'Archival cricket match action photograph',
+                  badge: 'INNINGS SUMMARY',
+                  badgeColor: 'bg-[#9C27D9] text-white',
+                  title:
+                    match?.inningsSummaries?.[0]?.headline ||
+                    `${sc.battingTeam || metaA.code} ${sc.runs ?? 0}/${sc.wickets ?? 0} (${sc.overs ?? '0.0'} Ov)`,
+                  desc:
+                    match?.inningsSummaries?.[0]?.highlights?.[0] ||
+                    `Current Run Rate: ${Number(sc.runRate ?? 0).toFixed(2)}. ${sc.target ? `Target: ${sc.target}.` : 'First innings in progress.'}`,
+                  footer: `Innings ${match?.innings || 1}  •  CRR ${Number(sc.runRate ?? 0).toFixed(2)}`
+                },
+                {
+                  category: 'Results',
                   isDualFlag: true,
                   badge: 'MATCH RESULT',
                   badgeColor: 'bg-[#EF233C] text-white',
-                  title: match?.lastResult || match?.inningsSummaries?.[0]?.headline || `${metaA.code} vs ${metaB.code} Live`,
-                  footer: `${match?.format || 'T20'} • Simulated`
+                  title: match?.lastResult || `${metaA.code} vs ${metaB.code} — Live Cycle`,
+                  desc: match?.lastResult
+                    ? `Previous simulated T20 cycle result at ${match?.venue || 'Wankhede Stadium, Mumbai'}. New cycles begin automatically.`
+                    : `Continuous simulated T20 match between ${metaA.name} and ${metaB.name} at ${match?.venue || 'Wankhede Stadium, Mumbai'}.`,
+                  footer: `${match?.format || 'T20'}  •  Simulated Match`
                 }
               ];
 
-              const visibleCards =
+              const visibleCards = (
                 highlightFilter === 'All'
-                  ? allCards
-                  : allCards.filter(
-                      (c) =>
-                        c.category === highlightFilter ||
-                        (highlightFilter === 'Innings Summary' && c.isDualFlag) ||
-                        (highlightFilter === 'Results' && c.isDualFlag)
-                    );
+                  ? allCards.slice(0, 3)
+                  : allCards.filter((c) => c.category === highlightFilter)
+              );
 
               return (
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                   {visibleCards.map((card, idx) => (
                     <Link
                       key={`${card.badge}-${idx}`}
                       to="/matches/demo?tab=commentary"
-                      className="group rounded-xl border border-[#DCE4F2] overflow-hidden bg-white hover:border-[#007BFF] shadow-sm transition flex flex-col"
+                      className="group rounded-2xl border border-[#DCE4F2] overflow-hidden bg-[#F8FAFF] hover:border-[#007BFF] shadow-sm transition flex flex-col"
                     >
-                      <div className="relative h-24 overflow-hidden bg-[#111D48]">
+                      <div className="relative h-40 sm:h-44 overflow-hidden bg-[#111D48]">
                         {card.isDualFlag ? (
-                          <div className="w-full h-full relative flex items-center justify-center gap-4">
+                          <div className="w-full h-full relative flex items-center justify-center gap-5">
                             <MediaImage
                               src="/images/stadiums/wankhede-night.webp"
                               alt=""
@@ -1067,7 +1077,7 @@ export function MatchListPage() {
                               className="absolute inset-0 w-full h-full object-cover opacity-35"
                             />
                             <RoundFlag teamName={teamA} />
-                            <span className="relative text-white/60 font-bold text-xs">|</span>
+                            <span className="relative text-white/60 font-bold text-sm">|</span>
                             <RoundFlag teamName={teamB} />
                           </div>
                         ) : (
@@ -1079,20 +1089,30 @@ export function MatchListPage() {
                               height={520}
                               className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                             />
-                            <div className="absolute inset-0 bg-gradient-to-t from-[#111D48]/80 via-transparent to-transparent" />
+                            <div className="absolute inset-0 bg-gradient-to-t from-[#111D48]/85 via-transparent to-transparent" />
                           </>
                         )}
                         <span
-                          className={`absolute bottom-2 left-2.5 px-2 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wider ${card.badgeColor}`}
+                          className={`absolute top-3 left-3 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${card.badgeColor}`}
                         >
                           {card.badge}
                         </span>
+                        <span className="absolute bottom-2.5 right-3 text-[10px] text-white/80">
+                          Archival photo
+                        </span>
                       </div>
-                      <div className="p-2.5 flex-1 flex flex-col justify-between gap-1.5">
-                        <h3 className="font-display font-bold text-xs text-[#111D48] leading-snug line-clamp-2">
-                          {card.title}
-                        </h3>
-                        <p className="text-[10px] text-[#64748B] truncate">{card.footer}</p>
+                      <div className="p-4 flex-1 flex flex-col justify-between gap-2 bg-white">
+                        <div className="space-y-1">
+                          <h3 className="font-display font-bold text-base text-[#111D48] leading-snug line-clamp-2">
+                            {card.title}
+                          </h3>
+                          <p className="text-xs text-[#64748B] leading-relaxed line-clamp-2">
+                            {card.desc}
+                          </p>
+                        </div>
+                        <p className="text-[11px] font-medium text-[#64748B] pt-2 border-t border-[#DCE4F2]/70 truncate">
+                          {card.footer}
+                        </p>
                       </div>
                     </Link>
                   ))}
