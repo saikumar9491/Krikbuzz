@@ -350,8 +350,8 @@ export function MatchListPage() {
       <Navbar wsStatus={wsStatus} replayedCount={replayedCount} alertCount={alertCount} />
 
       <main id="main-content" className="flex-1">
-        {/* 2. HERO (~340px on desktop): Floodlit stadium, India left, Australia right, gold & blue diagonal stripes */}
-        <section className="relative overflow-hidden bg-[#0B1246] text-white min-h-[310px] lg:h-[345px] flex items-center pb-7 lg:pb-8">
+        {/* 2. HERO (~345px on desktop): Floodlit stadium, India left, Australia right */}
+        <section className="relative overflow-hidden bg-[#060D28] text-white min-h-[310px] lg:h-[345px] flex items-center pb-7 lg:pb-8">
           {/* Floodlit Wankhede Stadium background */}
           <div className="pointer-events-none absolute inset-0 overflow-hidden select-none" aria-hidden="true">
             <MediaImage
@@ -360,29 +360,11 @@ export function MatchListPage() {
               width={1400}
               height={1050}
               priority
-              className="w-full h-full object-cover object-center opacity-50"
+              className="w-full h-full object-cover object-center opacity-55"
             />
-            <div className="absolute inset-0 bg-gradient-to-r from-[#101A5C]/85 via-[#0B1246]/60 to-[#101A5C]/85" />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#0B1246] via-transparent to-[#101A5C]/60" />
+            <div className="absolute inset-0 bg-gradient-to-r from-[#060D28]/90 via-[#0B1B52]/65 to-[#060D28]/90" />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#060D28] via-transparent to-[#060D28]/55" />
           </div>
-
-          {/* Gold & Blue Diagonal Stripes */}
-          <div
-            className="pointer-events-none hidden sm:block absolute left-0 bottom-0 w-96 h-full opacity-80"
-            style={{
-              background:
-                'linear-gradient(125deg, transparent 42%, rgba(255,194,26,0.85) 42%, rgba(255,194,26,0.85) 47%, transparent 47%, transparent 50%, rgba(18,104,224,0.65) 50%, rgba(18,104,224,0.65) 58%, transparent 58%)'
-            }}
-            aria-hidden="true"
-          />
-          <div
-            className="pointer-events-none hidden sm:block absolute right-0 bottom-0 w-96 h-full opacity-80"
-            style={{
-              background:
-                'linear-gradient(55deg, transparent 42%, rgba(18,104,224,0.75) 42%, rgba(18,104,224,0.75) 50%, transparent 50%, transparent 53%, rgba(255,194,26,0.8) 53%, rgba(255,194,26,0.8) 57%, transparent 57%)'
-            }}
-            aria-hidden="true"
-          />
 
           <div className="relative max-w-[1440px] w-full h-full mx-auto px-4 sm:px-6 flex items-center justify-center">
             {/* Left Player (India - Virat Kohli) */}
@@ -442,37 +424,35 @@ export function MatchListPage() {
                 </div>
               </div>
 
-              <div className="font-display font-extrabold italic text-5xl sm:text-7xl tracking-tight leading-none drop-shadow-md">
+              <div className="font-display font-extrabold italic text-5xl sm:text-[78px] tracking-tight leading-[0.95] drop-shadow-[0_4px_12px_rgba(0,0,0,0.6)]">
                 <span className="text-white">IND</span>{' '}
-                <span className="text-[#FFC21A] mx-1">vs</span>{' '}
+                <span className="text-[#FFD600] mx-1">VS</span>{' '}
                 <span className="text-white">AUS</span>
               </div>
 
-              <h1 className="font-display text-2xl sm:text-[34px] font-bold tracking-tight text-white leading-tight drop-shadow">
+              <h1 className="font-display italic text-2xl sm:text-[32px] font-bold tracking-tight text-white leading-tight drop-shadow">
                 Every Ball. Every Moment.
               </h1>
 
-              <p className="text-xs sm:text-sm text-slate-200 max-w-md mx-auto leading-snug">
-                Experience cricket live with real-time updates, predictions and AI insights.
+              <p className="text-xs sm:text-[15px] font-medium text-white/95 max-w-lg mx-auto leading-snug drop-shadow-sm">
+                Experience cricket live with realtime updates, predictions and AI insights.
               </p>
 
               <div className="flex flex-wrap items-center justify-center gap-3 pt-1.5">
                 <Link
                   to="/matches/demo"
-                  style={{ background: 'linear-gradient(135deg, #FFD600, #FF9800)' }}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full hover:brightness-105 text-[#111D48] font-display font-bold text-base shadow-lg transition"
+                  style={{ background: 'linear-gradient(180deg, #FFD600 0%, #FFB800 100%)' }}
+                  className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full hover:brightness-105 text-[#111D48] font-display font-bold text-base shadow-lg transition"
                 >
-                  <span className="w-5 h-5 rounded-full bg-slate-950 text-[#FFC21A] inline-flex items-center justify-center">
-                    <Play className="w-2.5 h-2.5 fill-current ml-0.5" aria-hidden="true" />
-                  </span>
+                  <Play className="w-4 h-4 fill-current text-[#111D48]" aria-hidden="true" />
                   <span className="sm:hidden">Watch Live</span>
                   <span className="hidden sm:inline">Watch Live Match</span>
                 </Link>
                 <Link
                   to="/matches/demo?tab=predictions"
-                  className="hidden sm:inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#1C124D]/85 hover:bg-[#2B1B74] border border-purple-300/45 text-white font-display font-semibold text-base backdrop-blur-sm transition"
+                  className="hidden sm:inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-[#0B1437]/85 hover:bg-[#16245C] border border-white/45 text-white font-display font-semibold text-base backdrop-blur-sm transition"
                 >
-                  <BarChart3 className="w-4 h-4 text-[#FFC21A]" aria-hidden="true" />
+                  <BarChart3 className="w-4 h-4 text-white" aria-hidden="true" />
                   Predict &amp; Compete
                 </Link>
               </div>
