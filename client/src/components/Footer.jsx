@@ -50,7 +50,7 @@ export function Footer() {
         aria-hidden="true"
       />
 
-      <div className="relative max-w-[1440px] mx-auto px-4 sm:px-6 pt-6 pb-4">
+      <div className="relative w-full mx-auto px-3 sm:px-5 pt-6 pb-4">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-6 items-start">
           {/* Logo */}
           <div className="lg:col-span-2">

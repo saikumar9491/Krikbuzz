@@ -382,7 +382,7 @@ export function MatchListPage() {
           </div>
         </section>
 
-        <div className="relative z-10 max-w-[1440px] mx-auto px-2.5 sm:px-4 -mt-7 pb-6 space-y-3">
+        <div className="relative z-10 w-full mx-auto px-3 sm:px-5 -mt-7 pb-6 space-y-3">
           {/* 3. WIDE SCORE CARD + WANKHEDE STADIUM PHOTO CARD (inside unified white shell) */}
           <section
             id="live-matches"

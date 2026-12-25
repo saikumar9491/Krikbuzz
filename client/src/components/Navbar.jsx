@@ -58,7 +58,7 @@ export function Navbar({
         Skip to main content
       </a>
 
-      <div className="max-w-[1440px] mx-auto px-3 sm:px-6 h-14 flex items-center justify-between gap-3">
+      <div className="w-full mx-auto px-3 sm:px-5 h-14 flex items-center justify-between gap-3">
         {/* Brand + Connection status */}
         <div className="flex items-center gap-3 min-w-0">
           <Link to="/" className="flex items-center gap-2 shrink-0 group">
