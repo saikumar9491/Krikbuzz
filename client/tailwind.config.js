@@ -5,51 +5,51 @@ export default {
     extend: {
       colors: {
         arena: {
-          950: '#F1F5F9',
-          900: '#F8FAFC',
+          950: '#F1F5FF',
+          900: '#F8FAFF',
           850: '#FFFFFF',
-          800: '#F1F5F9',
-          750: '#E2E8F0',
-          700: '#E2E8F0',
+          800: '#F1F5FF',
+          750: '#DCE4F2',
+          700: '#DCE4F2',
           600: '#CBD5E1'
         },
         brand: {
-          DEFAULT: '#047857',
-          400: '#059669',
-          500: '#047857',
-          600: '#065F46',
-          700: '#064E3B'
+          DEFAULT: '#007BFF',
+          400: '#009DFF',
+          500: '#007BFF',
+          600: '#0047D9',
+          700: '#111D48'
         },
         gold: {
-          DEFAULT: '#D97706',
-          300: '#B45309',
-          400: '#D97706',
-          500: '#F59E0B',
-          600: '#B45309'
+          DEFAULT: '#FFB800',
+          300: '#FFD600',
+          400: '#FFB800',
+          500: '#FFB800',
+          600: '#E59400'
         },
-        ivory: '#0F172A',
+        ivory: '#111D48',
         wicket: {
-          DEFAULT: '#DC2626',
-          400: '#EF4444',
-          500: '#DC2626',
-          600: '#B91C1C'
+          DEFAULT: '#EF233C',
+          400: '#EF233C',
+          500: '#EF233C',
+          600: '#D90429'
         },
         boundary: {
-          DEFAULT: '#2563EB',
-          300: '#1D4ED8',
-          400: '#2563EB',
-          500: '#2563EB',
-          600: '#1D4ED8'
+          DEFAULT: '#007BFF',
+          300: '#009DFF',
+          400: '#007BFF',
+          500: '#007BFF',
+          600: '#0047D9'
         },
         extra: {
-          DEFAULT: '#0891B2',
-          400: '#0891B2',
-          500: '#0E7490'
+          DEFAULT: '#B517E8',
+          400: '#B517E8',
+          500: '#6517C9'
         }
       },
       fontFamily: {
-        display: ['"Barlow Condensed"', 'Poppins', 'system-ui', 'sans-serif'],
-        sans: ['Poppins', 'system-ui', '-apple-system', 'Segoe UI', 'sans-serif'],
+        display: ['"Barlow Condensed"', 'Inter', 'system-ui', 'sans-serif'],
+        sans: ['Inter', 'system-ui', '-apple-system', 'Segoe UI', 'sans-serif'],
         mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace']
       },
       boxShadow: {

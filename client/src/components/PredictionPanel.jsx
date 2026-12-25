@@ -57,36 +57,39 @@ export function PredictionPanel({ matchId, match, myPredictions = [], onPredicti
   return (
     <section
       aria-label="Over predictions"
-      className="rounded-xl border border-arena-700 bg-arena-850 p-4 shadow-surface"
+      className="rounded-xl border border-[#DCE4F2] bg-white shadow-surface overflow-hidden"
     >
-      <div className="flex items-start justify-between gap-2 mb-3">
+      <div
+        className="px-4 py-3 text-white flex items-start justify-between gap-2"
+        style={{ background: 'linear-gradient(135deg, #009DFF, #0047D9)' }}
+      >
         <div className="flex items-center gap-2.5">
           <MediaImage
             src="/images/trophies/cricket-trophy.webp"
             alt="Cricket World Cup Trophy"
             width={800}
             height={600}
-            className="w-11 h-8 rounded-lg object-cover border border-gold/35 shrink-0"
+            className="w-11 h-8 rounded-lg object-cover border border-[#FFD600]/60 shrink-0"
           />
           <div>
-            <h2 className="text-sm font-display font-bold text-ivory flex items-center gap-1.5">
-              <Trophy className="w-4 h-4 text-gold" aria-hidden="true" />
+            <h2 className="text-sm font-display font-bold text-white flex items-center gap-1.5">
+              <Trophy className="w-4 h-4 text-[#FFD600]" aria-hidden="true" />
               Predict the Next Over
             </h2>
-            <p className="text-[11px] text-slate-400 mt-0.5">
+            <p className="text-[11px] text-blue-100 mt-0.5">
               Free-to-play points •{' '}
-              <span className="text-brand-400 font-semibold">+10 exact</span> •{' '}
-              <span className="text-boundary-300 font-semibold">+3 adjacent</span>
+              <span className="text-[#FFD600] font-semibold">+10 exact</span> •{' '}
+              <span className="text-white font-semibold">+3 adjacent</span>
             </p>
           </div>
         </div>
         <div className="flex flex-col items-end gap-1 shrink-0">
-          <span className="px-2 py-0.5 rounded-md bg-arena-800 border border-arena-700 text-[10px] font-mono tabular-nums text-ivory font-semibold">
+          <span className="px-2 py-0.5 rounded-md bg-white/15 border border-white/25 text-[10px] font-mono tabular-nums text-white font-semibold">
             Inn {window.innings} • Ov {targetOver}
           </span>
           <span
             className={`inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider ${
-              allOversStarted ? 'text-slate-400' : 'text-brand-400'
+              allOversStarted ? 'text-blue-200' : 'text-[#FFD600]'
             }`}
           >
             {allOversStarted ? (
@@ -95,13 +98,15 @@ export function PredictionPanel({ matchId, match, myPredictions = [], onPredicti
               </>
             ) : (
               <>
-                <span className="w-1.5 h-1.5 rounded-full bg-brand animate-pulse" aria-hidden="true" />
+                <span className="w-1.5 h-1.5 rounded-full bg-[#FFD600] animate-pulse" aria-hidden="true" />
                 Open
               </>
             )}
           </span>
         </div>
       </div>
+
+      <div className="p-4">
 
       {!user ? (
         <div className="rounded-xl border border-dashed border-arena-700 bg-arena-900/60 p-4 text-center space-y-2.5">
@@ -224,6 +229,7 @@ export function PredictionPanel({ matchId, match, myPredictions = [], onPredicti
           </ul>
         </div>
       ) : null}
+      </div>
     </section>
   );
 }

@@ -31,32 +31,36 @@ const SHORTCUT_TILES = [
     subtitle: 'Next Over',
     to: '/matches/demo?tab=predictions',
     icon: Trophy,
-    bg: '#1268E0',
-    iconColor: '#1268E0'
+    gradient: 'linear-gradient(135deg, #009DFF, #0047D9)',
+    iconColor: '#007BFF',
+    desktopIconClass: 'text-[#FFD600]'
   },
   {
     title: 'Leaderboard',
     subtitle: 'Top Fans',
-    to: '/#top-predictors',
+    to: '/matches/demo?tab=leaderboard',
     icon: BarChart3,
-    bg: '#8B2FD0',
-    iconColor: '#8B2FD0'
+    gradient: 'linear-gradient(135deg, #FF9800, #F4511E)',
+    iconColor: '#FF9800',
+    desktopIconClass: 'text-white'
   },
   {
     title: 'AI Insights',
     subtitle: 'Match Analysis',
     to: '/matches/demo?tab=ai',
     icon: Sparkles,
-    bg: '#048F87',
-    iconColor: '#048F87'
+    gradient: 'linear-gradient(135deg, #B517E8, #6517C9)',
+    iconColor: '#9C27D9',
+    desktopIconClass: 'text-white'
   },
   {
     title: 'Fan Chat',
     subtitle: 'Join the Discussion',
     to: '/matches/demo?tab=chat',
     icon: MessageSquare,
-    bg: '#E0247F',
-    iconColor: '#E0247F'
+    gradient: 'linear-gradient(135deg, #FF329B, #E60073)',
+    iconColor: '#E60073',
+    desktopIconClass: 'text-white'
   }
 ];
 
@@ -307,7 +311,7 @@ export function MatchListPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#EEF0FA] text-slate-900 flex flex-col overflow-x-hidden">
+    <div className="min-h-screen bg-[#F1F5FF] text-[#111D48] flex flex-col overflow-x-hidden">
       <Navbar wsStatus={wsStatus} replayedCount={replayedCount} alertCount={alertCount} />
 
       <main id="main-content" className="flex-1">
@@ -423,7 +427,8 @@ export function MatchListPage() {
               <div className="flex flex-wrap items-center justify-center gap-3 pt-1.5">
                 <Link
                   to="/matches/demo"
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-gradient-to-r from-[#FFAE00] to-[#FFC82C] hover:brightness-105 text-slate-950 font-display font-bold text-base shadow-lg transition"
+                  style={{ background: 'linear-gradient(135deg, #FFD600, #FF9800)' }}
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full hover:brightness-105 text-[#111D48] font-display font-bold text-base shadow-lg transition"
                 >
                   <span className="w-5 h-5 rounded-full bg-slate-950 text-[#FFC21A] inline-flex items-center justify-center">
                     <Play className="w-2.5 h-2.5 fill-current ml-0.5" aria-hidden="true" />
@@ -618,11 +623,11 @@ export function MatchListPage() {
                 <Link
                   key={tile.title}
                   to={tile.to}
-                  style={{ backgroundColor: tile.bg }}
+                  style={{ background: tile.gradient }}
                   className="rounded-[14px] text-white px-5 py-3.5 shadow-surface hover:brightness-110 transition flex items-center justify-center gap-3"
                 >
                   <span className="w-10 h-10 rounded-xl bg-white/15 border border-white/25 flex items-center justify-center shrink-0">
-                    <Icon className="w-5 h-5 text-white" aria-hidden="true" />
+                    <Icon className={`w-5 h-5 ${tile.desktopIconClass}`} aria-hidden="true" />
                   </span>
                   <div className="min-w-0">
                     <h2 className="font-display font-bold text-lg leading-tight">{tile.title}</h2>
@@ -852,6 +857,93 @@ export function MatchListPage() {
                   ))}
                 </div>
               </div>
+            </div>
+          </section>
+
+          {/* 6. LATEST MATCH HIGHLIGHTS (Real stored events & archival photos) */}
+          <section className="rounded-[14px] bg-white border border-[#DCE4F2] shadow-surface overflow-hidden">
+            <div className="px-4 py-3 bg-[#111D48] text-white flex items-center justify-between gap-2">
+              <h2 className="font-display font-bold text-base flex items-center gap-2">
+                <Sparkles className="w-4 h-4 text-[#FFB800]" aria-hidden="true" />
+                Latest Highlights
+              </h2>
+              <Link
+                to="/matches/demo?tab=commentary"
+                className="text-xs font-medium text-slate-200 hover:text-white inline-flex items-center gap-1"
+              >
+                Full Timeline <ArrowRight className="w-3 h-3" aria-hidden="true" />
+              </Link>
+            </div>
+
+            <div className="p-4 grid grid-cols-1 md:grid-cols-3 gap-4">
+              {[
+                {
+                  img: '/images/highlights/batting-action.webp',
+                  alt: 'Archival cricket batting action photograph',
+                  badge: 'Top Scorer',
+                  badgeColor: 'bg-[#007BFF] text-white',
+                  title: topScorer
+                    ? `${topScorer.name}: ${topScorer.runs} (${topScorer.balls})`
+                    : 'Batting Watch',
+                  desc: topScorer
+                    ? `${topScorer.fours} fours & ${topScorer.sixes} sixes in current innings.`
+                    : 'Live batting highlights update as deliveries arrive.'
+                },
+                {
+                  img: '/images/highlights/bowling-action.webp',
+                  alt: 'Archival cricket bowling action photograph',
+                  badge: 'Key Bowler',
+                  badgeColor: 'bg-[#EF233C] text-white',
+                  title: topBowler
+                    ? `${topBowler.name}: ${topBowler.wickets}/${topBowler.runsConceded}`
+                    : 'Bowling Attack',
+                  desc: topBowler
+                    ? `${topBowler.overs} overs bowled at economy ${Number(topBowler.economy ?? 0).toFixed(2)}.`
+                    : 'Wicket breakthroughs appear here in real time.'
+                },
+                {
+                  img: '/images/highlights/celebration.webp',
+                  alt: 'Archival cricket celebration photograph',
+                  badge: 'Innings & Result',
+                  badgeColor: 'bg-[#FFB800] text-[#111D48]',
+                  title:
+                    match?.inningsSummaries?.[0]?.headline ||
+                    match?.lastResult ||
+                    `Innings ${match?.innings || 1} Live`,
+                  desc:
+                    match?.inningsSummaries?.[0]?.bullets?.[0] ||
+                    `Current score: ${sc.runs ?? 0}/${sc.wickets ?? 0} (${sc.overs ?? '0.0'} Ov).`
+                }
+              ].map((card) => (
+                <Link
+                  key={card.badge}
+                  to="/matches/demo"
+                  className="group rounded-xl border border-[#DCE4F2] overflow-hidden bg-[#F8FAFF] hover:border-[#007BFF] transition flex flex-col"
+                >
+                  <div className="relative h-32 overflow-hidden">
+                    <MediaImage
+                      src={card.img}
+                      alt={card.alt}
+                      width={800}
+                      height={520}
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#111D48]/85 via-transparent to-transparent" />
+                    <span className={`absolute top-2.5 left-2.5 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${card.badgeColor}`}>
+                      {card.badge}
+                    </span>
+                    <span className="absolute bottom-2 right-2.5 text-[9px] text-white/80">
+                      Archival photo
+                    </span>
+                  </div>
+                  <div className="p-3">
+                    <h3 className="font-display font-bold text-sm text-[#111D48] truncate">
+                      {card.title}
+                    </h3>
+                    <p className="text-[11px] text-[#64748B] mt-0.5 line-clamp-2">{card.desc}</p>
+                  </div>
+                </Link>
+              ))}
             </div>
           </section>
         </div>

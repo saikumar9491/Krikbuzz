@@ -74,27 +74,30 @@ export function AskAIPanel({ matchId }) {
   return (
     <section
       aria-label="Ask the match AI analyst"
-      className="rounded-xl border border-arena-700 bg-gradient-to-b from-arena-850 to-arena-900 p-4 shadow-surface"
+      className="rounded-xl border border-[#DCE4F2] bg-white p-4 shadow-surface"
     >
-      <div className="relative rounded-xl overflow-hidden border border-arena-700/80 mb-3">
+      <div className="relative rounded-xl overflow-hidden border border-purple-200 mb-3">
         <MediaImage
           src="/images/stadiums/wankhede-panorama.webp"
           alt="Wankhede Stadium matchday overview"
           width={1280}
           height={960}
-          className="w-full h-24 object-cover opacity-50"
+          className="w-full h-24 object-cover opacity-35"
         />
-        <div className="absolute inset-0 bg-gradient-to-r from-[#064E3B]/95 via-[#0F172A]/80 to-[#0F172A]/40 flex items-center px-3.5">
+        <div
+          className="absolute inset-0 flex items-center px-3.5"
+          style={{ background: 'linear-gradient(135deg, rgba(181,23,232,0.92), rgba(101,23,201,0.88))' }}
+        >
           <div className="flex items-center gap-2.5">
             <span className="w-8 h-8 rounded-lg bg-white/15 border border-white/25 flex items-center justify-center shrink-0">
-              <Sparkles className="w-4 h-4 text-emerald-300" aria-hidden="true" />
+              <Sparkles className="w-4 h-4 text-[#FFD600]" aria-hidden="true" />
             </span>
             <div>
               <h2 className="text-sm font-display font-bold text-white leading-tight">
                 Your Cricket AI Analyst
               </h2>
-              <p className="text-[10px] text-emerald-100 flex items-center gap-1 mt-0.5">
-                <ShieldCheck className="w-3 h-3 text-emerald-300" aria-hidden="true" />
+              <p className="text-[10px] text-purple-100 flex items-center gap-1 mt-0.5">
+                <ShieldCheck className="w-3 h-3 text-[#FFD600]" aria-hidden="true" />
                 Based on verified match data
               </p>
             </div>
@@ -155,7 +158,8 @@ export function AskAIPanel({ matchId }) {
           type="submit"
           disabled={loading || !question.trim()}
           aria-label="Submit question"
-          className="px-3.5 py-2 rounded-xl bg-boundary text-white hover:bg-blue-700 disabled:opacity-40 transition shrink-0"
+          style={{ background: 'linear-gradient(135deg, #B517E8, #6517C9)' }}
+          className="px-3.5 py-2 rounded-xl text-white hover:brightness-110 disabled:opacity-40 transition shrink-0"
         >
           <Send className="w-4 h-4" aria-hidden="true" />
         </button>

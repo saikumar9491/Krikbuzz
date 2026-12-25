@@ -47,7 +47,9 @@ export function Navbar({
   return (
     <header
       className="sticky top-0 z-40 text-white shadow-md"
-      style={{ background: 'linear-gradient(90deg, #FF7A00 0%, #EE2A6B 52%, #7B16C9 100%)' }}
+      style={{
+        background: 'linear-gradient(105deg, #FF9800 0%, #FF5722 25%, #F72585 60%, #9C27D9 100%)'
+      }}
     >
       <a
         href="#main-content"
@@ -70,7 +72,7 @@ export function Navbar({
               ) : null}
             </div>
             <span className="font-display font-bold tracking-tight text-xl sm:text-2xl text-white whitespace-nowrap">
-              Krikbuzz <span className="text-[#FFC21A]">Live</span>
+              Krikbuzz <span className="text-[#FFD600]">Live</span>
             </span>
           </Link>
 
@@ -97,7 +99,7 @@ export function Navbar({
                 {Icon ? <Icon className="w-3.5 h-3.5" aria-hidden="true" /> : null}
                 {item.label}
                 {active ? (
-                  <span className="absolute inset-x-3 bottom-0.5 h-[2.5px] rounded-full bg-[#FFC21A]" />
+                  <span className="absolute inset-x-3 bottom-0.5 h-[2.5px] rounded-full bg-[#FFD600]" />
                 ) : null}
               </Link>
             );
@@ -229,7 +231,7 @@ export function Navbar({
               {location.pathname !== '/signup' ? (
                 <Link
                   to="/signup"
-                  className="px-4 py-1.5 rounded-full text-xs font-bold bg-[#FFC21A] text-slate-950 hover:bg-amber-300 shadow-sm transition whitespace-nowrap"
+                  className="px-4 py-1.5 rounded-full text-xs font-bold bg-[#FFD600] text-[#111D48] hover:bg-amber-300 shadow-sm transition whitespace-nowrap"
                 >
                   Sign Up
                 </Link>

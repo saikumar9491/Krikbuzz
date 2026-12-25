@@ -5,6 +5,7 @@ import {
   BarChart3,
   LayoutGrid,
   ListChecks,
+  Medal,
   MessageSquare,
   Radio,
   RefreshCw,
@@ -36,6 +37,7 @@ const TABS = [
   { id: 'commentary', label: 'Commentary', icon: Radio },
   { id: 'scorecard', label: 'Scorecard', icon: ListChecks },
   { id: 'predictions', label: 'Predictions', icon: Trophy },
+  { id: 'leaderboard', label: 'Leaderboard', icon: Medal },
   { id: 'chat', label: 'Fan Chat', icon: MessageSquare },
   { id: 'ai', label: 'AI Insights', icon: Sparkles }
 ];
@@ -702,6 +704,18 @@ export function MatchCentre() {
                     </span>
                   </div>
                 </div>
+              </div>
+            ) : null}
+
+            {/* TAB 4B: LEADERBOARD */}
+            {activeTab === 'leaderboard' ? (
+              <div className="max-w-4xl animate-fade-in">
+                <LeaderboardPanel
+                  entries={leaderboard}
+                  maxEntries={20}
+                  title="Championship Leaderboard"
+                  showPodium
+                />
               </div>
             ) : null}
 

@@ -18,26 +18,31 @@ export function LeaderboardPanel({
   return (
     <section
       aria-label="Prediction leaderboard"
-      className="rounded-xl border border-arena-700 bg-arena-850 p-4 shadow-surface"
+      className="rounded-xl border border-[#DCE4F2] bg-white shadow-surface overflow-hidden"
     >
-      <div className="flex items-center justify-between gap-2 mb-3">
+      <div
+        className="px-4 py-3 text-white flex items-center justify-between gap-2"
+        style={{ background: 'linear-gradient(135deg, #FF9800, #F4511E)' }}
+      >
         <div className="flex items-center gap-2">
           <MediaImage
             src="/images/trophies/cricket-trophy.webp"
             alt="Cricket Championship Trophy"
             width={800}
             height={600}
-            className="w-8 h-6 rounded-md object-cover border border-gold/30 shrink-0"
+            className="w-8 h-6 rounded-md object-cover border border-white/40 shrink-0"
           />
-          <h2 className="text-sm font-display font-bold text-ivory flex items-center gap-1.5">
-            <Medal className="w-4 h-4 text-gold" aria-hidden="true" />
+          <h2 className="text-sm font-display font-bold text-white flex items-center gap-1.5">
+            <Medal className="w-4 h-4 text-white" aria-hidden="true" />
             {title}
           </h2>
         </div>
-        <span className="text-[11px] font-mono text-slate-400">
+        <span className="text-[11px] font-mono text-white/90">
           {entries.length} {entries.length === 1 ? 'fan' : 'fans'}
         </span>
       </div>
+
+      <div className="p-4">
 
       {loading ? (
         <div className="space-y-2" aria-busy="true">
@@ -159,6 +164,7 @@ export function LeaderboardPanel({
           </ol>
         </div>
       )}
+      </div>
     </section>
   );
 }

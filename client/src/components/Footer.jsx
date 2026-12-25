@@ -31,12 +31,12 @@ export function Footer() {
   const activeTopic = modalKey ? INFO_TOPICS[modalKey] : null;
 
   return (
-    <footer className="relative overflow-hidden bg-[#0B1246] text-white mt-12 pb-20 md:pb-6 border-t border-[#1C2875]">
+    <footer className="relative overflow-hidden bg-[#111D48] text-white mt-12 pb-20 md:pb-6 border-t border-[#1C2875]">
       {/* Small orange-purple corner stripe */}
       <div
         className="pointer-events-none absolute right-0 bottom-0 w-36 h-12 opacity-90"
         style={{
-          background: 'linear-gradient(135deg, transparent 42%, #FF7A00 42%, #EE2A6B 72%, #7B16C9 100%)'
+          background: 'linear-gradient(135deg, transparent 42%, #FF9800 42%, #F72585 72%, #9C27D9 100%)'
         }}
         aria-hidden="true"
       />
@@ -46,7 +46,7 @@ export function Footer() {
           <Link to="/" className="flex items-center gap-2.5 shrink-0">
             <KrikbuzzLogo className="w-8 h-8" />
             <span className="font-display font-bold text-lg text-white">
-              Krikbuzz <span className="text-[#FFC21A]">Live</span>
+              Krikbuzz <span className="text-[#FFD600]">Live</span>
             </span>
           </Link>
 

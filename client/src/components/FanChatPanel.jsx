@@ -56,18 +56,23 @@ export function FanChatPanel({ matchId, messages = [], loading = false }) {
   return (
     <section
       aria-label="Live fan chat"
-      className="rounded-xl border border-arena-700 bg-arena-850 p-4 shadow-surface flex flex-col"
+      className="rounded-xl border border-[#DCE4F2] bg-white shadow-surface flex flex-col overflow-hidden"
     >
-      <div className="flex items-center justify-between gap-2 pb-3 border-b border-arena-700/70">
-        <h2 className="text-sm font-display font-bold text-ivory flex items-center gap-1.5">
-          <MessageSquare className="w-4 h-4 text-boundary" aria-hidden="true" />
+      <div
+        className="px-4 py-3 text-white flex items-center justify-between gap-2"
+        style={{ background: 'linear-gradient(135deg, #FF329B, #E60073)' }}
+      >
+        <h2 className="text-sm font-display font-bold text-white flex items-center gap-1.5">
+          <MessageSquare className="w-4 h-4 text-white" aria-hidden="true" />
           Fan Chat
         </h2>
-        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-[10px] font-semibold text-emerald-700">
+        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white/15 border border-white/25 text-[10px] font-semibold text-white">
           <ShieldCheck className="w-3 h-3" aria-hidden="true" />
           Moderated
         </span>
       </div>
+
+      <div className="p-4 flex flex-col">
 
       {/* Scrollable internal feed */}
       <div ref={feedRef} className="my-3 space-y-2.5 h-64 overflow-y-auto scrollbar-thin pr-1">
@@ -151,7 +156,8 @@ export function FanChatPanel({ matchId, messages = [], loading = false }) {
               type="submit"
               disabled={sending || !text.trim()}
               aria-label="Send chat message"
-              className="px-3.5 py-2 rounded-xl bg-brand text-white hover:bg-brand-600 disabled:opacity-40 transition shrink-0"
+              style={{ background: 'linear-gradient(135deg, #FF329B, #E60073)' }}
+              className="px-3.5 py-2 rounded-xl text-white hover:brightness-110 disabled:opacity-40 transition shrink-0"
             >
               <Send className="w-4 h-4" aria-hidden="true" />
             </button>
@@ -169,6 +175,7 @@ export function FanChatPanel({ matchId, messages = [], loading = false }) {
           to join the live fan chat.
         </p>
       )}
+      </div>
     </section>
   );
 }
