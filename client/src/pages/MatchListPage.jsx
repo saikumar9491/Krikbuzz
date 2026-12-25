@@ -520,79 +520,82 @@ export function MatchListPage() {
                   </div>
 
                   {/* 3-column body: IND | AUS | Format/Venue/Connection */}
-                  <div className="px-4 py-3 sm:px-5 grid grid-cols-1 sm:grid-cols-12 gap-4 items-center">
-                    {/* Team A (India) */}
-                    <div className="sm:col-span-4 flex items-center gap-3">
-                      <RoundFlag teamName={teamA} />
-                      <div>
-                        <p className="font-display font-bold text-base text-[#111D48] leading-none">
-                          {metaA.code}
-                        </p>
-                        {battingA ? (
-                          <div className="flex items-baseline gap-1.5 flex-wrap mt-0.5">
-                            <span className="font-display text-4xl font-extrabold tabular-nums text-[#111D48] leading-none">
-                              {sc.runs ?? 0}/{sc.wickets ?? 0}
-                            </span>
-                            <span className="text-xs font-semibold text-[#64748B] tabular-nums">
-                              ({sc.overs ?? '0.0'} Ov)
-                            </span>
-                          </div>
-                        ) : innA ? (
-                          <div className="flex items-baseline gap-1.5 flex-wrap mt-0.5">
-                            <span className="font-display text-3xl font-bold tabular-nums text-[#111D48] leading-none">
-                              {innA.runs}/{innA.wickets}
-                            </span>
-                            <span className="text-xs text-[#64748B] tabular-nums">
-                              ({innA.overs} Ov)
-                            </span>
-                          </div>
-                        ) : (
-                          <span className="text-sm font-semibold text-[#64748B]">Yet to bat</span>
-                        )}
-                        {battingA ? (
-                          <p className="text-[11px] font-medium text-[#64748B] mt-0.5 tabular-nums">
-                            CRR: <strong className="text-[#111D48]">{Number(sc.runRate ?? 0).toFixed(2)}</strong>
+                  <div className="px-4 py-3 sm:px-5 grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
+                    {/* Team A (India) + Team B (Australia) */}
+                    <div className="sm:col-span-8 grid grid-cols-1 sm:grid-cols-2 gap-4 items-center">
+                      {/* Team A (India) */}
+                      <div className="flex items-center gap-3">
+                        <RoundFlag teamName={teamA} />
+                        <div>
+                          <p className="font-display font-bold text-base text-[#111D48] leading-none">
+                            {metaA.code}
                           </p>
-                        ) : null}
+                          {battingA ? (
+                            <div className="flex items-baseline gap-1.5 flex-wrap mt-0.5">
+                              <span className="font-display text-4xl font-extrabold tabular-nums text-[#111D48] leading-none">
+                                {sc.runs ?? 0}/{sc.wickets ?? 0}
+                              </span>
+                              <span className="text-xs font-semibold text-[#64748B] tabular-nums">
+                                ({sc.overs ?? '0.0'} Ov)
+                              </span>
+                            </div>
+                          ) : innA ? (
+                            <div className="flex items-baseline gap-1.5 flex-wrap mt-0.5">
+                              <span className="font-display text-3xl font-bold tabular-nums text-[#111D48] leading-none">
+                                {innA.runs}/{innA.wickets}
+                              </span>
+                              <span className="text-xs text-[#64748B] tabular-nums">
+                                ({innA.overs} Ov)
+                              </span>
+                            </div>
+                          ) : (
+                            <span className="text-sm font-semibold text-[#64748B]">Yet to bat</span>
+                          )}
+                          {battingA ? (
+                            <p className="text-[11px] font-medium text-[#64748B] mt-0.5 tabular-nums">
+                              CRR: <strong className="text-[#111D48]">{Number(sc.runRate ?? 0).toFixed(2)}</strong>
+                            </p>
+                          ) : null}
+                        </div>
                       </div>
-                    </div>
 
-                    {/* Team B (Australia) */}
-                    <div className="sm:col-span-4 flex items-center justify-between sm:justify-end gap-3">
-                      <div className="sm:text-right">
-                        <p className="font-display font-bold text-base text-[#111D48] leading-none">
-                          {metaB.code}
-                        </p>
-                        {battingB ? (
-                          <div className="flex items-baseline sm:justify-end gap-1.5 flex-wrap mt-0.5">
-                            <span className="font-display text-4xl font-extrabold tabular-nums text-[#111D48] leading-none">
-                              {sc.runs ?? 0}/{sc.wickets ?? 0}
-                            </span>
-                            <span className="text-xs font-semibold text-[#64748B] tabular-nums">
-                              ({sc.overs ?? '0.0'} Ov)
-                            </span>
-                          </div>
-                        ) : innB ? (
-                          <div className="flex items-baseline sm:justify-end gap-1.5 flex-wrap mt-0.5">
-                            <span className="font-display text-3xl font-bold tabular-nums text-[#111D48] leading-none">
-                              {innB.runs}/{innB.wickets}
-                            </span>
-                            <span className="text-xs text-[#64748B] tabular-nums">
-                              ({innB.overs} Ov)
-                            </span>
-                          </div>
-                        ) : (
-                          <span className="text-base font-bold text-[#111D48] mt-1 block">
-                            Yet to bat
-                          </span>
-                        )}
-                        {battingB ? (
-                          <p className="text-[11px] font-medium text-[#64748B] mt-0.5 tabular-nums">
-                            CRR: <strong className="text-[#111D48]">{Number(sc.runRate ?? 0).toFixed(2)}</strong>
+                      {/* Team B (Australia) */}
+                      <div className="flex items-center justify-between sm:justify-end gap-3 sm:pr-3">
+                        <div className="sm:text-right">
+                          <p className="font-display font-bold text-base text-[#111D48] leading-none">
+                            {metaB.code}
                           </p>
-                        ) : null}
+                          {battingB ? (
+                            <div className="flex items-baseline sm:justify-end gap-1.5 flex-wrap mt-0.5">
+                              <span className="font-display text-4xl font-extrabold tabular-nums text-[#111D48] leading-none">
+                                {sc.runs ?? 0}/{sc.wickets ?? 0}
+                              </span>
+                              <span className="text-xs font-semibold text-[#64748B] tabular-nums">
+                                ({sc.overs ?? '0.0'} Ov)
+                              </span>
+                            </div>
+                          ) : innB ? (
+                            <div className="flex items-baseline sm:justify-end gap-1.5 flex-wrap mt-0.5">
+                              <span className="font-display text-3xl font-bold tabular-nums text-[#111D48] leading-none">
+                                {innB.runs}/{innB.wickets}
+                              </span>
+                              <span className="text-xs text-[#64748B] tabular-nums">
+                                ({innB.overs} Ov)
+                              </span>
+                            </div>
+                          ) : (
+                            <span className="text-base font-bold text-[#111D48] mt-1 block">
+                              Yet to bat
+                            </span>
+                          )}
+                          {battingB ? (
+                            <p className="text-[11px] font-medium text-[#64748B] mt-0.5 tabular-nums">
+                              CRR: <strong className="text-[#111D48]">{Number(sc.runRate ?? 0).toFixed(2)}</strong>
+                            </p>
+                          ) : null}
+                        </div>
+                        <RoundFlag teamName={teamB} />
                       </div>
-                      <RoundFlag teamName={teamB} />
                     </div>
 
                     {/* Right Metadata Column (Format, Venue, Connection) */}
@@ -736,7 +739,7 @@ export function MatchListPage() {
                 </Link>
               </div>
 
-              <div className="px-4 py-3 grid grid-cols-1 divide-y divide-[#DCE4F2] flex-1">
+              <div className="px-4 py-2 flex-1 flex flex-col justify-evenly divide-y divide-[#DCE4F2]">
                 {topScorer ? (
                   <div className="py-2.5 flex items-center gap-3.5">
                     <PlayerPortrait name={topScorer.name} team={topScorer.team} size="xl" />
@@ -792,14 +795,14 @@ export function MatchListPage() {
               </div>
             </div>
 
-            {/* Column 2: Predict Next Over! Purple Card with Real Trophy */}
+            {/* Column 2: Predict Next Over! Purple Card with Trophy */}
             <div className="lg:col-span-4 relative rounded-[14px] overflow-hidden bg-gradient-to-r from-[#101A5C] via-[#25156B] to-[#5B21B6] text-white shadow-surface p-4 sm:p-5 flex flex-col justify-between gap-3">
               <MediaImage
-                src="/images/trophies/cricket-trophy.webp"
-                alt="ICC Cricket World Cup Trophy"
+                src="/images/trophies/cricket-trophy-banner.jpg"
+                alt="Cricket Championship Trophy"
                 width={800}
                 height={600}
-                className="pointer-events-none select-none hidden sm:block absolute -left-2 bottom-0 w-36 h-full object-cover object-center scale-125 opacity-95 [mask-image:radial-gradient(ellipse_65%_80%_at_42%_50%,black_38%,transparent_90%)]"
+                className="pointer-events-none select-none hidden sm:block absolute left-0 bottom-0 w-44 h-full object-cover object-center opacity-95 [mask-image:linear-gradient(to_right,black_62%,transparent_100%)]"
               />
 
               <div className="relative sm:pl-24 text-center space-y-1">
