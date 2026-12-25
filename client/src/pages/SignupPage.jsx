@@ -34,7 +34,7 @@ export function SignupPage() {
       <Navbar />
       <main id="main-content" className="flex-1 grid grid-cols-1 lg:grid-cols-12">
         {/* Left Stadium Brand Showcase (Desktop) */}
-        <section className="hidden lg:flex lg:col-span-6 relative overflow-hidden bg-arena-950 border-r border-arena-700/80 flex-col justify-between p-12">
+        <section className="hidden lg:flex lg:col-span-6 relative overflow-hidden bg-slate-950 text-white border-r border-slate-200 flex-col justify-between p-12">
           <div className="pointer-events-none absolute inset-0 overflow-hidden select-none" aria-hidden="true">
             <MediaImage
               src="/images/highlights/bowling-action.webp"
@@ -42,47 +42,47 @@ export function SignupPage() {
               width={1200}
               height={766}
               priority
-              className="w-full h-full object-cover opacity-35"
+              className="w-full h-full object-cover opacity-40"
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-arena-950 via-arena-950/80 to-arena-950/65" />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#064E3B]/95 via-slate-950/80 to-slate-950/65" />
           </div>
           <div className="relative flex items-center gap-3">
             <KrikbuzzLogo className="w-11 h-11" />
             <div>
-              <span className="font-display font-bold text-2xl text-ivory">
-                Krikbuzz <span className="text-brand">Live</span>
+              <span className="font-display font-bold text-2xl text-white">
+                Krikbuzz <span className="text-emerald-300">Live</span>
               </span>
-              <p className="text-[10px] uppercase tracking-[0.2em] text-slate-400">
+              <p className="text-[10px] uppercase tracking-[0.2em] text-slate-300">
                 Real-Time Cricket Broadcast
               </p>
             </div>
           </div>
 
           <div className="relative space-y-5 max-w-md">
-            <h2 className="font-display text-4xl font-bold text-ivory leading-tight">
+            <h2 className="font-display text-4xl font-bold text-white leading-tight">
               Join the Matchday Crowd.
             </h2>
-            <p className="text-sm text-slate-300 leading-relaxed">
+            <p className="text-sm text-slate-200 leading-relaxed">
               Create your free fan account in seconds to predict every over, chat live with fans,
               and track your ranking across innings.
             </p>
-            <ul className="space-y-2.5 text-xs text-slate-300 pt-2">
+            <ul className="space-y-2.5 text-xs text-slate-200 pt-2">
               <li className="flex items-center gap-2.5">
-                <Trophy className="w-4 h-4 text-gold shrink-0" aria-hidden="true" />
+                <Trophy className="w-4 h-4 text-amber-300 shrink-0" aria-hidden="true" />
                 Compete on the live championship leaderboard
               </li>
               <li className="flex items-center gap-2.5">
-                <MessageSquare className="w-4 h-4 text-boundary shrink-0" aria-hidden="true" />
+                <MessageSquare className="w-4 h-4 text-sky-300 shrink-0" aria-hidden="true" />
                 Participate in AI-moderated fan chat
               </li>
               <li className="flex items-center gap-2.5">
-                <Zap className="w-4 h-4 text-brand shrink-0" aria-hidden="true" />
+                <Zap className="w-4 h-4 text-emerald-300 shrink-0" aria-hidden="true" />
                 Instant server-enforced prediction locking
               </li>
             </ul>
           </div>
 
-          <p className="relative text-[11px] text-slate-500">
+          <p className="relative text-[11px] text-slate-300">
             All public signups receive standard fan accounts • Photo: Trent Bridge via Wikimedia Commons (CC BY 2.0)
           </p>
         </section>
@@ -171,7 +171,7 @@ export function SignupPage() {
               <button
                 type="submit"
                 disabled={submitting}
-                className="w-full py-3 rounded-xl bg-brand text-arena-950 font-display font-bold text-sm hover:bg-brand-400 shadow-accent-glow disabled:opacity-50 transition"
+                className="w-full py-3 rounded-xl bg-brand text-white font-display font-bold text-sm hover:bg-brand-600 shadow-accent-glow disabled:opacity-50 transition"
               >
                 {submitting ? 'Creating account…' : 'Create account'}
               </button>

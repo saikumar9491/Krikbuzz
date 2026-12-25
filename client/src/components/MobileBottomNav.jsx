@@ -26,7 +26,7 @@ export function MobileBottomNav() {
   return (
     <nav
       aria-label="Mobile bottom navigation"
-      className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-arena-950/95 backdrop-blur-md border-t border-arena-700/90 pb-[env(safe-area-inset-bottom)]"
+      className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 pb-[env(safe-area-inset-bottom)] shadow-lg"
     >
       <div className="grid grid-cols-4 h-16">
         {items.map((item) => {
@@ -36,7 +36,7 @@ export function MobileBottomNav() {
               key={item.label}
               to={item.to}
               className={`flex flex-col items-center justify-center gap-1 text-[10px] font-semibold transition ${
-                item.active ? 'text-brand' : 'text-slate-400 hover:text-ivory'
+                item.active ? 'text-brand font-bold' : 'text-slate-500 hover:text-slate-900'
               }`}
             >
               <Icon className="w-5 h-5" aria-hidden="true" />

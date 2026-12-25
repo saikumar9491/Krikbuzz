@@ -4,7 +4,7 @@ import { KrikbuzzLogo } from './CricketAssets.jsx';
 
 export function Footer() {
   return (
-    <footer className="border-t border-arena-700/80 bg-arena-900 mt-16 pb-20 md:pb-8">
+    <footer className="border-t border-slate-200 bg-white mt-16 pb-20 md:pb-8">
       <div className="max-w-[1440px] mx-auto px-4 sm:px-6 py-10">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-8">
           <div className="md:col-span-5 space-y-3">
@@ -14,12 +14,12 @@ export function Footer() {
                 Krikbuzz <span className="text-brand">Live</span>
               </span>
             </Link>
-            <p className="text-xs text-slate-400 leading-relaxed max-w-sm">
+            <p className="text-xs text-slate-600 leading-relaxed max-w-sm">
               A real-time simulated T20 cricket broadcast platform powered by persistent sequence
               numbers, ordered WebSocket replay, moderated community chat, and database-grounded AI
               match insights.
             </p>
-            <span className="inline-block px-2.5 py-1 rounded-md border border-gold/30 bg-gold/10 text-gold-300 text-[10px] font-bold uppercase tracking-wider">
+            <span className="inline-block px-2.5 py-1 rounded-md border border-amber-300 bg-amber-50 text-amber-800 text-[10px] font-bold uppercase tracking-wider">
               Live Simulated Cricket Match
             </span>
           </div>
@@ -28,7 +28,7 @@ export function Footer() {
             <h3 className="text-xs font-display font-bold uppercase tracking-wider text-ivory">
               Match Centre
             </h3>
-            <ul className="space-y-2 text-xs text-slate-400">
+            <ul className="space-y-2 text-xs text-slate-600">
               <li>
                 <Link to="/matches/demo" className="hover:text-brand transition">
                   Live Scoreboard
@@ -56,7 +56,7 @@ export function Footer() {
             <h3 className="text-xs font-display font-bold uppercase tracking-wider text-ivory">
               Community
             </h3>
-            <ul className="space-y-2 text-xs text-slate-400">
+            <ul className="space-y-2 text-xs text-slate-600">
               <li>
                 <Link to="/matches/demo?tab=predictions" className="hover:text-brand transition">
                   Over Predictions
@@ -79,7 +79,7 @@ export function Footer() {
             <h3 className="text-xs font-display font-bold uppercase tracking-wider text-ivory">
               Account
             </h3>
-            <ul className="space-y-2 text-xs text-slate-400">
+            <ul className="space-y-2 text-xs text-slate-600">
               <li>
                 <Link to="/login" className="hover:text-brand transition">
                   Log in

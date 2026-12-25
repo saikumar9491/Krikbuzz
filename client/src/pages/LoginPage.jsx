@@ -33,7 +33,7 @@ export function LoginPage() {
       <Navbar />
       <main id="main-content" className="flex-1 grid grid-cols-1 lg:grid-cols-12">
         {/* Left Stadium Brand Showcase (Desktop) */}
-        <section className="hidden lg:flex lg:col-span-6 relative overflow-hidden bg-arena-950 border-r border-arena-700/80 flex-col justify-between p-12">
+        <section className="hidden lg:flex lg:col-span-6 relative overflow-hidden bg-slate-950 text-white border-r border-slate-200 flex-col justify-between p-12">
           <div className="pointer-events-none absolute inset-0 overflow-hidden select-none" aria-hidden="true">
             <MediaImage
               src="/images/auth/wankhede-auth.webp"
@@ -41,47 +41,47 @@ export function LoginPage() {
               width={630}
               height={420}
               priority
-              className="w-full h-full object-cover opacity-35"
+              className="w-full h-full object-cover opacity-40"
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-arena-950 via-arena-950/80 to-arena-950/65" />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#064E3B]/95 via-slate-950/80 to-slate-950/65" />
           </div>
           <div className="relative flex items-center gap-3">
             <KrikbuzzLogo className="w-11 h-11" />
             <div>
-              <span className="font-display font-bold text-2xl text-ivory">
-                Krikbuzz <span className="text-brand">Live</span>
+              <span className="font-display font-bold text-2xl text-white">
+                Krikbuzz <span className="text-emerald-300">Live</span>
               </span>
-              <p className="text-[10px] uppercase tracking-[0.2em] text-slate-400">
+              <p className="text-[10px] uppercase tracking-[0.2em] text-slate-300">
                 Real-Time Cricket Broadcast
               </p>
             </div>
           </div>
 
           <div className="relative space-y-5 max-w-md">
-            <h2 className="font-display text-4xl font-bold text-ivory leading-tight">
+            <h2 className="font-display text-4xl font-bold text-white leading-tight">
               Welcome Back to the Pavilion.
             </h2>
-            <p className="text-sm text-slate-300 leading-relaxed">
+            <p className="text-sm text-slate-200 leading-relaxed">
               Sign in to lock over predictions, climb the live championship leaderboard, and join
               moderated matchday fan chat.
             </p>
-            <ul className="space-y-2.5 text-xs text-slate-300 pt-2">
+            <ul className="space-y-2.5 text-xs text-slate-200 pt-2">
               <li className="flex items-center gap-2.5">
-                <Radio className="w-4 h-4 text-brand shrink-0" aria-hidden="true" />
+                <Radio className="w-4 h-4 text-emerald-300 shrink-0" aria-hidden="true" />
                 Every delivery pushed live over WebSockets
               </li>
               <li className="flex items-center gap-2.5">
-                <Trophy className="w-4 h-4 text-gold shrink-0" aria-hidden="true" />
+                <Trophy className="w-4 h-4 text-amber-300 shrink-0" aria-hidden="true" />
                 +10 exact &amp; +3 adjacent over prediction scoring
               </li>
               <li className="flex items-center gap-2.5">
-                <ShieldCheck className="w-4 h-4 text-boundary shrink-0" aria-hidden="true" />
+                <ShieldCheck className="w-4 h-4 text-sky-300 shrink-0" aria-hidden="true" />
                 Grounded AI match Q&amp;A and moderated chat
               </li>
             </ul>
           </div>
 
-          <p className="relative text-[11px] text-slate-500">
+          <p className="relative text-[11px] text-slate-300">
             Free-to-play points only • Archival stadium photo via Wikimedia Commons (CC BY-SA 4.0)
           </p>
         </section>
@@ -153,7 +153,7 @@ export function LoginPage() {
               <button
                 type="submit"
                 disabled={submitting}
-                className="w-full py-3 rounded-xl bg-brand text-arena-950 font-display font-bold text-sm hover:bg-brand-400 shadow-accent-glow disabled:opacity-50 transition"
+                className="w-full py-3 rounded-xl bg-brand text-white font-display font-bold text-sm hover:bg-brand-600 shadow-accent-glow disabled:opacity-50 transition"
               >
                 {submitting ? 'Signing in…' : 'Log in'}
               </button>

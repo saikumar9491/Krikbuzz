@@ -26,7 +26,7 @@ export function NotFoundPage() {
           <div className="mt-6 flex items-center justify-center gap-3 flex-wrap">
             <Link
               to="/"
-              className="px-5 py-2.5 rounded-xl bg-brand text-arena-950 text-xs font-bold hover:bg-brand-400 transition"
+              className="px-5 py-2.5 rounded-xl bg-brand text-white text-xs font-bold hover:bg-brand-600 transition"
             >
               Browse Matches
             </Link>

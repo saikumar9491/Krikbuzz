@@ -82,19 +82,19 @@ export function AskAIPanel({ matchId }) {
           alt="Wankhede Stadium matchday overview"
           width={1280}
           height={960}
-          className="w-full h-24 object-cover opacity-40"
+          className="w-full h-24 object-cover opacity-50"
         />
-        <div className="absolute inset-0 bg-gradient-to-r from-arena-950/95 via-arena-950/75 to-transparent flex items-center px-3.5">
+        <div className="absolute inset-0 bg-gradient-to-r from-[#064E3B]/95 via-[#0F172A]/80 to-[#0F172A]/40 flex items-center px-3.5">
           <div className="flex items-center gap-2.5">
-            <span className="w-8 h-8 rounded-lg bg-boundary/20 border border-boundary/45 flex items-center justify-center shrink-0">
-              <Sparkles className="w-4 h-4 text-boundary-300" aria-hidden="true" />
+            <span className="w-8 h-8 rounded-lg bg-white/15 border border-white/25 flex items-center justify-center shrink-0">
+              <Sparkles className="w-4 h-4 text-emerald-300" aria-hidden="true" />
             </span>
             <div>
-              <h2 className="text-sm font-display font-bold text-ivory leading-tight">
+              <h2 className="text-sm font-display font-bold text-white leading-tight">
                 Your Cricket AI Analyst
               </h2>
-              <p className="text-[10px] text-slate-300 flex items-center gap-1 mt-0.5">
-                <ShieldCheck className="w-3 h-3 text-brand" aria-hidden="true" />
+              <p className="text-[10px] text-emerald-100 flex items-center gap-1 mt-0.5">
+                <ShieldCheck className="w-3 h-3 text-emerald-300" aria-hidden="true" />
                 Based on verified match data
               </p>
             </div>
@@ -110,7 +110,7 @@ export function AskAIPanel({ matchId }) {
             type="button"
             disabled={loading}
             onClick={() => submitQuestion(s)}
-            className="text-[11px] px-2.5 py-1.5 rounded-lg border border-arena-700 bg-arena-950/70 hover:border-boundary/55 hover:text-boundary-300 text-slate-300 transition disabled:opacity-50"
+            className="text-[11px] px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:border-blue-400 hover:bg-blue-50 hover:text-blue-700 text-slate-700 transition disabled:opacity-50"
           >
             {s}
           </button>
@@ -155,14 +155,14 @@ export function AskAIPanel({ matchId }) {
           type="submit"
           disabled={loading || !question.trim()}
           aria-label="Submit question"
-          className="px-3.5 py-2 rounded-xl bg-boundary text-arena-950 hover:bg-boundary-300 disabled:opacity-40 transition shrink-0"
+          className="px-3.5 py-2 rounded-xl bg-boundary text-white hover:bg-blue-700 disabled:opacity-40 transition shrink-0"
         >
           <Send className="w-4 h-4" aria-hidden="true" />
         </button>
       </form>
 
       {error ? (
-        <p role="alert" className="mt-2.5 text-xs text-[#FF8591] font-medium">
+        <p role="alert" className="mt-2.5 text-xs text-red-700 font-medium">
           {error}
         </p>
       ) : null}
@@ -183,14 +183,14 @@ export function AskAIPanel({ matchId }) {
                 key={item.id}
                 className="rounded-xl bg-arena-950/80 border border-arena-700 p-3 text-xs animate-ball-in"
               >
-                <p className="font-semibold text-ivory">{item.question}</p>
-                <p className="text-slate-300 mt-1.5 leading-relaxed">{item.answer}</p>
+                <p className="font-semibold text-slate-900">{item.question}</p>
+                <p className="text-slate-700 mt-1.5 leading-relaxed">{item.answer}</p>
                 <div className="mt-2 flex items-center justify-between text-[10px]">
                   <span
                     className={`px-1.5 py-0.5 rounded font-semibold uppercase tracking-wider border ${
                       isGemini
-                        ? 'bg-boundary/12 border-boundary/30 text-boundary-300'
-                        : 'bg-brand/10 border-brand/25 text-brand-400'
+                        ? 'bg-blue-50 border-blue-200 text-blue-700'
+                        : 'bg-emerald-50 border-emerald-200 text-emerald-700'
                     }`}
                   >
                     Source: {item.source}

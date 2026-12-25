@@ -6,9 +6,9 @@ import { useAuth } from '../context/AuthContext.jsx';
 import { MediaImage } from './CricketAssets.jsx';
 
 const BUCKETS = [
-  { value: '0-5', label: '0–5', hint: 'Tight over', accent: 'border-brand/50 bg-brand/12 text-brand-400' },
-  { value: '6-10', label: '6–10', hint: 'Steady rate', accent: 'border-boundary/55 bg-boundary/12 text-boundary-300' },
-  { value: '11+', label: '11+', hint: 'Big over', accent: 'border-gold/55 bg-gold/12 text-gold-300' }
+  { value: '0-5', label: '0–5', hint: 'Tight over', accent: 'border-emerald-500 bg-emerald-50 text-emerald-800' },
+  { value: '6-10', label: '6–10', hint: 'Steady rate', accent: 'border-blue-500 bg-blue-50 text-blue-800' },
+  { value: '11+', label: '11+', hint: 'Big over', accent: 'border-amber-500 bg-amber-50 text-amber-800' }
 ];
 
 export function PredictionPanel({ matchId, match, myPredictions = [], onPredictionSaved }) {
@@ -105,12 +105,12 @@ export function PredictionPanel({ matchId, match, myPredictions = [], onPredicti
 
       {!user ? (
         <div className="rounded-xl border border-dashed border-arena-700 bg-arena-900/60 p-4 text-center space-y-2.5">
-          <p className="text-xs text-slate-300 leading-relaxed">
+          <p className="text-xs text-slate-600 leading-relaxed">
             Sign in to predict runs for Over {targetOver} and climb the championship leaderboard.
           </p>
           <Link
             to="/login"
-            className="inline-block px-4 py-2 rounded-lg bg-brand text-arena-950 font-bold text-xs hover:bg-brand-400 transition"
+            className="inline-block px-4 py-2 rounded-lg bg-brand text-white font-bold text-xs hover:bg-brand-600 transition"
           >
             Log in to Predict
           </Link>
@@ -165,7 +165,7 @@ export function PredictionPanel({ matchId, match, myPredictions = [], onPredicti
             type="button"
             disabled={!selectedBucket || submitting}
             onClick={handleSubmit}
-            className="w-full py-2.5 rounded-xl bg-brand text-arena-950 font-display font-bold text-xs tracking-wide hover:bg-brand-400 disabled:opacity-40 disabled:cursor-not-allowed transition shadow-accent-glow"
+            className="w-full py-2.5 rounded-xl bg-brand text-white font-display font-bold text-xs tracking-wide hover:bg-brand-600 disabled:opacity-40 disabled:cursor-not-allowed transition shadow-accent-glow"
           >
             {submitting
               ? 'Locking prediction…'
@@ -180,7 +180,7 @@ export function PredictionPanel({ matchId, match, myPredictions = [], onPredicti
         <p
           role={feedback.type === 'error' ? 'alert' : 'status'}
           className={`mt-2.5 text-xs font-medium ${
-            feedback.type === 'error' ? 'text-[#FF8591]' : 'text-brand-400'
+            feedback.type === 'error' ? 'text-red-700' : 'text-emerald-700'
           }`}
         >
           {feedback.text}

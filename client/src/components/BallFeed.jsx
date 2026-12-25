@@ -21,7 +21,7 @@ const BallRow = React.memo(function BallRow({ ball, isLatest }) {
 
   return (
     <article
-      className={`border-l-[3px] px-4 py-3.5 transition-colors hover:bg-arena-800/40 ${outcomeAccentBar(
+      className={`border-l-[3px] px-4 py-3.5 transition-colors hover:bg-slate-50 ${outcomeAccentBar(
         ball.outcome
       )} ${pulseClass}`}
     >
@@ -35,7 +35,7 @@ const BallRow = React.memo(function BallRow({ ball, isLatest }) {
           >
             {ball.outcome}
           </span>
-          <span className="font-mono text-[10px] tabular-nums text-slate-400 font-semibold">
+          <span className="font-mono text-[10px] tabular-nums text-slate-500 font-semibold">
             {overLabel}
           </span>
         </div>
@@ -43,28 +43,28 @@ const BallRow = React.memo(function BallRow({ ball, isLatest }) {
         {/* Main commentary body */}
         <div className="flex-1 min-w-0">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <p className="text-xs text-slate-300 truncate">
-              <strong className="text-ivory font-semibold">{ball.bowler}</strong>
-              <span className="text-slate-500"> to </span>
-              <strong className="text-ivory font-semibold">{ball.batter}</strong>
+            <p className="text-xs text-slate-600 truncate">
+              <strong className="text-slate-900 font-semibold">{ball.bowler}</strong>
+              <span className="text-slate-400"> to </span>
+              <strong className="text-slate-900 font-semibold">{ball.batter}</strong>
             </p>
             <div className="flex items-center gap-2 shrink-0">
               {isAi ? (
                 <span
-                  className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-boundary/15 border border-boundary/30 text-[10px] font-bold text-boundary-300"
+                  className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-blue-50 border border-blue-200 text-[10px] font-bold text-blue-700"
                   title="AI-generated commentary grounded in this delivery"
                 >
                   <Sparkles className="w-2.5 h-2.5" aria-hidden="true" />
                   AI
                 </span>
               ) : null}
-              <span className="font-mono text-[11px] tabular-nums text-slate-400 font-semibold">
+              <span className="font-mono text-[11px] tabular-nums text-slate-600 font-semibold">
                 {ball.snapshot?.runs ?? 0}/{ball.snapshot?.wickets ?? 0}
               </span>
             </div>
           </div>
 
-          <p className="text-[13px] text-slate-200 mt-1 leading-relaxed">{text}</p>
+          <p className="text-[13px] text-slate-700 mt-1 leading-relaxed">{text}</p>
         </div>
       </div>
     </article>
@@ -151,29 +151,29 @@ export function BallFeed({
                 <span className="font-display font-bold text-xs uppercase tracking-wider text-ivory">
                   Over {g.over}
                 </span>
-                <span className="text-[11px] text-slate-400">
+                <span className="text-[11px] text-slate-500">
                   Inn {g.innings} • {g.summary?.bowler || g.bowler}
                 </span>
                 {showSummaryBanner ? (
-                  <span className="px-1.5 py-0.5 rounded bg-brand/12 border border-brand/30 text-[10px] font-bold uppercase tracking-wider text-brand-400">
+                  <span className="px-1.5 py-0.5 rounded bg-emerald-50 border border-emerald-200 text-[10px] font-bold uppercase tracking-wider text-emerald-700">
                     End of Over
                   </span>
                 ) : (
-                  <span className="px-1.5 py-0.5 rounded bg-boundary/12 border border-boundary/30 text-[10px] font-bold uppercase tracking-wider text-boundary-300">
+                  <span className="px-1.5 py-0.5 rounded bg-blue-50 border border-blue-200 text-[10px] font-bold uppercase tracking-wider text-blue-700">
                     In Progress
                   </span>
                 )}
               </div>
 
               <div className="flex items-center gap-3 font-mono text-xs tabular-nums">
-                <span className="text-ivory font-bold">{summaryRuns} runs</span>
+                <span className="text-slate-900 font-bold">{summaryRuns} runs</span>
                 {summaryWkts > 0 ? (
-                  <span className="text-[#FF8591] font-bold">
+                  <span className="text-red-700 font-bold">
                     {summaryWkts} {summaryWkts === 1 ? 'wkt' : 'wkts'}
                   </span>
                 ) : null}
                 {g.summary?.bucket ? (
-                  <span className="hidden sm:inline px-1.5 py-0.5 rounded bg-arena-900 border border-arena-700 text-[10px] text-slate-300">
+                  <span className="hidden sm:inline px-1.5 py-0.5 rounded bg-white border border-slate-200 text-[10px] text-slate-600">
                     Bucket {g.summary.bucket}
                   </span>
                 ) : null}

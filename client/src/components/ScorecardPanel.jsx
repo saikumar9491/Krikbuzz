@@ -21,14 +21,14 @@ export function ScorecardPanel({ match }) {
           key={inn.innings}
           className="rounded-xl border border-arena-700 bg-arena-850 overflow-hidden shadow-surface"
         >
-          <div className="px-4 py-3 bg-gradient-to-r from-arena-800 to-arena-850 border-b border-arena-700 flex flex-wrap items-center justify-between gap-2">
+          <div className="px-4 py-3 bg-brand text-white border-b border-brand-700 flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2.5">
               <TeamFlag teamName={inn.battingTeam} size="sm" />
-              <h2 className="font-display text-sm font-bold text-ivory">
+              <h2 className="font-display text-sm font-bold text-white">
                 {inn.battingTeam} — Innings {inn.innings}
               </h2>
             </div>
-            <span className="font-mono text-xs sm:text-sm tabular-nums font-bold text-brand-400">
+            <span className="font-mono text-xs sm:text-sm tabular-nums font-bold text-emerald-100">
               {inn.runs}/{inn.wickets} ({inn.overs} ov • RR {Number(inn.runRate || 0).toFixed(2)})
             </span>
           </div>
@@ -51,11 +51,11 @@ export function ScorecardPanel({ match }) {
                   return (
                     <tr
                       key={b.name}
-                      className={`transition-colors hover:bg-arena-800/50 ${
+                      className={`transition-colors hover:bg-slate-50 ${
                         isActive
-                          ? 'bg-brand/[0.06]'
+                          ? 'bg-emerald-50/70'
                           : idx % 2 === 1
-                          ? 'bg-arena-900/35'
+                          ? 'bg-slate-50/50'
                           : ''
                       }`}
                     >
@@ -86,16 +86,16 @@ export function ScorecardPanel({ match }) {
                       <td className="py-2.5 px-2 text-right font-mono tabular-nums font-bold text-ivory">
                         {b.runs}
                       </td>
-                      <td className="py-2.5 px-2 text-right font-mono tabular-nums text-slate-300">
+                      <td className="py-2.5 px-2 text-right font-mono tabular-nums text-slate-700">
                         {b.balls}
                       </td>
-                      <td className="py-2.5 px-2 text-right font-mono tabular-nums text-boundary-300">
+                      <td className="py-2.5 px-2 text-right font-mono tabular-nums text-blue-700 font-semibold">
                         {b.fours}
                       </td>
-                      <td className="py-2.5 px-2 text-right font-mono tabular-nums text-gold-300">
+                      <td className="py-2.5 px-2 text-right font-mono tabular-nums text-amber-700 font-semibold">
                         {b.sixes}
                       </td>
-                      <td className="py-2.5 px-4 text-right font-mono tabular-nums text-slate-300">
+                      <td className="py-2.5 px-4 text-right font-mono tabular-nums text-slate-600">
                         {Number(b.strikeRate || 0).toFixed(1)}
                       </td>
                     </tr>
@@ -137,22 +137,22 @@ export function ScorecardPanel({ match }) {
                       idx % 2 === 1 ? 'bg-arena-900/35' : ''
                     }`}
                   >
-                    <td className="py-2.5 px-4 font-semibold text-slate-200">
+                    <td className="py-2.5 px-4 font-semibold text-slate-900">
                       <div className="flex items-center gap-2.5">
                         <PlayerPortrait name={bw.name} team={inn.bowlingTeam} size="sm" />
                         <span className="truncate">{bw.name}</span>
                       </div>
                     </td>
-                    <td className="py-2.5 px-2 text-right font-mono tabular-nums text-slate-300">
+                    <td className="py-2.5 px-2 text-right font-mono tabular-nums text-slate-700">
                       {bw.overs}
                     </td>
-                    <td className="py-2.5 px-2 text-right font-mono tabular-nums text-slate-300">
+                    <td className="py-2.5 px-2 text-right font-mono tabular-nums text-slate-700">
                       {bw.runsConceded}
                     </td>
-                    <td className="py-2.5 px-2 text-right font-mono tabular-nums font-bold text-[#FF8591]">
+                    <td className="py-2.5 px-2 text-right font-mono tabular-nums font-bold text-red-700">
                       {bw.wickets}
                     </td>
-                    <td className="py-2.5 px-4 text-right font-mono tabular-nums text-slate-300">
+                    <td className="py-2.5 px-4 text-right font-mono tabular-nums text-slate-600">
                       {Number(bw.economy || 0).toFixed(2)}
                     </td>
                   </tr>

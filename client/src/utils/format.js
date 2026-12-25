@@ -1,51 +1,51 @@
 export function outcomeBadgeStyle(outcome) {
   const val = String(outcome || '');
-  if (!val) return 'bg-arena-800 text-slate-400 border-arena-700';
+  if (!val) return 'bg-slate-100 text-slate-500 border-slate-200';
   if (val === 'W') {
-    return 'bg-wicket/20 text-[#FF8591] border-wicket/50 font-bold';
+    return 'bg-red-600 text-white border-red-700 font-bold';
   }
   if (val === '6') {
-    return 'bg-gold/20 text-gold-300 border-gold/55 font-bold';
+    return 'bg-amber-500 text-white border-amber-600 font-bold';
   }
   if (val === '4') {
-    return 'bg-boundary/20 text-boundary-300 border-boundary/55 font-bold';
+    return 'bg-blue-600 text-white border-blue-700 font-bold';
   }
   if (val.includes('Wd') || val.includes('Nb') || val.includes('B') || val.includes('Lb')) {
-    return 'bg-extra/15 text-[#67E8F9] border-extra/45 font-semibold';
+    return 'bg-cyan-50 text-cyan-800 border-cyan-300 font-semibold';
   }
   if (val === '0') {
-    return 'bg-arena-800/90 text-slate-400 border-arena-700 font-medium';
+    return 'bg-slate-100 text-slate-600 border-slate-200 font-medium';
   }
-  return 'bg-brand/15 text-brand-400 border-brand/40 font-semibold';
+  return 'bg-emerald-50 text-emerald-800 border-emerald-200 font-semibold';
 }
 
 export function outcomeAccentBar(outcome) {
   const val = String(outcome || '');
-  if (val === 'W') return 'border-l-wicket bg-wicket/[0.06]';
-  if (val === '6') return 'border-l-gold bg-gold/[0.05]';
-  if (val === '4') return 'border-l-boundary bg-boundary/[0.05]';
+  if (val === 'W') return 'border-l-wicket bg-red-50/70';
+  if (val === '6') return 'border-l-gold bg-amber-50/70';
+  if (val === '4') return 'border-l-boundary bg-blue-50/70';
   if (val.includes('Wd') || val.includes('Nb') || val.includes('B') || val.includes('Lb')) {
-    return 'border-l-extra bg-extra/[0.04]';
+    return 'border-l-extra bg-cyan-50/60';
   }
-  if (val === '0') return 'border-l-arena-700';
-  return 'border-l-brand/60';
+  if (val === '0') return 'border-l-slate-200';
+  return 'border-l-brand bg-emerald-50/40';
 }
 
 export function getTeamMeta(teamName = '') {
   const name = String(teamName).toLowerCase();
   if (name.includes('india')) {
-    return { code: 'IND', name: 'India', accent: '#38BDF8', countryKey: 'india' };
+    return { code: 'IND', name: 'India', accent: '#2563EB', countryKey: 'india' };
   }
   if (name.includes('australia')) {
-    return { code: 'AUS', name: 'Australia', accent: '#FFB547', countryKey: 'australia' };
+    return { code: 'AUS', name: 'Australia', accent: '#D97706', countryKey: 'australia' };
   }
   const code = (teamName || 'TM').slice(0, 3).toUpperCase();
-  return { code, name: teamName || 'Team', accent: '#00E59B', countryKey: 'default' };
+  return { code, name: teamName || 'Team', accent: '#047857', countryKey: 'default' };
 }
 
 export function getTeamBadge(teamName = '') {
   const meta = getTeamMeta(teamName);
-  return { code: meta.code, bg: 'bg-arena-800 text-ivory', ring: 'ring-arena-700', bar: 'bg-brand' };
+  return { code: meta.code, bg: 'bg-slate-100 text-slate-900', ring: 'ring-slate-200', bar: 'bg-brand' };
 }
 
 export function parseTeams(title = '') {
@@ -63,11 +63,11 @@ export function getInitials(name = '') {
 
 export function avatarTone(name = '') {
   const tones = [
-    'from-emerald-500/30 to-teal-700/40 text-brand-400 border-brand/30',
-    'from-sky-500/30 to-blue-700/40 text-boundary-300 border-boundary/30',
-    'from-amber-500/30 to-orange-700/40 text-gold-300 border-gold/30',
-    'from-cyan-500/30 to-sky-700/40 text-[#67E8F9] border-extra/30',
-    'from-rose-500/30 to-pink-700/40 text-[#FF8591] border-wicket/30'
+    'from-emerald-100 to-teal-200 text-emerald-900 border-emerald-300',
+    'from-blue-100 to-indigo-200 text-blue-900 border-blue-300',
+    'from-amber-100 to-orange-200 text-amber-900 border-amber-300',
+    'from-cyan-100 to-sky-200 text-cyan-900 border-cyan-300',
+    'from-rose-100 to-pink-200 text-rose-900 border-rose-300'
   ];
   let hash = 0;
   for (let i = 0; i < String(name).length; i += 1) {

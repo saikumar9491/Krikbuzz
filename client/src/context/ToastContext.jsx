@@ -31,19 +31,19 @@ export function ToastProvider({ children }) {
             t.type === 'success' ? CheckCircle2 : t.type === 'error' ? AlertCircle : Info;
           const tone =
             t.type === 'success'
-              ? 'border-brand/45 text-brand-400'
+              ? 'border-emerald-300 text-emerald-700'
               : t.type === 'error'
-              ? 'border-wicket/45 text-[#FF8591]'
+              ? 'border-red-300 text-red-700'
               : t.type === 'warning'
-              ? 'border-gold/45 text-gold-300'
-              : 'border-boundary/45 text-boundary-300';
+              ? 'border-amber-300 text-amber-700'
+              : 'border-blue-300 text-blue-700';
           return (
             <div
               key={t.id}
-              className={`pointer-events-auto rounded-xl border bg-arena-850/95 backdrop-blur-md px-3.5 py-2.5 shadow-surface text-xs flex items-start gap-2.5 animate-ball-in ${tone}`}
+              className={`pointer-events-auto rounded-xl border bg-white px-3.5 py-2.5 shadow-lg text-xs flex items-start gap-2.5 animate-ball-in ${tone}`}
             >
               <Icon className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
-              <span className="flex-1 text-ivory leading-snug">{t.message}</span>
+              <span className="flex-1 text-slate-900 leading-snug">{t.message}</span>
               <button
                 type="button"
                 onClick={() => dismiss(t.id)}

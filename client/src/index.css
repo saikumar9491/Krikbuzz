@@ -6,19 +6,19 @@
   html {
     scroll-behavior: smooth;
     overflow-x: hidden;
-    background-color: #080D19;
-    color-scheme: dark;
+    background-color: #F1F5F9;
+    color-scheme: light;
   }
 
   body {
-    background-color: #080D19;
-    color: #F5F7FC;
+    background-color: #F1F5F9;
+    color: #0F172A;
     overflow-x: hidden;
     @apply font-sans antialiased;
   }
 
   :focus-visible {
-    @apply outline-none ring-2 ring-[#00E59B] ring-offset-2 ring-offset-[#080D19];
+    @apply outline-none ring-2 ring-[#047857] ring-offset-2 ring-offset-white;
   }
 }
 
@@ -27,20 +27,7 @@
 }
 
 .stadium-grid-bg {
-  background-image:
-    radial-gradient(circle at 20% 0%, rgba(0, 229, 155, 0.11), transparent 44%),
-    radial-gradient(circle at 85% 10%, rgba(56, 189, 248, 0.09), transparent 40%),
-    linear-gradient(180deg, rgba(18, 28, 46, 0.92) 0%, rgba(8, 13, 25, 0.98) 100%);
-}
-
-.pitch-stripes {
-  background-image: repeating-linear-gradient(
-    90deg,
-    rgba(255, 255, 255, 0.014) 0px,
-    rgba(255, 255, 255, 0.014) 24px,
-    transparent 24px,
-    transparent 48px
-  );
+  background: linear-gradient(135deg, #064E3B 0%, #0F172A 100%);
 }
 
 .scrollbar-thin::-webkit-scrollbar {
@@ -53,12 +40,12 @@
 }
 
 .scrollbar-thin::-webkit-scrollbar-thumb {
-  background-color: #26344D;
+  background-color: #CBD5E1;
   border-radius: 9999px;
 }
 
 .scrollbar-thin::-webkit-scrollbar-thumb:hover {
-  background-color: #354866;
+  background-color: #94A3B8;
 }
 
 .no-scrollbar::-webkit-scrollbar {

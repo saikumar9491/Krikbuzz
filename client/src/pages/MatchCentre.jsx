@@ -531,18 +531,18 @@ export function MatchCentre() {
                           height={678}
                           className="w-full h-full object-cover"
                         />
-                        <div className="absolute inset-0 bg-gradient-to-r from-transparent to-arena-850/90 hidden sm:block" />
+                        <div className="absolute inset-0 bg-gradient-to-r from-transparent to-white/95 hidden sm:block" />
                       </div>
                       <div className="sm:col-span-8 p-4">
                         <div className="flex flex-wrap items-center justify-between gap-2 mb-1.5">
-                          <h2 className="text-[11px] font-display font-bold uppercase tracking-wider text-boundary-300 flex items-center gap-1.5">
+                          <h2 className="text-[11px] font-display font-bold uppercase tracking-wider text-blue-700 flex items-center gap-1.5">
                             <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
                             Latest Match Highlights
                           </h2>
-                          <span className="text-[10px] text-slate-400">Innings {latestSummary.innings}</span>
+                          <span className="text-[10px] text-slate-500">Innings {latestSummary.innings}</span>
                         </div>
-                        <p className="text-xs font-bold text-ivory">{latestSummary.headline}</p>
-                        <ul className="mt-1.5 space-y-1 text-xs text-slate-300 list-disc list-inside">
+                        <p className="text-xs font-bold text-slate-900">{latestSummary.headline}</p>
+                        <ul className="mt-1.5 space-y-1 text-xs text-slate-600 list-disc list-inside">
                           {(latestSummary.highlights || []).map((h, idx) => (
                             <li key={idx}>{h}</li>
                           ))}
@@ -554,52 +554,52 @@ export function MatchCentre() {
                   {/* Top Performers & Pitch Visualization Strip */}
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
                     {topScorer ? (
-                      <div className="rounded-xl border border-arena-700 bg-arena-850 p-3.5 flex items-center gap-3">
+                      <div className="rounded-xl border border-slate-200 bg-white shadow-surface p-3.5 flex items-center gap-3">
                         <PlayerPortrait name={topScorer.name} team={topScorer.team} size="lg" />
                         <div className="min-w-0">
-                          <span className="text-[10px] font-bold uppercase tracking-wider text-brand-400 block">
+                          <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-700 block">
                             Top Scorer
                           </span>
-                          <p className="font-display font-bold text-sm text-ivory truncate">
+                          <p className="font-display font-bold text-sm text-slate-900 truncate">
                             {topScorer.name}
                           </p>
-                          <p className="text-[11px] font-mono tabular-nums text-slate-400">
-                            <strong className="text-ivory">{topScorer.runs}</strong> ({topScorer.balls}b) • {topScorer.fours}×4 {topScorer.sixes}×6
+                          <p className="text-[11px] font-mono tabular-nums text-slate-500">
+                            <strong className="text-slate-900">{topScorer.runs}</strong> ({topScorer.balls}b) • {topScorer.fours}×4 {topScorer.sixes}×6
                           </p>
                         </div>
                       </div>
                     ) : null}
 
                     {topBowler ? (
-                      <div className="rounded-xl border border-arena-700 bg-arena-850 p-3.5 flex items-center gap-3">
+                      <div className="rounded-xl border border-slate-200 bg-white shadow-surface p-3.5 flex items-center gap-3">
                         <PlayerPortrait name={topBowler.name} team={topBowler.team} size="lg" />
                         <div className="min-w-0">
-                          <span className="text-[10px] font-bold uppercase tracking-wider text-[#FF8591] block">
+                          <span className="text-[10px] font-bold uppercase tracking-wider text-red-700 block">
                             Leading Bowler
                           </span>
-                          <p className="font-display font-bold text-sm text-ivory truncate">
+                          <p className="font-display font-bold text-sm text-slate-900 truncate">
                             {topBowler.name}
                           </p>
-                          <p className="text-[11px] font-mono tabular-nums text-slate-400">
-                            <strong className="text-ivory">{topBowler.wickets}/{topBowler.runsConceded}</strong> ({topBowler.overs} ov)
+                          <p className="text-[11px] font-mono tabular-nums text-slate-500">
+                            <strong className="text-slate-900">{topBowler.wickets}/{topBowler.runsConceded}</strong> ({topBowler.overs} ov)
                           </p>
                         </div>
                       </div>
                     ) : null}
 
-                    <div className="rounded-xl border border-arena-700 bg-arena-850 p-2.5 flex items-center gap-3">
+                    <div className="rounded-xl border border-slate-200 bg-white shadow-surface p-2.5 flex items-center gap-3">
                       <MediaImage
                         src="/images/illustrations/pitch-visualization.svg"
                         alt="Cricket pitch trajectory visualization"
                         width={360}
                         height={150}
-                        className="w-24 h-12 rounded-lg object-cover shrink-0 border border-arena-700"
+                        className="w-24 h-12 rounded-lg object-cover shrink-0 border border-slate-200"
                       />
                       <div className="min-w-0">
-                        <span className="text-[10px] font-bold uppercase tracking-wider text-gold-300 block">
+                        <span className="text-[10px] font-bold uppercase tracking-wider text-amber-700 block">
                           Pitch &amp; Matchup
                         </span>
-                        <p className="text-[11px] text-slate-300 truncate">
+                        <p className="text-[11px] text-slate-700 truncate">
                           {match?.scorecard?.striker || '—'} vs {match?.scorecard?.currentBowler || '—'}
                         </p>
                       </div>

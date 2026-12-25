@@ -172,7 +172,7 @@ export function PlayerPortrait({ name = '', team = '', size = 'sm', className = 
   );
 }
 
-/** Real Wankhede Stadium photographic backdrop with dark navy gradient overlay */
+/** Real Wankhede Stadium photographic backdrop with crisp light/emerald broadcast gradient */
 export function StadiumBackdrop({ variant = 'hero' }) {
   const isScoreboard = variant === 'scoreboard';
   const src = isScoreboard
@@ -191,17 +191,19 @@ export function StadiumBackdrop({ variant = 'hero' }) {
         height={1050}
         priority={!isScoreboard}
         className={`w-full h-full object-cover object-center ${
-          isScoreboard ? 'opacity-20 scale-105' : 'opacity-32'
+          isScoreboard ? 'opacity-10 scale-105' : 'opacity-30'
         }`}
       />
       <div
         className={`absolute inset-0 ${
           isScoreboard
-            ? 'bg-gradient-to-r from-arena-950/94 via-arena-850/90 to-arena-950/95'
-            : 'bg-gradient-to-r from-arena-950/95 via-arena-950/82 to-arena-950/72'
+            ? 'bg-gradient-to-r from-white/95 via-white/90 to-slate-50/95'
+            : 'bg-gradient-to-r from-[#064E3B]/95 via-[#0F172A]/85 to-[#0F172A]/75'
         }`}
       />
-      <div className="absolute inset-0 bg-gradient-to-t from-arena-950 via-transparent to-arena-950/65" />
+      {!isScoreboard ? (
+        <div className="absolute inset-0 bg-gradient-to-t from-[#0F172A]/90 via-transparent to-[#064E3B]/60" />
+      ) : null}
     </div>
   );
 }

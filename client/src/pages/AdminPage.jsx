@@ -103,7 +103,7 @@ export function AdminPage() {
                     type="button"
                     disabled={busy}
                     onClick={() => run({ action: 'ball', count: 1 }, '+1 Delivery')}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-brand text-arena-950 text-xs font-bold hover:bg-brand-400 disabled:opacity-50 transition"
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-brand text-white text-xs font-bold hover:bg-brand-600 disabled:opacity-50 transition"
                   >
                     <FastForward className="w-3.5 h-3.5" aria-hidden="true" />
                     +1 Delivery
@@ -138,7 +138,7 @@ export function AdminPage() {
                     type="button"
                     disabled={busy}
                     onClick={() => run({ action: 'reset' }, 'Reset Match Cycle')}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-wicket/15 border border-wicket/40 text-xs font-bold text-[#FF8591] hover:bg-wicket/25 disabled:opacity-50 transition"
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-red-50 border border-red-300 text-xs font-bold text-red-700 hover:bg-red-100 disabled:opacity-50 transition"
                   >
                     <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
                     Reset Cycle

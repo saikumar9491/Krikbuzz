@@ -23,7 +23,7 @@ export const OverRunChart = React.memo(function OverRunChart({ overs = [] }) {
           <BarChart3 className="w-4 h-4 text-brand" aria-hidden="true" />
           Over-by-Over Runs
         </h2>
-        <span className="text-[11px] font-mono text-slate-400">
+        <span className="text-[11px] font-mono text-slate-500">
           {active
             ? `Inn ${active.innings} Ov ${active.over}: ${active.runs}r, ${active.wickets}w (${active.bowler})`
             : `${chart.recent.length} completed ${chart.recent.length === 1 ? 'over' : 'overs'}`}

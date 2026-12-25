@@ -54,8 +54,8 @@ export function LeaderboardPanel({
             height={96}
             className="w-24 h-20 mx-auto rounded-lg"
           />
-          <p className="text-xs font-semibold text-slate-200">No scored predictions yet</p>
-          <p className="text-[11px] text-slate-400">
+          <p className="text-xs font-semibold text-slate-800">No scored predictions yet</p>
+          <p className="text-[11px] text-slate-500">
             Predict the next over to claim the #1 championship spot.
           </p>
         </div>
@@ -69,10 +69,10 @@ export function LeaderboardPanel({
                 const isSecond = entry.rank === 2;
                 const cardHeight = isFirst ? 'py-3.5' : isSecond ? 'py-2.5' : 'py-2';
                 const ringTone = isFirst
-                  ? 'border-gold/55 bg-gradient-to-b from-gold/20 to-arena-900'
+                  ? 'border-amber-400 bg-gradient-to-b from-amber-50 to-white'
                   : isSecond
-                  ? 'border-slate-400/40 bg-gradient-to-b from-slate-300/12 to-arena-900'
-                  : 'border-amber-600/40 bg-gradient-to-b from-amber-700/15 to-arena-900';
+                  ? 'border-slate-300 bg-gradient-to-b from-slate-100 to-white'
+                  : 'border-orange-300 bg-gradient-to-b from-orange-50 to-white';
                 return (
                   <div
                     key={entry.userId}
@@ -81,10 +81,10 @@ export function LeaderboardPanel({
                     <span
                       className={`inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full text-[9px] font-bold uppercase ${
                         isFirst
-                          ? 'bg-gold text-arena-950'
+                          ? 'bg-amber-500 text-white'
                           : isSecond
-                          ? 'bg-slate-300 text-arena-950'
-                          : 'bg-amber-600 text-white'
+                          ? 'bg-slate-600 text-white'
+                          : 'bg-orange-600 text-white'
                       }`}
                     >
                       <Award className="w-2.5 h-2.5" aria-hidden="true" />#{entry.rank}
@@ -107,21 +107,21 @@ export function LeaderboardPanel({
               const isMe = user && entry.userId === user.id;
               const rankStyle =
                 entry.rank === 1
-                  ? 'bg-gradient-to-r from-gold/18 to-gold/5 border-gold/45 text-gold-300'
+                  ? 'bg-amber-50/80 border-amber-300 text-amber-900'
                   : entry.rank === 2
-                  ? 'bg-gradient-to-r from-slate-300/15 to-transparent border-slate-400/35 text-slate-200'
+                  ? 'bg-slate-100/80 border-slate-300 text-slate-800'
                   : entry.rank === 3
-                  ? 'bg-gradient-to-r from-amber-700/20 to-transparent border-amber-600/40 text-amber-300'
-                  : 'bg-arena-900/60 border-arena-700/60 text-slate-300';
+                  ? 'bg-orange-50/70 border-orange-200 text-orange-900'
+                  : 'bg-slate-50 border-slate-200 text-slate-700';
 
               const badgeTone =
                 entry.rank === 1
-                  ? 'bg-gold text-arena-950'
+                  ? 'bg-amber-500 text-white'
                   : entry.rank === 2
-                  ? 'bg-slate-300 text-arena-950'
+                  ? 'bg-slate-600 text-white'
                   : entry.rank === 3
-                  ? 'bg-amber-600 text-white'
-                  : 'bg-arena-800 text-slate-400';
+                  ? 'bg-orange-600 text-white'
+                  : 'bg-slate-200 text-slate-700';
 
               return (
                 <li

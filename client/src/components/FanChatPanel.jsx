@@ -63,7 +63,7 @@ export function FanChatPanel({ matchId, messages = [], loading = false }) {
           <MessageSquare className="w-4 h-4 text-boundary" aria-hidden="true" />
           Fan Chat
         </h2>
-        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-brand/10 border border-brand/25 text-[10px] font-semibold text-brand-400">
+        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-[10px] font-semibold text-emerald-700">
           <ShieldCheck className="w-3 h-3" aria-hidden="true" />
           Moderated
         </span>
@@ -102,7 +102,7 @@ export function FanChatPanel({ matchId, messages = [], loading = false }) {
                   <span className="font-semibold text-ivory truncate">
                     {m.userName}
                     {m.role === 'admin' ? (
-                      <span className="ml-1.5 text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-gold/20 text-gold-300">
+                      <span className="ml-1.5 text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-amber-100 text-amber-800">
                         Admin
                       </span>
                     ) : null}
@@ -111,7 +111,7 @@ export function FanChatPanel({ matchId, messages = [], loading = false }) {
                     {formatTimeShort(m.createdAt)}
                   </span>
                 </div>
-                <p className="text-slate-300 mt-0.5 break-words leading-relaxed">{m.text}</p>
+                <p className="text-slate-700 mt-0.5 break-words leading-relaxed">{m.text}</p>
               </div>
             </div>
           ))
@@ -123,8 +123,8 @@ export function FanChatPanel({ matchId, messages = [], loading = false }) {
           role="alert"
           className={`mb-2.5 text-[11px] rounded-lg px-3 py-2 border flex items-start gap-2 ${
             error.kind === 'rate' || error.kind === 'unavailable'
-              ? 'bg-gold/10 border-gold/35 text-gold-300'
-              : 'bg-wicket/12 border-wicket/40 text-[#FF8591]'
+              ? 'bg-amber-50 border-amber-300 text-amber-900'
+              : 'bg-red-50 border-red-300 text-red-700'
           }`}
         >
           <ShieldAlert className="w-3.5 h-3.5 shrink-0 mt-0.5" aria-hidden="true" />
@@ -151,7 +151,7 @@ export function FanChatPanel({ matchId, messages = [], loading = false }) {
               type="submit"
               disabled={sending || !text.trim()}
               aria-label="Send chat message"
-              className="px-3.5 py-2 rounded-xl bg-brand text-arena-950 hover:bg-brand-400 disabled:opacity-40 transition shrink-0"
+              className="px-3.5 py-2 rounded-xl bg-brand text-white hover:bg-brand-600 disabled:opacity-40 transition shrink-0"
             >
               <Send className="w-4 h-4" aria-hidden="true" />
             </button>

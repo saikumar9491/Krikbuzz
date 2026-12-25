@@ -4,26 +4,26 @@ import { RefreshCw, Wifi, WifiOff } from 'lucide-react';
 export function ConnectionBadge({ status, replayedCount = 0, compact = false }) {
   const styles = {
     live: {
-      wrap: 'bg-brand/12 text-brand-400 border-brand/35',
-      dot: 'bg-brand animate-pulse',
+      wrap: 'bg-white/15 text-white border-white/30',
+      dot: 'bg-emerald-300 animate-pulse',
       label: replayedCount > 0 ? `Live · +${replayedCount}` : 'Live',
       icon: Wifi
     },
     connecting: {
-      wrap: 'bg-gold/12 text-gold-300 border-gold/35',
-      dot: 'bg-gold animate-pulse',
+      wrap: 'bg-amber-400/20 text-amber-100 border-amber-300/40',
+      dot: 'bg-amber-300 animate-pulse',
       label: 'Connecting',
       icon: RefreshCw
     },
     reconnecting: {
-      wrap: 'bg-gold/12 text-gold-300 border-gold/35',
-      dot: 'bg-gold animate-pulse',
+      wrap: 'bg-amber-400/20 text-amber-100 border-amber-300/40',
+      dot: 'bg-amber-300 animate-pulse',
       label: 'Reconnecting',
       icon: RefreshCw
     },
     offline: {
-      wrap: 'bg-wicket/15 text-[#FF8591] border-wicket/40',
-      dot: 'bg-wicket',
+      wrap: 'bg-red-500/25 text-red-100 border-red-300/45',
+      dot: 'bg-red-300',
       label: 'Offline',
       icon: WifiOff
     }
