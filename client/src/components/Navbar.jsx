@@ -7,7 +7,7 @@ import { KrikbuzzLogo, UserAvatar } from './CricketAssets.jsx';
 
 const NAV_LINKS = [
   { label: 'Home', to: '/', icon: Home },
-  { label: 'Live Matches', to: '/#live-matches' },
+  { label: 'Live Matches', to: '/matches' },
   { label: 'Predictions', to: '/matches/demo?tab=predictions' },
   { label: 'Leaderboard', to: '/matches/demo?tab=predictions' },
   { label: 'AI Insights', to: '/matches/demo?tab=ai' }
@@ -39,6 +39,7 @@ export function Navbar({
     if (to.includes('tab=ai')) {
       return location.pathname.startsWith('/matches/') && location.search.includes('ai');
     }
+    if (to === '/matches') return location.pathname === '/matches';
     if (to === '/#live-matches') return location.hash === '#live-matches';
     if (to === '/#top-predictors') return location.hash === '#top-predictors';
     return location.pathname === to;
