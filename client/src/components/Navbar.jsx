@@ -9,7 +9,7 @@ const NAV_LINKS = [
   { label: 'Home', to: '/', icon: Home },
   { label: 'Live Matches', to: '/matches' },
   { label: 'Predictions', to: '/predictions' },
-  { label: 'Leaderboard', to: '/matches/demo?tab=predictions' },
+  { label: 'Leaderboard', to: '/leaderboard' },
   { label: 'AI Insights', to: '/matches/demo?tab=ai' }
 ];
 
@@ -88,7 +88,7 @@ export function Navbar({
         {/* Center Desktop Navigation */}
         <nav className="hidden lg:flex items-center gap-1" aria-label="Primary navigation">
           {NAV_LINKS.map((item) => {
-            const active = isNavActive(item.to) && item.label !== 'Leaderboard';
+            const active = isNavActive(item.to);
             const Icon = item.icon;
             return (
               <Link

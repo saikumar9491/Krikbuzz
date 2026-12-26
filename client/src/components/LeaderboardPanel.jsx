@@ -95,10 +95,10 @@ export function LeaderboardPanel({
                       <Award className="w-2.5 h-2.5" aria-hidden="true" />#{entry.rank}
                     </span>
                     <UserAvatar name={entry.name} size={isFirst ? 'md' : 'sm'} />
-                    <span className="text-[11px] font-semibold text-ivory truncate max-w-full">
+                    <span className="text-[11px] font-semibold text-[#111D48] truncate max-w-full">
                       {entry.name}
                     </span>
-                    <span className="font-display font-bold text-xs tabular-nums text-brand-400">
+                    <span className="font-display font-bold text-xs tabular-nums text-[#007BFF]">
                       {entry.points} pts
                     </span>
                   </div>
