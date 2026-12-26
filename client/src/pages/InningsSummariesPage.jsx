@@ -192,7 +192,7 @@ export function InningsSummariesPage() {
 
       <main
         id="main-content"
-        className="flex-1 max-w-5xl w-full mx-auto px-3 sm:px-5 py-5 pb-24 md:pb-10 space-y-5"
+        className="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-5 py-5 pb-24 md:pb-10 space-y-5"
       >
         {/* 1. COMPACT MAGAZINE BANNER WITH INNINGS TABS */}
         <header className="relative overflow-hidden rounded-[16px] bg-[#0B1220] text-white shadow-surface">
