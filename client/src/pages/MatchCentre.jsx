@@ -33,13 +33,13 @@ import { AskAIPanel } from '../components/AskAIPanel.jsx';
 import { AdminControls } from '../components/AdminControls.jsx';
 
 const TABS = [
-  { id: 'overview', label: 'Overview', icon: LayoutGrid },
-  { id: 'commentary', label: 'Commentary', icon: Radio },
+  { id: 'overview', label: 'Live', icon: LayoutGrid },
   { id: 'scorecard', label: 'Scorecard', icon: ListChecks },
+  { id: 'commentary', label: 'Commentary', icon: Radio },
   { id: 'predictions', label: 'Predictions', icon: Trophy },
-  { id: 'leaderboard', label: 'Leaderboard', icon: Medal },
   { id: 'chat', label: 'Fan Chat', icon: MessageSquare },
-  { id: 'ai', label: 'AI Insights', icon: Sparkles }
+  { id: 'ai', label: 'AI Insights', icon: Sparkles },
+  { id: 'leaderboard', label: 'Leaderboard', icon: Medal }
 ];
 
 function syncInningsDataWithScorecard(inningsData, activeInnings, sc) {
@@ -71,7 +71,8 @@ export function MatchCentre() {
   const { notify } = useToast();
 
   const tabFromUrl = searchParams.get('tab');
-  const initialTab = TABS.some((t) => t.id === tabFromUrl) ? tabFromUrl : 'overview';
+  const normalizedTab = tabFromUrl === 'live' ? 'overview' : tabFromUrl;
+  const initialTab = TABS.some((t) => t.id === normalizedTab) ? normalizedTab : 'overview';
 
   const [match, setMatch] = useState(null);
   const [balls, setBalls] = useState([]);
@@ -89,8 +90,9 @@ export function MatchCentre() {
 
   // Sync tab with URL query param when navigating via navbar/footer/bottom nav
   useEffect(() => {
-    if (tabFromUrl && TABS.some((t) => t.id === tabFromUrl) && tabFromUrl !== activeTab) {
-      setActiveTab(tabFromUrl);
+    const nextTab = tabFromUrl === 'live' ? 'overview' : tabFromUrl;
+    if (nextTab && TABS.some((t) => t.id === nextTab) && nextTab !== activeTab) {
+      setActiveTab(nextTab);
     }
   }, [tabFromUrl]);
 
@@ -401,8 +403,16 @@ export function MatchCentre() {
     null
   );
 
+  const activeInn = match?.inningsData?.find((i) => i.innings === match.innings);
+  const strikerStats = activeInn?.batters?.find((b) => b.name === match?.scorecard?.striker);
+  const nonStrikerStats = activeInn?.batters?.find((b) => b.name === match?.scorecard?.nonStriker);
+  const bowlerStats = activeInn?.bowlers?.find((bw) => bw.name === match?.scorecard?.currentBowler);
+  const isNotStarted = !loading && !error && match && (match.lastSeq ?? 0) === 0 && balls.length === 0;
+  const isInningsBreak = String(match?.status || '').toLowerCase() === 'innings_break';
+  const isMatchFinished = String(match?.status || '').toLowerCase() === 'completed';
+
   return (
-    <div className="min-h-screen bg-arena-950 text-ivory flex flex-col overflow-x-hidden">
+    <div className="min-h-screen bg-[#F1F5FF] text-[#111D48] flex flex-col overflow-x-hidden">
       <Navbar
         wsStatus={wsStatus}
         replayedCount={replayedCount}
@@ -412,12 +422,29 @@ export function MatchCentre() {
 
       <main
         id="main-content"
-        className="flex-1 max-w-[1440px] w-full mx-auto px-3 sm:px-6 py-4 sm:py-5 space-y-4"
+        className="flex-1 max-w-[1440px] w-full mx-auto px-3 sm:px-6 py-4 sm:py-5 pb-24 md:pb-10 space-y-4"
       >
+        {/* Disconnected / Reconnecting Banner */}
+        {(wsStatus === 'offline' || wsStatus === 'reconnecting') && !loading && !error ? (
+          <div
+            role="status"
+            className="rounded-xl border border-amber-300 bg-amber-50 px-4 py-2.5 text-xs text-amber-900 flex items-center justify-between gap-3"
+          >
+            <span className="flex items-center gap-2 font-semibold">
+              <WifiOff className="w-4 h-4 text-amber-700 shrink-0" aria-hidden="true" />
+              <span>
+                {wsStatus === 'offline'
+                  ? 'Connection lost. Live deliveries will replay in order once reconnected.'
+                  : 'Reconnecting to live stream — missed deliveries will replay automatically.'}
+              </span>
+            </span>
+          </div>
+        ) : null}
+
         {usingOfflineCache ? (
           <div
             role="status"
-            className="rounded-xl border border-gold/40 bg-gold/10 px-4 py-2.5 text-xs text-gold-300 flex items-center justify-between gap-3"
+            className="rounded-xl border border-amber-300 bg-amber-50 px-4 py-2.5 text-xs text-amber-900 flex items-center justify-between gap-3"
           >
             <span className="flex items-center gap-2.5">
               <MediaImage
@@ -427,14 +454,14 @@ export function MatchCentre() {
                 height={96}
                 className="w-9 h-7 rounded object-cover shrink-0"
               />
-              <span>
+              <span className="font-semibold">
                 Viewing cached offline scorecard. Live updates resume automatically when online.
               </span>
             </span>
             <button
               type="button"
               onClick={loadInitialData}
-              className="px-2.5 py-1 rounded-lg bg-gold/20 text-ivory font-semibold hover:bg-gold/30 shrink-0"
+              className="min-h-[36px] px-3 py-1 rounded-full bg-amber-200 text-[#111D48] font-bold hover:bg-amber-300 shrink-0"
             >
               Retry
             </button>
@@ -443,31 +470,31 @@ export function MatchCentre() {
 
         {loading ? (
           <div className="space-y-4" aria-busy="true" aria-label="Loading match centre">
-            <div className="h-56 rounded-2xl bg-arena-850 border border-arena-700 animate-pulse" />
-            <div className="h-12 rounded-xl bg-arena-850 border border-arena-700 animate-pulse" />
+            <div className="h-56 rounded-[16px] bg-white border border-[#DCE4F2] animate-pulse motion-reduce:animate-none" />
+            <div className="h-12 rounded-xl bg-white border border-[#DCE4F2] animate-pulse motion-reduce:animate-none" />
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-              <div className="lg:col-span-8 h-96 rounded-2xl bg-arena-850 border border-arena-700 animate-pulse" />
-              <div className="lg:col-span-4 h-96 rounded-2xl bg-arena-850 border border-arena-700 animate-pulse" />
+              <div className="lg:col-span-8 h-96 rounded-[16px] bg-white border border-[#DCE4F2] animate-pulse motion-reduce:animate-none" />
+              <div className="lg:col-span-4 h-96 rounded-[16px] bg-white border border-[#DCE4F2] animate-pulse motion-reduce:animate-none" />
             </div>
           </div>
         ) : error ? (
           <div
             role="alert"
-            className="rounded-2xl border border-wicket/40 bg-arena-850 p-10 text-center space-y-3"
+            className="rounded-[16px] border border-red-200 bg-white p-10 text-center space-y-3 shadow-surface"
           >
             <MediaImage
               src="/images/illustrations/unavailable-match.svg"
               alt="Match data unavailable"
               width={120}
               height={96}
-              className="w-24 h-20 mx-auto rounded-xl border border-arena-700"
+              className="w-24 h-20 mx-auto rounded-xl border border-[#DCE4F2]"
             />
-            <h1 className="font-display text-lg font-bold text-ivory">Unable to load match</h1>
-            <p className="text-xs text-slate-400">{error}</p>
+            <h1 className="font-display text-lg font-bold text-[#111D48]">Unable to load match</h1>
+            <p className="text-xs text-[#475569]">{error}</p>
             <button
               type="button"
               onClick={loadInitialData}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-brand text-arena-950 text-xs font-bold hover:bg-brand-400"
+              className="min-h-[44px] inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-[#007BFF] text-white text-xs font-bold hover:bg-blue-700 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#007BFF]"
             >
               <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
               Try again
@@ -482,10 +509,44 @@ export function MatchCentre() {
               replayedCount={replayedCount}
             />
 
+            {/* Match State Banners: Not Started / Innings Break / Match Finished */}
+            {isNotStarted ? (
+              <div
+                role="status"
+                className="rounded-xl border border-[#DCE4F2] bg-white px-4 py-3 text-xs text-[#111D48] flex items-center justify-between gap-2 shadow-surface"
+              >
+                <span className="font-semibold">
+                  Match has not started yet — waiting for the first simulated delivery.
+                </span>
+              </div>
+            ) : isInningsBreak ? (
+              <div
+                role="status"
+                className="rounded-xl border border-blue-200 bg-blue-50 px-4 py-3 text-xs text-blue-900 flex items-center justify-between gap-2"
+              >
+                <span className="font-bold">
+                  Innings Break — Target {match?.scorecard?.target ?? 'TBD'}. Second innings starting shortly.
+                </span>
+              </div>
+            ) : isMatchFinished && match?.lastResult ? (
+              <div
+                role="status"
+                className="rounded-xl border border-[#FFB800] bg-amber-50 px-4 py-3 text-xs text-[#111D48] flex flex-wrap items-center justify-between gap-2"
+              >
+                <span className="font-bold flex items-center gap-2">
+                  <Trophy className="w-4 h-4 text-[#FFB800]" aria-hidden="true" />
+                  Match Finished: {match.lastResult}
+                </span>
+                <span className="text-[11px] font-medium text-[#475569]">
+                  Next simulated cycle starting automatically
+                </span>
+              </div>
+            ) : null}
+
             <AdminControls matchId={matchId} onActionDone={loadInitialData} />
 
-            {/* Accessible Horizontal Match Navigation Tabs */}
-            <div className="border-b border-arena-700/80 overflow-x-auto no-scrollbar">
+            {/* Sticky Accessible Horizontal Match Navigation Tabs */}
+            <div className="sticky top-[64px] z-30 bg-[#F1F5FF]/95 backdrop-blur border-b border-[#DCE4F2] overflow-x-auto no-scrollbar">
               <div
                 role="tablist"
                 aria-label="Match centre sections"
@@ -501,10 +562,10 @@ export function MatchCentre() {
                       type="button"
                       aria-selected={active}
                       onClick={() => selectTab(t.id)}
-                      className={`inline-flex items-center gap-2 px-4 py-3 text-xs font-display font-bold border-b-2 transition whitespace-nowrap ${
+                      className={`min-h-[44px] inline-flex items-center gap-2 px-4 py-2.5 text-xs font-display font-bold border-b-2 transition whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#007BFF] ${
                         active
-                          ? 'border-brand text-brand'
-                          : 'border-transparent text-slate-400 hover:text-ivory hover:border-arena-600'
+                          ? 'border-[#007BFF] text-[#007BFF]'
+                          : 'border-transparent text-[#475569] hover:text-[#111D48] hover:border-slate-300'
                       }`}
                     >
                       <Icon className="w-3.5 h-3.5" aria-hidden="true" />
@@ -515,15 +576,102 @@ export function MatchCentre() {
               </div>
             </div>
 
-            {/* TAB 1: OVERVIEW (Editorial 12-Column Layout: 8 Main + 4 Sidebar) */}
+            {/* TAB 1: LIVE (Desktop: 8 cols main left + 4 cols predictions/chat right) */}
             {activeTab === 'overview' ? (
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start animate-fade-in">
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
                 {/* Main Content (8 cols) */}
                 <div className="lg:col-span-8 space-y-5 min-w-0">
+                  {/* Current Batters, Bowler & Active Partnership */}
+                  <section
+                    aria-label="Current batters, bowler and partnership"
+                    className="rounded-[16px] border border-[#DCE4F2] bg-white shadow-surface p-4 sm:p-5 space-y-4"
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <h2 className="font-display font-bold text-base text-[#111D48]">
+                        At the Crease &amp; Partnership
+                      </h2>
+                      <span className="text-xs font-semibold text-[#475569] tabular-nums">
+                        Pair total:{' '}
+                        <strong className="text-[#111D48]">
+                          {(strikerStats?.runs ?? 0) + (nonStrikerStats?.runs ?? 0)} runs
+                        </strong>{' '}
+                        ({(strikerStats?.balls ?? 0) + (nonStrikerStats?.balls ?? 0)} balls)
+                      </span>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                      <div className="rounded-xl border border-[#007BFF]/35 bg-blue-50/50 p-3 flex items-center gap-3">
+                        <PlayerPortrait
+                          name={match?.scorecard?.striker}
+                          team={match?.scorecard?.battingTeam}
+                          size="md"
+                        />
+                        <div className="min-w-0">
+                          <span className="text-[10px] font-bold uppercase tracking-wider text-[#007BFF] block">
+                            Striker
+                          </span>
+                          <p className="text-xs font-bold text-[#111D48] truncate">
+                            {match?.scorecard?.striker || '—'} *
+                          </p>
+                          <p className="text-xs font-mono tabular-nums text-[#475569]">
+                            <strong className="text-[#111D48]">{strikerStats?.runs ?? 0}</strong> ({strikerStats?.balls ?? 0})
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="rounded-xl border border-[#DCE4F2] bg-[#F8FAFF] p-3 flex items-center gap-3">
+                        <PlayerPortrait
+                          name={match?.scorecard?.nonStriker}
+                          team={match?.scorecard?.battingTeam}
+                          size="md"
+                        />
+                        <div className="min-w-0">
+                          <span className="text-[10px] font-bold uppercase tracking-wider text-[#64748B] block">
+                            Non-Striker
+                          </span>
+                          <p className="text-xs font-bold text-[#111D48] truncate">
+                            {match?.scorecard?.nonStriker || '—'}
+                          </p>
+                          <p className="text-xs font-mono tabular-nums text-[#475569]">
+                            <strong className="text-[#111D48]">{nonStrikerStats?.runs ?? 0}</strong> ({nonStrikerStats?.balls ?? 0})
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="rounded-xl border border-[#DCE4F2] bg-[#F8FAFF] p-3 flex items-center gap-3">
+                        <PlayerPortrait
+                          name={match?.scorecard?.currentBowler}
+                          team={
+                            String(match?.scorecard?.battingTeam || '').toLowerCase().includes('india')
+                              ? 'Australia'
+                              : 'India'
+                          }
+                          size="md"
+                        />
+                        <div className="min-w-0">
+                          <span className="text-[10px] font-bold uppercase tracking-wider text-[#EF4444] block">
+                            Bowler
+                          </span>
+                          <p className="text-xs font-bold text-[#111D48] truncate">
+                            {match?.scorecard?.currentBowler || '—'}
+                          </p>
+                          <p className="text-xs font-mono tabular-nums text-[#475569]">
+                            <strong className="text-[#111D48]">
+                              {bowlerStats
+                                ? `${bowlerStats.wickets}/${bowlerStats.runsConceded}`
+                                : '0/0'}
+                            </strong>{' '}
+                            ({bowlerStats?.overs || '0.0'})
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                  </section>
+
                   {latestSummary ? (
                     <section
                       aria-label="Latest innings highlights"
-                      className="rounded-xl border border-boundary/35 bg-gradient-to-r from-boundary/[0.08] via-arena-850 to-arena-850 overflow-hidden grid grid-cols-1 sm:grid-cols-12"
+                      className="rounded-[16px] border border-[#DCE4F2] bg-white shadow-surface overflow-hidden grid grid-cols-1 sm:grid-cols-12"
                     >
                       <div className="sm:col-span-4 relative min-h-[120px]">
                         <MediaImage
@@ -533,18 +681,17 @@ export function MatchCentre() {
                           height={678}
                           className="w-full h-full object-cover"
                         />
-                        <div className="absolute inset-0 bg-gradient-to-r from-transparent to-white/95 hidden sm:block" />
                       </div>
                       <div className="sm:col-span-8 p-4">
                         <div className="flex flex-wrap items-center justify-between gap-2 mb-1.5">
-                          <h2 className="text-[11px] font-display font-bold uppercase tracking-wider text-blue-700 flex items-center gap-1.5">
+                          <h2 className="text-[11px] font-display font-bold uppercase tracking-wider text-[#007BFF] flex items-center gap-1.5">
                             <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
                             Latest Match Highlights
                           </h2>
-                          <span className="text-[10px] text-slate-500">Innings {latestSummary.innings}</span>
+                          <span className="text-[10px] text-[#64748B]">Innings {latestSummary.innings}</span>
                         </div>
-                        <p className="text-xs font-bold text-slate-900">{latestSummary.headline}</p>
-                        <ul className="mt-1.5 space-y-1 text-xs text-slate-600 list-disc list-inside">
+                        <p className="text-xs font-bold text-[#111D48]">{latestSummary.headline}</p>
+                        <ul className="mt-1.5 space-y-1 text-xs text-[#475569] list-disc list-inside">
                           {(latestSummary.highlights || []).map((h, idx) => (
                             <li key={idx}>{h}</li>
                           ))}
@@ -556,52 +703,52 @@ export function MatchCentre() {
                   {/* Top Performers & Pitch Visualization Strip */}
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
                     {topScorer ? (
-                      <div className="rounded-xl border border-slate-200 bg-white shadow-surface p-3.5 flex items-center gap-3">
+                      <div className="rounded-[16px] border border-[#DCE4F2] bg-white shadow-surface p-3.5 flex items-center gap-3">
                         <PlayerPortrait name={topScorer.name} team={topScorer.team} size="lg" />
                         <div className="min-w-0">
                           <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-700 block">
                             Top Scorer
                           </span>
-                          <p className="font-display font-bold text-sm text-slate-900 truncate">
+                          <p className="font-display font-bold text-sm text-[#111D48] truncate">
                             {topScorer.name}
                           </p>
-                          <p className="text-[11px] font-mono tabular-nums text-slate-500">
-                            <strong className="text-slate-900">{topScorer.runs}</strong> ({topScorer.balls}b) • {topScorer.fours}×4 {topScorer.sixes}×6
+                          <p className="text-[11px] font-mono tabular-nums text-[#475569]">
+                            <strong className="text-[#111D48]">{topScorer.runs}</strong> ({topScorer.balls}b) • {topScorer.fours}×4 {topScorer.sixes}×6
                           </p>
                         </div>
                       </div>
                     ) : null}
 
                     {topBowler ? (
-                      <div className="rounded-xl border border-slate-200 bg-white shadow-surface p-3.5 flex items-center gap-3">
+                      <div className="rounded-[16px] border border-[#DCE4F2] bg-white shadow-surface p-3.5 flex items-center gap-3">
                         <PlayerPortrait name={topBowler.name} team={topBowler.team} size="lg" />
                         <div className="min-w-0">
                           <span className="text-[10px] font-bold uppercase tracking-wider text-red-700 block">
                             Leading Bowler
                           </span>
-                          <p className="font-display font-bold text-sm text-slate-900 truncate">
+                          <p className="font-display font-bold text-sm text-[#111D48] truncate">
                             {topBowler.name}
                           </p>
-                          <p className="text-[11px] font-mono tabular-nums text-slate-500">
-                            <strong className="text-slate-900">{topBowler.wickets}/{topBowler.runsConceded}</strong> ({topBowler.overs} ov)
+                          <p className="text-[11px] font-mono tabular-nums text-[#475569]">
+                            <strong className="text-[#111D48]">{topBowler.wickets}/{topBowler.runsConceded}</strong> ({topBowler.overs} ov)
                           </p>
                         </div>
                       </div>
                     ) : null}
 
-                    <div className="rounded-xl border border-slate-200 bg-white shadow-surface p-2.5 flex items-center gap-3">
+                    <div className="rounded-[16px] border border-[#DCE4F2] bg-white shadow-surface p-2.5 flex items-center gap-3">
                       <MediaImage
                         src="/images/illustrations/pitch-visualization.svg"
                         alt="Cricket pitch trajectory visualization"
                         width={360}
                         height={150}
-                        className="w-24 h-12 rounded-lg object-cover shrink-0 border border-slate-200"
+                        className="w-24 h-12 rounded-lg object-cover shrink-0 border border-[#DCE4F2]"
                       />
                       <div className="min-w-0">
                         <span className="text-[10px] font-bold uppercase tracking-wider text-amber-700 block">
                           Pitch &amp; Matchup
                         </span>
-                        <p className="text-[11px] text-slate-700 truncate">
+                        <p className="text-[11px] text-[#475569] truncate">
                           {match?.scorecard?.striker || '—'} vs {match?.scorecard?.currentBowler || '—'}
                         </p>
                       </div>
@@ -612,16 +759,16 @@ export function MatchCentre() {
 
                   <div className="space-y-3">
                     <div className="flex items-center justify-between gap-2">
-                      <h2 className="font-display text-sm font-bold uppercase tracking-wider text-ivory flex items-center gap-2">
-                        <Radio className="w-4 h-4 text-brand" aria-hidden="true" />
+                      <h2 className="font-display text-sm font-bold uppercase tracking-wider text-[#111D48] flex items-center gap-2">
+                        <Radio className="w-4 h-4 text-[#EF4444]" aria-hidden="true" />
                         Live Commentary ({balls.length})
                       </h2>
                       <button
                         type="button"
                         onClick={() => selectTab('commentary')}
-                        className="text-xs font-semibold text-brand hover:underline"
+                        className="text-xs font-bold text-[#007BFF] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#007BFF] rounded"
                       >
-                        Full timeline
+                        Full timeline →
                       </button>
                     </div>
                     <BallFeed
@@ -634,16 +781,16 @@ export function MatchCentre() {
                   </div>
                 </div>
 
-                {/* Sidebar (4 cols) */}
-                <aside className="lg:col-span-4 space-y-5 lg:sticky lg:top-[76px] min-w-0">
+                {/* Sidebar (4 cols): Predictions & Fan Chat + Leaderboard & Ask AI */}
+                <aside className="lg:col-span-4 space-y-5 lg:sticky lg:top-[120px] min-w-0">
                   <PredictionPanel
                     matchId={matchId}
                     match={match}
                     myPredictions={myPredictions}
                     onPredictionSaved={handlePredictionSaved}
                   />
-                  <LeaderboardPanel entries={leaderboard} maxEntries={5} />
                   <FanChatPanel matchId={matchId} messages={chatMessages} />
+                  <LeaderboardPanel entries={leaderboard} maxEntries={5} />
                   <AskAIPanel matchId={matchId} />
                 </aside>
               </div>
@@ -651,12 +798,12 @@ export function MatchCentre() {
 
             {/* TAB 2: COMMENTARY */}
             {activeTab === 'commentary' ? (
-              <div className="max-w-4xl space-y-4 animate-fade-in">
+              <div className="max-w-4xl space-y-4">
                 <div className="flex items-center justify-between gap-2">
-                  <h2 className="font-display text-lg font-bold text-ivory">
+                  <h2 className="font-display text-lg font-bold text-[#111D48]">
                     Ball-by-Ball Commentary
                   </h2>
-                  <span className="text-xs font-mono text-slate-400">
+                  <span className="text-xs font-mono text-[#64748B]">
                     {balls.length} deliveries loaded
                   </span>
                 </div>
@@ -672,8 +819,8 @@ export function MatchCentre() {
 
             {/* TAB 3: SCORECARD */}
             {activeTab === 'scorecard' ? (
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start animate-fade-in">
-                <div className="lg:col-span-8 min-w-0">
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+                <div className="lg:col-span-8 min-w-0 overflow-x-auto">
                   <ScorecardPanel match={match} />
                 </div>
                 <div className="lg:col-span-4 space-y-5 min-w-0">
@@ -684,7 +831,7 @@ export function MatchCentre() {
 
             {/* TAB 4: PREDICTIONS */}
             {activeTab === 'predictions' ? (
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start animate-fade-in">
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
                 <div className="lg:col-span-5 min-w-0">
                   <PredictionPanel
                     matchId={matchId}
@@ -695,12 +842,12 @@ export function MatchCentre() {
                 </div>
                 <div className="lg:col-span-7 min-w-0 space-y-5">
                   <LeaderboardPanel entries={leaderboard} maxEntries={15} title="Championship Leaderboard" />
-                  <div className="rounded-xl border border-arena-700 bg-arena-850 p-4 flex items-center gap-3 text-xs text-slate-300">
-                    <BarChart3 className="w-5 h-5 text-gold shrink-0" aria-hidden="true" />
+                  <div className="rounded-[16px] border border-[#DCE4F2] bg-white shadow-surface p-4 flex items-center gap-3 text-xs text-[#475569]">
+                    <BarChart3 className="w-5 h-5 text-[#FFB800] shrink-0" aria-hidden="true" />
                     <span>
                       Scoring is idempotent and settled automatically at the end of every completed over:
-                      <strong className="text-brand-400"> +10 exact</strong>,{' '}
-                      <strong className="text-boundary-300">+3 adjacent</strong>, 0 otherwise. Incomplete overs are voided.
+                      <strong className="text-emerald-700"> +10 exact</strong>,{' '}
+                      <strong className="text-[#007BFF]">+3 adjacent</strong>, 0 otherwise. Incomplete overs are voided.
                     </span>
                   </div>
                 </div>
@@ -709,7 +856,7 @@ export function MatchCentre() {
 
             {/* TAB 4B: LEADERBOARD */}
             {activeTab === 'leaderboard' ? (
-              <div className="max-w-4xl animate-fade-in">
+              <div className="max-w-4xl">
                 <LeaderboardPanel
                   entries={leaderboard}
                   maxEntries={20}
@@ -721,33 +868,33 @@ export function MatchCentre() {
 
             {/* TAB 5: FAN CHAT */}
             {activeTab === 'chat' ? (
-              <div className="max-w-3xl animate-fade-in">
+              <div className="max-w-3xl">
                 <FanChatPanel matchId={matchId} messages={chatMessages} />
               </div>
             ) : null}
 
             {/* TAB 6: AI INSIGHTS */}
             {activeTab === 'ai' ? (
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start animate-fade-in">
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
                 <div className="lg:col-span-7 min-w-0">
                   <AskAIPanel matchId={matchId} />
                 </div>
                 <div className="lg:col-span-5 space-y-4 min-w-0">
                   {(match?.inningsSummaries || []).length > 0 ? (
-                    <section className="rounded-xl border border-arena-700 bg-arena-850 p-4 space-y-3">
-                      <h2 className="font-display text-sm font-bold text-ivory flex items-center gap-1.5">
-                        <Sparkles className="w-4 h-4 text-boundary-300" aria-hidden="true" />
+                    <section className="rounded-[16px] border border-[#DCE4F2] bg-white shadow-surface p-4 space-y-3">
+                      <h2 className="font-display text-sm font-bold text-[#111D48] flex items-center gap-1.5">
+                        <Sparkles className="w-4 h-4 text-[#7B16C9]" aria-hidden="true" />
                         AI Innings Summaries
                       </h2>
                       {[...(match.inningsSummaries || [])].reverse().slice(0, 4).map((s, idx) => (
                         <article
                           key={`${s.cycleNumber}-${s.innings}-${idx}`}
-                          className="rounded-lg border border-arena-700 bg-arena-900/60 p-3 text-xs space-y-1"
+                          className="rounded-xl border border-[#DCE4F2] bg-[#F8FAFF] p-3 text-xs space-y-1"
                         >
-                          <p className="font-bold text-ivory">
+                          <p className="font-bold text-[#111D48]">
                             Innings {s.innings}: {s.headline}
                           </p>
-                          <ul className="list-disc list-inside text-slate-300 space-y-0.5">
+                          <ul className="list-disc list-inside text-[#475569] space-y-0.5">
                             {(s.highlights || []).map((h, hIdx) => (
                               <li key={hIdx}>{h}</li>
                             ))}
@@ -756,7 +903,7 @@ export function MatchCentre() {
                       ))}
                     </section>
                   ) : (
-                    <div className="rounded-xl border border-dashed border-arena-700 bg-arena-900/50 p-6 text-center text-xs text-slate-400">
+                    <div className="rounded-[16px] border border-dashed border-[#DCE4F2] bg-white p-6 text-center text-xs text-[#64748B]">
                       AI innings highlights are generated automatically when each innings finishes.
                     </div>
                   )}
