@@ -327,7 +327,7 @@ export function PredictionsPage() {
         aria-label="Live mini scoreboard"
         className="sticky top-14 z-30 bg-[#111D48] text-white border-b border-[#1E2E6B] shadow-md"
       >
-        <div className="max-w-6xl mx-auto px-3 sm:px-5 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div className="max-w-5xl mx-auto px-3 sm:px-5 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
           <div className="flex items-center gap-2 sm:gap-3 min-w-0">
             <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#EF233C] text-white text-[10px] font-bold uppercase tracking-wider shrink-0">
               <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse motion-reduce:animate-none" aria-hidden="true" />
@@ -376,7 +376,7 @@ export function PredictionsPage() {
         </div>
       </div>
 
-      <main id="main-content" className="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-5 py-5 pb-36 md:pb-10 space-y-5">
+      <main id="main-content" className="flex-1 max-w-5xl w-full mx-auto px-3 sm:px-5 py-5 pb-36 md:pb-10 space-y-5">
         {/* Disconnected Banner */}
         {isDisconnected && !loading && !error ? (
           <div

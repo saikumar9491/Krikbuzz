@@ -579,7 +579,7 @@ export function MatchCentre() {
 
       <main
         id="main-content"
-        className="flex-1 max-w-[1440px] w-full mx-auto px-3 sm:px-6 py-4 sm:py-5 pb-24 md:pb-10 space-y-4"
+        className="flex-1 max-w-5xl w-full mx-auto px-3 sm:px-5 py-4 sm:py-5 pb-24 md:pb-10 space-y-4"
       >
         {/* Disconnected / Reconnecting Banner */}
         {(wsStatus === 'offline' || wsStatus === 'reconnecting') && !loading && !error ? (
