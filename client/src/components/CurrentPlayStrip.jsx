@@ -259,61 +259,71 @@ export function CurrentPlayStrip({ match, balls = [] }) {
         </div>
       </div>
 
-      {/* BOTTOM ROW: Horizontally scrolling over-by-over timeline */}
-      <div
-        ref={timelineRef}
-        onScroll={handleTimelineScroll}
-        aria-label="Over by over ball timeline"
-        className="px-5 py-3.5 overflow-x-auto flex items-center gap-4 no-scrollbar"
-      >
-        {overGroups.length === 0 ? (
-          <span className="text-xs text-[#64748B] italic">Waiting for first delivery…</span>
-        ) : (
-          overGroups.map((grp, idx) => {
-            const isLatestOver = idx === overGroups.length - 1;
-            const showNextEmpty = isLatestOver && isMatchActive && grp.legalCount < 6;
-            return (
-              <div
-                key={grp.overNum}
-                className={`flex items-center gap-2 shrink-0 ${
-                  idx < overGroups.length - 1 ? 'pr-4 border-r border-[#DCE4F2]' : ''
-                }`}
-              >
-                <span className="text-xs font-bold text-[#64748B] whitespace-nowrap tabular-nums">
-                  Over {grp.overNum}
-                </span>
+      {/* BOTTOM ROW: Horizontally scrolling over-by-over timeline with mobile edge fade */}
+      <div className="relative">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none sm:hidden absolute inset-y-0 left-0 w-4 bg-gradient-to-r from-white to-transparent z-10"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none sm:hidden absolute inset-y-0 right-0 w-6 bg-gradient-to-l from-white to-transparent z-10"
+        />
+        <div
+          ref={timelineRef}
+          onScroll={handleTimelineScroll}
+          aria-label="Over by over ball timeline"
+          className="px-5 py-3.5 overflow-x-auto flex items-center gap-4 no-scrollbar"
+        >
+          {overGroups.length === 0 ? (
+            <span className="text-xs text-[#64748B] italic">Waiting for first delivery…</span>
+          ) : (
+            overGroups.map((grp, idx) => {
+              const isLatestOver = idx === overGroups.length - 1;
+              const showNextEmpty = isLatestOver && isMatchActive && grp.legalCount < 6;
+              return (
+                <div
+                  key={grp.overNum}
+                  className={`flex items-center gap-2 shrink-0 ${
+                    idx < overGroups.length - 1 ? 'pr-4 border-r border-[#DCE4F2]' : ''
+                  }`}
+                >
+                  <span className="text-xs font-bold text-[#64748B] whitespace-nowrap tabular-nums">
+                    Over {grp.overNum}
+                  </span>
 
-                <div className="flex items-center gap-1.5">
-                  {grp.balls.map((b) => {
-                    const label = formatChipLabel(b);
-                    return (
+                  <div className="flex items-center gap-1.5">
+                    {grp.balls.map((b) => {
+                      const label = formatChipLabel(b);
+                      return (
+                        <span
+                          key={b.seq}
+                          title={`Over ${grp.overNum}: ${b.bowler} to ${b.batter} (${label})`}
+                          className={`w-8 h-8 rounded-full border inline-flex items-center justify-center text-xs font-extrabold tabular-nums shrink-0 ${chipClass(
+                            b.outcome
+                          )}`}
+                        >
+                          {label}
+                        </span>
+                      );
+                    })}
+
+                    {showNextEmpty ? (
                       <span
-                        key={b.seq}
-                        title={`Over ${grp.overNum}: ${b.bowler} to ${b.batter} (${label})`}
-                        className={`w-8 h-8 rounded-full border inline-flex items-center justify-center text-xs font-extrabold tabular-nums shrink-0 ${chipClass(
-                          b.outcome
-                        )}`}
-                      >
-                        {label}
-                      </span>
-                    );
-                  })}
+                        aria-label="Next delivery pending"
+                        className="w-8 h-8 rounded-full border-2 border-dashed border-slate-300 bg-transparent inline-block shrink-0"
+                      />
+                    ) : null}
+                  </div>
 
-                  {showNextEmpty ? (
-                    <span
-                      aria-label="Next delivery pending"
-                      className="w-8 h-8 rounded-full border-2 border-dashed border-slate-300 bg-transparent inline-block shrink-0"
-                    />
-                  ) : null}
+                  <span className="text-xs font-extrabold text-[#111D48] tabular-nums whitespace-nowrap ml-0.5">
+                    = {grp.totalRuns}
+                  </span>
                 </div>
-
-                <span className="text-xs font-extrabold text-[#111D48] tabular-nums whitespace-nowrap ml-0.5">
-                  = {grp.totalRuns}
-                </span>
-              </div>
-            );
-          })
-        )}
+              );
+            })
+          )}
+        </div>
       </div>
     </section>
   );

@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useParams, useSearchParams } from 'react-router-dom';
 import {
   AlertCircle,
@@ -207,6 +207,14 @@ export function MatchCentre() {
   const [usingOfflineCache, setUsingOfflineCache] = useState(false);
   const [activeTab, setActiveTab] = useState(initialTab);
   const [notificationsEnabled, setNotificationsEnabled] = useState(false);
+  const tabRefs = useRef({});
+
+  useEffect(() => {
+    const el = tabRefs.current[activeTab];
+    if (el && typeof el.scrollIntoView === 'function') {
+      el.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
+    }
+  }, [activeTab]);
 
   // Sync tab with URL query param when navigating via navbar/footer/bottom nav
   useEffect(() => {
@@ -705,33 +713,42 @@ export function MatchCentre() {
             <AdminControls matchId={matchId} onActionDone={loadInitialData} />
 
             {/* Sticky Accessible Horizontal Match Navigation Tabs */}
-            <div className="sticky top-[64px] z-30 bg-[#F1F5FF]/95 backdrop-blur border-b border-[#DCE4F2] overflow-x-auto no-scrollbar">
+            <div className="sticky top-[56px] sm:top-[64px] z-30 bg-[#F1F5FF]/95 backdrop-blur border-b border-[#DCE4F2] relative">
               <div
-                role="tablist"
-                aria-label="Match centre sections"
-                className="flex items-center gap-1 min-w-max"
-              >
-                {TABS.map((t) => {
-                  const Icon = t.icon;
-                  const active = activeTab === t.id;
-                  return (
-                    <button
-                      key={t.id}
-                      role="tab"
-                      type="button"
-                      aria-selected={active}
-                      onClick={() => selectTab(t.id)}
-                      className={`min-h-[44px] inline-flex items-center gap-2 px-4 py-2.5 text-xs font-display font-bold border-b-2 transition whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#007BFF] ${
-                        active
-                          ? 'border-[#007BFF] text-[#007BFF]'
-                          : 'border-transparent text-[#475569] hover:text-[#111D48] hover:border-slate-300'
-                      }`}
-                    >
-                      <Icon className="w-3.5 h-3.5" aria-hidden="true" />
-                      <span>{t.label}</span>
-                    </button>
-                  );
-                })}
+                aria-hidden="true"
+                className="pointer-events-none sm:hidden absolute inset-y-0 right-0 w-7 bg-gradient-to-l from-[#F1F5FF] to-transparent z-10"
+              />
+              <div className="overflow-x-auto no-scrollbar">
+                <div
+                  role="tablist"
+                  aria-label="Match centre sections"
+                  className="flex items-center gap-1 min-w-max pr-6 sm:pr-0"
+                >
+                  {TABS.map((t) => {
+                    const Icon = t.icon;
+                    const active = activeTab === t.id;
+                    return (
+                      <button
+                        key={t.id}
+                        ref={(el) => {
+                          tabRefs.current[t.id] = el;
+                        }}
+                        role="tab"
+                        type="button"
+                        aria-selected={active}
+                        onClick={() => selectTab(t.id)}
+                        className={`min-h-[44px] inline-flex items-center gap-2 px-3.5 sm:px-4 py-2.5 text-xs font-display font-bold border-b-2 transition whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#007BFF] ${
+                          active
+                            ? 'border-[#007BFF] text-[#007BFF]'
+                            : 'border-transparent text-[#475569] hover:text-[#111D48] hover:border-slate-300'
+                        }`}
+                      >
+                        <Icon className="w-3.5 h-3.5" aria-hidden="true" />
+                        <span>{t.label}</span>
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
             </div>
 

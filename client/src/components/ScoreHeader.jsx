@@ -76,7 +76,7 @@ export function ScoreHeader({ match, lastSeq, wsStatus, replayedCount = 0 }) {
           type="button"
           onClick={() => setShowTech((s) => !s)}
           aria-expanded={showTech}
-          className="inline-flex items-center gap-1 text-[11px] font-medium text-slate-300 hover:text-white transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FBBF24] rounded px-1.5 py-0.5"
+          className="hidden sm:inline-flex items-center gap-1 text-[11px] font-medium text-slate-300 hover:text-white transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FBBF24] rounded px-1.5 py-0.5"
         >
           <span>Technical Details</span>
           {showTech ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
@@ -85,8 +85,8 @@ export function ScoreHeader({ match, lastSeq, wsStatus, replayedCount = 0 }) {
 
       {/* Expandable Technical Details Drawer */}
       <div
-        className={`px-4 sm:px-6 py-2 bg-[#0E1730] border-b border-white/10 flex flex-wrap items-center gap-x-5 gap-y-1 text-[11px] font-mono tabular-nums text-slate-300 ${
-          showTech ? 'flex' : 'hidden'
+        className={`px-4 sm:px-6 py-2 bg-[#0E1730] border-b border-white/10 flex-wrap items-center gap-x-5 gap-y-1 text-[11px] font-mono tabular-nums text-slate-300 ${
+          showTech ? 'hidden sm:flex' : 'hidden'
         }`}
       >
         <span>Match ID: <strong className="text-white">{match.matchId}</strong></span>
@@ -112,12 +112,12 @@ export function ScoreHeader({ match, lastSeq, wsStatus, replayedCount = 0 }) {
         />
 
         <div
-          className="relative z-10 px-4 sm:px-6 py-5 sm:py-6 flex flex-col md:flex-row md:items-center md:justify-between gap-5"
+          className="relative z-10 px-4 sm:px-6 py-3 sm:py-6 flex flex-col md:flex-row md:items-center md:justify-between gap-3 sm:gap-5"
           aria-live="polite"
           aria-atomic="true"
         >
           {/* Left: Status, Flags & Headline Score */}
-          <div className="space-y-3.5">
+          <div className="space-y-2 sm:space-y-3.5">
             <div className="flex flex-wrap items-center gap-3">
               <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-[#EF4444] text-white shadow-sm">
                 <span
@@ -149,7 +149,7 @@ export function ScoreHeader({ match, lastSeq, wsStatus, replayedCount = 0 }) {
                   </div>
                   <div className="flex items-baseline gap-2.5 flex-wrap">
                     <span
-                      className={`font-display text-5xl sm:text-6xl font-extrabold tabular-nums tracking-tight leading-none text-white inline-block transition-transform duration-300 motion-reduce:transition-none ${
+                      className={`font-display text-4xl sm:text-6xl font-extrabold tabular-nums tracking-tight leading-none text-white inline-block transition-transform duration-300 motion-reduce:transition-none ${
                         scoreFlash ? 'scale-105 text-[#FBBF24] motion-reduce:scale-100' : ''
                       }`}
                     >
