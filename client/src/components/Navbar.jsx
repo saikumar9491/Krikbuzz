@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Bell, BellOff, ChevronDown, Home, LogOut, Menu, Shield, X } from 'lucide-react';
+import { ChevronDown, Home, LogOut, Menu, Shield, X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.jsx';
 import { ConnectionBadge } from './ConnectionBadge.jsx';
 import { KrikbuzzLogo, UserAvatar } from './CricketAssets.jsx';
@@ -162,45 +162,6 @@ export function Navbar({
 
         {/* Right Controls */}
         <div className="flex items-center gap-2 shrink-0">
-          {typeof onToggleNotifications === 'function' ? (
-            <button
-              type="button"
-              onClick={onToggleNotifications}
-              aria-pressed={notificationsEnabled}
-              aria-label={notificationsEnabled ? 'Disable wicket alerts' : 'Enable wicket alerts'}
-              title={notificationsEnabled ? 'Wicket alerts ON' : 'Enable wicket alerts'}
-              className={`relative p-2 rounded-full border transition shrink-0 ${
-                notificationsEnabled
-                  ? 'border-white bg-white text-[#EE2A6B]'
-                  : 'border-white/35 bg-white/10 text-white hover:bg-white/20'
-              }`}
-            >
-              {notificationsEnabled ? (
-                <Bell className="w-4 h-4" aria-hidden="true" />
-              ) : (
-                <BellOff className="w-4 h-4" aria-hidden="true" />
-              )}
-              {alertCount > 0 ? (
-                <span className="absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-[#E5172F] text-white text-[9px] font-bold inline-flex items-center justify-center ring-2 ring-[#7B16C9]">
-                  {alertCount}
-                </span>
-              ) : null}
-            </button>
-          ) : (
-            <Link
-              to="/matches/demo"
-              aria-label="Live match alerts"
-              className="relative p-2 rounded-full border border-white/35 bg-white/10 text-white hover:bg-white/20 transition shrink-0"
-            >
-              <Bell className="w-4 h-4" aria-hidden="true" />
-              {alertCount > 0 ? (
-                <span className="absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-[#E5172F] text-white text-[9px] font-bold inline-flex items-center justify-center ring-2 ring-[#7B16C9]">
-                  {alertCount}
-                </span>
-              ) : null}
-            </Link>
-          )}
-
           {user ? (
             <div className="hidden sm:flex items-center gap-2">
               <div className="flex items-center gap-2 px-2.5 py-1 rounded-full bg-white/15 border border-white/25">
