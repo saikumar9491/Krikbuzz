@@ -630,10 +630,15 @@ export function MatchListPage() {
               )}
             </Link>
 
-            {/* Wankhede Stadium Photo Card (Desktop & Tablet) */}
-            <Link
-              to="/matches/demo"
-              className="hidden sm:block lg:col-span-4 relative rounded-[12px] overflow-hidden border border-[#DCE4F2] h-[144px] group"
+            {/* Wankhede Stadium Photo Card (Desktop & Tablet — opens Google Maps location) */}
+            <a
+              href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+                match?.venue || 'Wankhede Stadium, Mumbai'
+              )}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`Open ${match?.venue || 'Wankhede Stadium, Mumbai'} location on Google Maps`}
+              className="hidden sm:block lg:col-span-4 relative rounded-[12px] overflow-hidden border border-[#DCE4F2] h-[144px] group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#007BFF]"
             >
               <MediaImage
                 src="/images/stadiums/wankhede-panorama.webp"
@@ -648,8 +653,11 @@ export function MatchListPage() {
                   <MapPin className="w-4 h-4 text-[#FFC21A] shrink-0" aria-hidden="true" />
                   {match?.venue || 'Wankhede Stadium, Mumbai'}
                 </span>
+                <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-white/15 border border-white/25 text-white/95">
+                  Maps ↗
+                </span>
               </div>
-            </Link>
+            </a>
           </section>
 
           {/* 4. FOUR COLOURED SHORTCUT TILES (2x2 on mobile, 4x1 on desktop) */}
