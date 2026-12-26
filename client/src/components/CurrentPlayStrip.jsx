@@ -4,12 +4,12 @@ import { PlayerPortrait } from './CricketAssets.jsx';
 function BatIcon() {
   return (
     <svg
-      viewBox="0 0 20 20"
-      className="w-3.5 h-3.5 text-[#007BFF] shrink-0"
+      viewBox="0 0 24 24"
+      className="w-5 h-5 text-[#007BFF] shrink-0"
       fill="currentColor"
       aria-label="On strike"
     >
-      <path d="M15.8 2.2a1.2 1.2 0 0 1 1.7 0l.3.3a1.2 1.2 0 0 1 0 1.7l-3.6 3.6 1 1a1 1 0 0 1 0 1.4l-6.4 6.4a2 2 0 0 1-2.8 0l-1.6-1.6a2 2 0 0 1 0-2.8l6.4-6.4a1 1 0 0 1 1.4 0l1 1 3.6-3.6Z" />
+      <path d="M20.6 2.1a1.1 1.1 0 0 1 1.5 1.5l-5.1 5.1 1.1 1.1a.9.9 0 0 1 0 1.3l-9.2 9.2a2.1 2.1 0 0 1-3 0l-1.2-1.2a2.1 2.1 0 0 1 0-3l9.2-9.2a.9.9 0 0 1 1.3 0l1.1 1.1 4.3-4.3Z" />
     </svg>
   );
 }
