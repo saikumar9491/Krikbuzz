@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { BarChart3, Home, Radio, Sparkles, Trophy } from 'lucide-react';
+import { Award, Home, Newspaper, Radio, Trophy } from 'lucide-react';
 
 export function MobileBottomNav() {
   const location = useLocation();
@@ -8,16 +8,16 @@ export function MobileBottomNav() {
   const isPredict =
     location.pathname === '/predictions' ||
     (location.pathname.startsWith('/matches/') && location.search.includes('predictions'));
-  const isLeaderboard = location.pathname === '/leaderboard';
-  const isAI = location.pathname === '/ai-insights';
-  const isLive = location.pathname.startsWith('/matches/') && !isPredict && !isLeaderboard && !isAI;
+  const isRankings = location.pathname === '/rankings';
+  const isNews = location.pathname === '/news';
+  const isLive = location.pathname.startsWith('/matches/') && !isPredict;
 
   const items = [
     { label: 'Home', to: '/', icon: Home, active: isHome },
     { label: 'Live', to: '/matches/demo', icon: Radio, active: isLive },
-    { label: 'Predict', to: '/predictions', icon: Trophy, active: isPredict },
-    { label: 'Leaderboard', to: '/leaderboard', icon: BarChart3, active: isLeaderboard },
-    { label: 'AI', to: '/ai-insights', icon: Sparkles, active: isAI }
+    { label: 'Rankings', to: '/rankings', icon: Award, active: isRankings },
+    { label: 'News', to: '/news', icon: Newspaper, active: isNews },
+    { label: 'Predict', to: '/predictions', icon: Trophy, active: isPredict }
   ];
 
   return (

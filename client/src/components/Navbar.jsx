@@ -7,7 +7,9 @@ import { KrikbuzzLogo, UserAvatar } from './CricketAssets.jsx';
 
 const NAV_LINKS = [
   { label: 'Home', to: '/', icon: Home },
-  { label: 'Live Matches', to: '/matches' }
+  { label: 'Live Matches', to: '/matches' },
+  { label: 'Rankings', to: '/rankings' },
+  { label: 'News', to: '/news' }
 ];
 
 const MORE_LINKS = [

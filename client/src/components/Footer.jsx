@@ -127,6 +127,8 @@ export function Footer() {
               <Link to="/predictions" className="hover:text-white transition">Predictions</Link>
               <Link to="/leaderboard" className="hover:text-white transition">Leaderboard</Link>
               <Link to="/ai-insights" className="hover:text-white transition">AI Insights</Link>
+              <Link to="/rankings" className="hover:text-white transition">Rankings</Link>
+              <Link to="/news" className="hover:text-white transition">News</Link>
               <Link to="/matches/demo?tab=chat" className="hover:text-white transition">Fan Chat</Link>
             </div>
           </div>
