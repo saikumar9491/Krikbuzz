@@ -360,65 +360,30 @@ export function MatchListPage() {
       <Navbar wsStatus={wsStatus} replayedCount={replayedCount} alertCount={alertCount} />
 
       <main id="main-content" className="flex-1">
-        {/* 2A. MOBILE HERO BANNER (< sm, matches mobile reference) */}
-        <section className="sm:hidden relative overflow-hidden bg-[#060D28] text-white h-[235px] flex items-center justify-center pb-8">
-          <div className="pointer-events-none absolute inset-0 overflow-hidden select-none" aria-hidden="true">
-            <MediaImage
-              src="/images/stadiums/wankhede-night.webp"
-              alt=""
-              width={1400}
-              height={1050}
-              priority
-              className="w-full h-full object-cover object-center opacity-50"
-            />
-            <div className="absolute inset-0 bg-gradient-to-r from-[#060D28]/90 via-[#0B1B52]/65 to-[#060D28]/90" />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#060D28] via-transparent to-[#060D28]/55" />
-          </div>
+        {/* 2A. MOBILE HERO BANNER (< sm) */}
+        <section className="sm:hidden relative overflow-hidden bg-[#060D28] text-white h-[350px] flex items-end justify-center pb-12">
+          <MediaImage
+            src="/images/branding/hero-banner-mobile.jpg"
+            alt="Krikbuzz Live IND vs AUS T20 Simulated Match Mobile Banner"
+            width={1080}
+            height={1200}
+            priority
+            className="absolute inset-0 w-full h-full object-cover object-top"
+          />
+          <div
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#060D28]/90 via-[#060D28]/35 to-transparent"
+            aria-hidden="true"
+          />
 
-          <div className="pointer-events-none select-none absolute -left-2 bottom-0 w-36 h-44">
-            <MediaImage
-              src="/images/players/virat-kohli.webp"
-              alt="Archival photograph of Virat Kohli"
-              width={480}
-              height={508}
-              priority
-              className="w-full h-full object-cover object-top [mask-image:radial-gradient(ellipse_70%_80%_at_50%_42%,black_44%,transparent_92%)]"
-            />
-          </div>
-          <div className="pointer-events-none select-none absolute -right-2 bottom-0 w-36 h-44">
-            <MediaImage
-              src="/images/players/pat-cummins.webp"
-              alt="Archival photograph of Pat Cummins"
-              width={480}
-              height={615}
-              priority
-              className="w-full h-full object-cover object-top [mask-image:radial-gradient(ellipse_70%_80%_at_50%_42%,black_44%,transparent_92%)]"
-            />
-          </div>
-
-          <div className="relative z-10 text-center space-y-1.5 px-4">
-            <span className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-[#EF233C] text-white text-[10px] font-bold uppercase tracking-wider shadow">
-              <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" aria-hidden="true" />
-              LIVE • {match?.format || 'T20'} (Simulated)
-            </span>
-            <div className="font-display font-extrabold italic text-4xl tracking-tight leading-none drop-shadow">
-              <span className="text-white">IND</span>{' '}
-              <span className="text-[#FFD600] mx-0.5">vs</span>{' '}
-              <span className="text-white">AUS</span>
-            </div>
-            <p className="font-display italic font-bold text-sm text-white drop-shadow-sm">
-              Every Ball. Every Moment.
-            </p>
-            <div className="pt-1">
-              <Link
-                to="/matches/demo"
-                style={{ background: 'linear-gradient(180deg, #FFD600 0%, #FFB800 100%)' }}
-                className="inline-flex items-center gap-1.5 px-5 py-1.5 rounded-full text-[#111D48] font-display font-bold text-sm shadow-md"
-              >
-                <Play className="w-3.5 h-3.5 fill-current text-[#111D48]" aria-hidden="true" />
-                Watch Live
-              </Link>
-            </div>
+          <div className="relative z-10 px-4">
+            <Link
+              to="/matches/demo"
+              style={{ background: 'linear-gradient(180deg, #FFD600 0%, #FFB800 100%)' }}
+              className="min-h-[44px] inline-flex items-center gap-1.5 px-6 py-2 rounded-full text-[#111D48] font-display font-bold text-sm shadow-lg"
+            >
+              <Play className="w-3.5 h-3.5 fill-current text-[#111D48]" aria-hidden="true" />
+              Watch Live
+            </Link>
           </div>
         </section>
 
