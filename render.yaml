@@ -1,10 +1,11 @@
 services:
+  # 1. Backend API + WebSocket + Simulator
   - type: web
     name: krikbuzz-live-api
     runtime: node
     rootDir: server
-    # Always-on paid starter plan prevents free-tier spin-down from stopping the demo simulator or dropping WebSockets
-    plan: starter
+    # Use "starter" ($7/mo) for always-on 24/7 simulator; "free" spins down after 15 min idle
+    plan: free
     buildCommand: npm ci --omit=dev
     startCommand: npm start
     healthCheckPath: /api/health
@@ -25,7 +26,7 @@ services:
       - key: AI_PROVIDER
         value: gemini
       - key: GEMINI_MODEL
-        value: gemini-3.5-flash-lite
+        value: gemini-2.5-flash
       - key: AI_TIMEOUT_MS
         value: "6000"
       - key: AI_COMMENTARY_ENABLED
@@ -49,4 +50,22 @@ services:
       - key: ADMIN_PASSWORD
         sync: false
       - key: REDIS_URL
+        sync: false
+
+  # 2. Frontend React + Vite Static Site
+  - type: web
+    name: krikbuzz-live-web
+    runtime: static
+    rootDir: client
+    buildCommand: npm ci && npm run build
+    staticPublishPath: dist
+    autoDeploy: true
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    envVars:
+      - key: VITE_API_BASE_URL
+        sync: false
+      - key: VITE_WS_BASE_URL
         sync: false
