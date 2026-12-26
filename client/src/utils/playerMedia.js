@@ -3,17 +3,33 @@ export const PLAYER_MEDIA = Object.freeze({
     id: 'rohit-sharma',
     fullName: 'Rohit Sharma',
     team: 'India',
-    src: '/images/players/rohit-sharma.webp',
-    objectPosition: 'object-left',
-    credit: 'Wikimedia Commons (CC BY-SA 3.0)'
+    src: '/images/players/rohit-sharma.jpg',
+    objectPosition: 'object-top',
+    credit: 'User provided'
+  },
+  'Y. Jaiswal': {
+    id: 'yashasvi-jaiswal',
+    fullName: 'Yashasvi Jaiswal',
+    team: 'India',
+    src: '/images/players/yashasvi-jaiswal.jpg',
+    objectPosition: 'object-top',
+    credit: 'User provided'
   },
   'V. Kohli': {
     id: 'virat-kohli',
     fullName: 'Virat Kohli',
     team: 'India',
-    src: '/images/players/virat-kohli.webp',
+    src: '/images/players/virat-kohli.jpg',
     objectPosition: 'object-top',
-    credit: 'Wikimedia Commons (CC BY-SA 4.0)'
+    credit: 'User provided'
+  },
+  'S. Yadav': {
+    id: 'suryakumar-yadav',
+    fullName: 'Suryakumar Yadav',
+    team: 'India',
+    src: '/images/players/suryakumar-yadav.jpg',
+    objectPosition: 'object-top',
+    credit: 'User provided'
   },
   'S. Gill': {
     id: 'shubman-gill',
@@ -27,9 +43,9 @@ export const PLAYER_MEDIA = Object.freeze({
     id: 'rishabh-pant',
     fullName: 'Rishabh Pant',
     team: 'India',
-    src: '/images/players/rishabh-pant.webp',
+    src: '/images/players/rishabh-pant.jpg',
     objectPosition: 'object-top',
-    credit: 'Wikimedia Commons (CC BY 2.0)'
+    credit: 'User provided'
   },
   'H. Pandya': {
     id: 'hardik-pandya',
@@ -54,6 +70,30 @@ export const PLAYER_MEDIA = Object.freeze({
     src: '/images/players/jasprit-bumrah.webp',
     objectPosition: 'object-top',
     credit: 'Wikimedia Commons (CC BY 3.0)'
+  },
+  'A. Patel': {
+    id: 'axar-patel',
+    fullName: 'Axar Patel',
+    team: 'India',
+    src: '/images/players/axar-patel.jpg',
+    objectPosition: 'object-top',
+    credit: 'Wikimedia Commons — Dee03 (CC BY-SA 4.0)'
+  },
+  'A. Singh': {
+    id: 'arshdeep-singh',
+    fullName: 'Arshdeep Singh',
+    team: 'India',
+    src: '/images/players/arshdeep-singh.jpg',
+    objectPosition: 'object-top',
+    credit: 'Wikimedia Commons — Storm machine (CC BY-SA 4.0)'
+  },
+  'K. Yadav': {
+    id: 'kuldeep-yadav',
+    fullName: 'Kuldeep Yadav',
+    team: 'India',
+    src: '/images/players/kuldeep-yadav.jpg',
+    objectPosition: 'object-top',
+    credit: 'Wikimedia Commons — Kolkata Knight Riders (CC BY 3.0)'
   },
   'T. Head': {
     id: 'travis-head',
