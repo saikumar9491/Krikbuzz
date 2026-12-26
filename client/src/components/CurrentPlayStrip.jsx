@@ -163,12 +163,12 @@ export function CurrentPlayStrip({ match, balls = [] }) {
       className="rounded-[16px] border border-[#DCE4F2] bg-white shadow-surface overflow-hidden"
     >
       {/* TOP ROW: Two batters side by side + vertical divider + current bowler */}
-      <div className="px-4 py-3 flex flex-col md:flex-row md:items-center md:justify-between gap-3 border-b border-[#DCE4F2]">
+      <div className="px-5 py-4 flex flex-col md:flex-row md:items-center md:justify-between gap-4 border-b border-[#DCE4F2]">
         {/* Batters side by side (1 row on mobile & desktop) */}
-        <div className="grid grid-cols-2 gap-3 md:flex md:items-center md:gap-6 flex-1 min-w-0">
+        <div className="grid grid-cols-2 gap-3 md:flex md:items-center md:gap-7 flex-1 min-w-0">
           {/* Striker */}
-          <div className="flex items-center gap-2.5 min-w-0">
-            <PlayerPortrait name={sc.striker} team={battingTeam} size="md" />
+          <div className="flex items-center gap-3 min-w-0">
+            <PlayerPortrait name={sc.striker} team={battingTeam} size="lg" />
             <div className="min-w-0">
               <div className="flex items-center gap-1 min-w-0">
                 <span className="text-xs sm:text-sm font-bold text-[#111D48] truncate">
@@ -177,7 +177,7 @@ export function CurrentPlayStrip({ match, balls = [] }) {
                 <BatIcon />
               </div>
               <div className="flex items-baseline gap-1 tabular-nums">
-                <span className="font-display font-extrabold text-xl leading-none text-[#111D48]">
+                <span className="font-display font-extrabold text-2xl leading-none text-[#111D48]">
                   {strikerStats?.runs ?? 0}
                 </span>
                 <span className="text-xs font-medium text-[#64748B]">
@@ -188,8 +188,8 @@ export function CurrentPlayStrip({ match, balls = [] }) {
           </div>
 
           {/* Non-striker */}
-          <div className="flex items-center gap-2.5 min-w-0">
-            <PlayerPortrait name={sc.nonStriker} team={battingTeam} size="md" />
+          <div className="flex items-center gap-3 min-w-0">
+            <PlayerPortrait name={sc.nonStriker} team={battingTeam} size="lg" />
             <div className="min-w-0">
               <div className="flex items-center gap-1 min-w-0">
                 <span className="text-xs sm:text-sm font-semibold text-[#334155] truncate">
@@ -197,7 +197,7 @@ export function CurrentPlayStrip({ match, balls = [] }) {
                 </span>
               </div>
               <div className="flex items-baseline gap-1 tabular-nums">
-                <span className="font-display font-extrabold text-xl leading-none text-[#111D48]">
+                <span className="font-display font-extrabold text-2xl leading-none text-[#111D48]">
                   {nonStrikerStats?.runs ?? 0}
                 </span>
                 <span className="text-xs font-medium text-[#64748B]">
@@ -209,19 +209,19 @@ export function CurrentPlayStrip({ match, balls = [] }) {
         </div>
 
         {/* Vertical Divider */}
-        <div className="hidden md:block w-px h-10 bg-[#DCE4F2] shrink-0" aria-hidden="true" />
+        <div className="hidden md:block w-px h-12 bg-[#DCE4F2] shrink-0" aria-hidden="true" />
 
         {/* Current Bowler */}
-        <div className="pt-2.5 border-t border-[#DCE4F2] md:pt-0 md:border-t-0 flex items-center justify-between md:justify-end gap-2.5 shrink-0">
-          <div className="flex items-center gap-2 min-w-0">
+        <div className="pt-3 border-t border-[#DCE4F2] md:pt-0 md:border-t-0 flex items-center justify-between md:justify-end gap-3 shrink-0">
+          <div className="flex items-center gap-2.5 min-w-0">
             <RedBallIcon />
-            <PlayerPortrait name={sc.currentBowler} team={bowlingTeam} size="md" />
+            <PlayerPortrait name={sc.currentBowler} team={bowlingTeam} size="lg" />
             <div className="min-w-0">
               <div className="text-xs sm:text-sm font-bold text-[#111D48] truncate">
                 {sc.currentBowler || '—'}
               </div>
               <div className="flex items-baseline gap-1 tabular-nums text-xs text-[#64748B]">
-                <span className="font-display font-extrabold text-base text-[#111D48]">
+                <span className="font-display font-extrabold text-lg text-[#111D48]">
                   {bowlerStats ? `${bowlerStats.wickets}-${bowlerStats.runsConceded}` : '0-0'}
                 </span>
                 <span>({bowlerStats?.overs || '0.0'})</span>
@@ -232,7 +232,7 @@ export function CurrentPlayStrip({ match, balls = [] }) {
       </div>
 
       {/* MIDDLE ROW: Partnership & Last Wicket */}
-      <div className="px-4 py-2 bg-[#F8FAFF] border-b border-[#DCE4F2] flex flex-wrap items-center gap-x-5 gap-y-1 text-xs">
+      <div className="px-5 py-2.5 bg-[#F8FAFF] border-b border-[#DCE4F2] flex flex-wrap items-center gap-x-6 gap-y-1 text-xs sm:text-sm">
         <div className="tabular-nums text-[#475569]">
           <span className="font-semibold text-[#64748B]">P&apos;ship: </span>
           <strong className="text-[#111D48] font-bold">{partnershipText}</strong>
@@ -260,7 +260,7 @@ export function CurrentPlayStrip({ match, balls = [] }) {
         ref={timelineRef}
         onScroll={handleTimelineScroll}
         aria-label="Over by over ball timeline"
-        className="px-4 py-2.5 overflow-x-auto flex items-center gap-4 no-scrollbar"
+        className="px-5 py-3.5 overflow-x-auto flex items-center gap-4 no-scrollbar"
       >
         {overGroups.length === 0 ? (
           <span className="text-xs text-[#64748B] italic">Waiting for first delivery…</span>
@@ -275,7 +275,7 @@ export function CurrentPlayStrip({ match, balls = [] }) {
                   idx < overGroups.length - 1 ? 'pr-4 border-r border-[#DCE4F2]' : ''
                 }`}
               >
-                <span className="text-[11px] font-bold text-[#64748B] whitespace-nowrap tabular-nums">
+                <span className="text-xs font-bold text-[#64748B] whitespace-nowrap tabular-nums">
                   Over {grp.overNum}
                 </span>
 
@@ -286,7 +286,7 @@ export function CurrentPlayStrip({ match, balls = [] }) {
                       <span
                         key={b.seq}
                         title={`Over ${grp.overNum}: ${b.bowler} to ${b.batter} (${label})`}
-                        className={`w-7 h-7 rounded-full border inline-flex items-center justify-center text-[11px] font-extrabold tabular-nums shrink-0 ${chipClass(
+                        className={`w-8 h-8 rounded-full border inline-flex items-center justify-center text-xs font-extrabold tabular-nums shrink-0 ${chipClass(
                           b.outcome
                         )}`}
                       >
@@ -298,7 +298,7 @@ export function CurrentPlayStrip({ match, balls = [] }) {
                   {showNextEmpty ? (
                     <span
                       aria-label="Next delivery pending"
-                      className="w-7 h-7 rounded-full border-2 border-dashed border-slate-300 bg-transparent inline-block shrink-0"
+                      className="w-8 h-8 rounded-full border-2 border-dashed border-slate-300 bg-transparent inline-block shrink-0"
                     />
                   ) : null}
                 </div>

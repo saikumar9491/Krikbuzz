@@ -241,7 +241,7 @@ export function MatchCentre() {
       let initialBalls = [...(m.recentBalls || [])].sort((a, b) => b.seq - a.seq);
       if ((m.lastSeq || 0) > initialBalls.length) {
         try {
-          const since = Math.max(0, (m.lastSeq || 0) - 150);
+          const since = Math.max(0, (m.lastSeq || 0) - 260);
           const ballsRes = await api.getBalls(matchId, since);
           if (Array.isArray(ballsRes?.balls) && ballsRes.balls.length > 0) {
             initialBalls = [...ballsRes.balls].sort((a, b) => b.seq - a.seq);
@@ -338,7 +338,7 @@ export function MatchCentre() {
       setLastSeq((prev) => Math.max(prev, msg.seq));
       setBalls((prev) => {
         if (prev.some((b) => b.seq === msg.seq)) return prev;
-        return [incoming, ...prev].slice(0, 180);
+        return [incoming, ...prev].slice(0, 260);
       });
 
       let needsFullRefresh = false;
