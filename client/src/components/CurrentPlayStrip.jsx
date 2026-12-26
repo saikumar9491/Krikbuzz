@@ -5,7 +5,7 @@ function BatIcon() {
   return (
     <svg
       viewBox="0 0 24 24"
-      className="w-10 h-10 text-[#007BFF] shrink-0"
+      className="w-4 h-4 text-amber-700 shrink-0"
       fill="currentColor"
       aria-label="On strike"
     >
@@ -165,39 +165,39 @@ export function CurrentPlayStrip({ match, balls = [] }) {
       {/* TOP ROW: Two batters side by side + vertical divider + current bowler */}
       <div className="px-5 py-4 flex flex-col md:flex-row md:items-center md:justify-between gap-4 border-b border-[#DCE4F2]">
         {/* Batters side by side (1 row on mobile & desktop) */}
-        <div className="grid grid-cols-2 gap-3 md:flex md:items-center md:gap-7 flex-1 min-w-0">
+        <div className="grid grid-cols-2 gap-3 md:flex md:items-center md:gap-5 flex-1 min-w-0">
           {/* Striker */}
           <div className="flex items-center gap-3 min-w-0">
             <PlayerPortrait name={sc.striker} team={battingTeam} size="lg" />
-            <div className="min-w-0">
-              <div className="flex items-center gap-1 min-w-0">
-                <span className="text-xs sm:text-sm font-bold text-[#111D48] truncate">
-                  {sc.striker || '—'}
-                </span>
-                <BatIcon />
+            <div className="min-w-0 space-y-0.5">
+              <div className="text-xs sm:text-sm font-medium text-[#475569] truncate">
+                {sc.striker || '—'}
               </div>
-              <div className="flex items-baseline gap-1 tabular-nums">
-                <span className="font-display font-extrabold text-2xl leading-none text-[#111D48]">
+              <div className="flex items-center gap-1.5 tabular-nums">
+                <span className="font-display font-extrabold text-xl leading-none text-[#111D48]">
                   {strikerStats?.runs ?? 0}
                 </span>
                 <span className="text-xs font-medium text-[#64748B]">
                   ({strikerStats?.balls ?? 0})
                 </span>
+                <BatIcon />
               </div>
             </div>
           </div>
 
+          <span className="hidden md:inline-flex items-center justify-center text-xs font-bold text-[#94A3B8] select-none" aria-hidden="true">
+            +
+          </span>
+
           {/* Non-striker */}
           <div className="flex items-center gap-3 min-w-0">
             <PlayerPortrait name={sc.nonStriker} team={battingTeam} size="lg" />
-            <div className="min-w-0">
-              <div className="flex items-center gap-1 min-w-0">
-                <span className="text-xs sm:text-sm font-semibold text-[#334155] truncate">
-                  {sc.nonStriker || '—'}
-                </span>
+            <div className="min-w-0 space-y-0.5">
+              <div className="text-xs sm:text-sm font-medium text-[#475569] truncate">
+                {sc.nonStriker || '—'}
               </div>
               <div className="flex items-baseline gap-1 tabular-nums">
-                <span className="font-display font-extrabold text-2xl leading-none text-[#111D48]">
+                <span className="font-display font-extrabold text-xl leading-none text-[#111D48]">
                   {nonStrikerStats?.runs ?? 0}
                 </span>
                 <span className="text-xs font-medium text-[#64748B]">
@@ -209,19 +209,23 @@ export function CurrentPlayStrip({ match, balls = [] }) {
         </div>
 
         {/* Vertical Divider */}
-        <div className="hidden md:block w-px h-12 bg-[#DCE4F2] shrink-0" aria-hidden="true" />
+        <div className="hidden md:block w-px h-11 bg-[#DCE4F2] shrink-0" aria-hidden="true" />
 
         {/* Current Bowler */}
         <div className="pt-3 border-t border-[#DCE4F2] md:pt-0 md:border-t-0 flex items-center justify-between md:justify-end gap-3 shrink-0">
-          <div className="flex items-center gap-2.5 min-w-0">
-            <RedBallIcon />
-            <PlayerPortrait name={sc.currentBowler} team={bowlingTeam} size="lg" />
-            <div className="min-w-0">
-              <div className="text-xs sm:text-sm font-bold text-[#111D48] truncate">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="relative shrink-0">
+              <PlayerPortrait name={sc.currentBowler} team={bowlingTeam} size="lg" />
+              <span className="absolute -bottom-0.5 -left-1">
+                <RedBallIcon />
+              </span>
+            </div>
+            <div className="min-w-0 space-y-0.5">
+              <div className="text-xs sm:text-sm font-medium text-[#475569] truncate">
                 {sc.currentBowler || '—'}
               </div>
               <div className="flex items-baseline gap-1 tabular-nums text-xs text-[#64748B]">
-                <span className="font-display font-extrabold text-lg text-[#111D48]">
+                <span className="font-display font-extrabold text-xl leading-none text-[#111D48]">
                   {bowlerStats ? `${bowlerStats.wickets}-${bowlerStats.runsConceded}` : '0-0'}
                 </span>
                 <span>({bowlerStats?.overs || '0.0'})</span>
@@ -232,7 +236,7 @@ export function CurrentPlayStrip({ match, balls = [] }) {
       </div>
 
       {/* MIDDLE ROW: Partnership & Last Wicket */}
-      <div className="px-5 py-2.5 bg-[#F8FAFF] border-b border-[#DCE4F2] flex flex-wrap items-center gap-x-6 gap-y-1 text-xs sm:text-sm">
+      <div className="px-5 py-2.5 bg-white border-b border-[#DCE4F2] flex flex-wrap items-center gap-x-6 gap-y-1 text-xs">
         <div className="tabular-nums text-[#475569]">
           <span className="font-semibold text-[#64748B]">P&apos;ship: </span>
           <strong className="text-[#111D48] font-bold">{partnershipText}</strong>
