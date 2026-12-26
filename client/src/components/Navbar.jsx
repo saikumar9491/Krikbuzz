@@ -10,7 +10,7 @@ const NAV_LINKS = [
   { label: 'Live Matches', to: '/matches' },
   { label: 'Predictions', to: '/predictions' },
   { label: 'Leaderboard', to: '/leaderboard' },
-  { label: 'AI Insights', to: '/matches/demo?tab=ai' }
+  { label: 'AI Insights', to: '/ai-insights' }
 ];
 
 const MORE_LINKS = [
