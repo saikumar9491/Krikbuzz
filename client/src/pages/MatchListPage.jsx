@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
   AlertCircle,
   ArrowRight,
@@ -142,6 +142,7 @@ export function MatchListPage() {
   const { user } = useAuth();
   const { notify } = useToast();
   const navigate = useNavigate();
+  const location = useLocation();
 
   const [match, setMatch] = useState(null);
   const [leaderboard, setLeaderboard] = useState([]);
@@ -183,6 +184,15 @@ export function MatchListPage() {
   }, [fetchAll]);
 
   useEffect(() => {
+    if (location.hash) {
+      const target = document.getElementById(location.hash.slice(1));
+      if (target) {
+        target.scrollIntoView({ behavior: 'smooth' });
+      }
+    }
+  }, [location.hash]);
+
+  useEffect(() => {
     if (!user) {
       setMyPredictions([]);
       return;
@@ -191,7 +201,7 @@ export function MatchListPage() {
       .getMyPredictions('demo')
       .then((res) => setMyPredictions(res.predictions || []))
       .catch(() => {});
-  }, [user]);
+  }, [user, match?.cycleNumber, match?.innings]);
 
   const handleBall = useCallback(
     (msg) => {

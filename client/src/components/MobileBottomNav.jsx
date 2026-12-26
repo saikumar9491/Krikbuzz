@@ -7,14 +7,16 @@ export function MobileBottomNav() {
   const isHome = location.pathname === '/';
   const isPredict =
     location.pathname.startsWith('/matches/') && location.search.includes('predictions');
+  const isLeaderboard =
+    location.pathname.startsWith('/matches/') && location.search.includes('leaderboard');
   const isAI = location.pathname.startsWith('/matches/') && location.search.includes('ai');
-  const isLive = location.pathname.startsWith('/matches/') && !isPredict && !isAI;
+  const isLive = location.pathname.startsWith('/matches/') && !isPredict && !isLeaderboard && !isAI;
 
   const items = [
     { label: 'Home', to: '/', icon: Home, active: isHome },
     { label: 'Live', to: '/matches/demo', icon: Radio, active: isLive },
     { label: 'Predict', to: '/matches/demo?tab=predictions', icon: Trophy, active: isPredict },
-    { label: 'Leaderboard', to: '/#top-predictors', icon: BarChart3, active: location.hash === '#top-predictors' },
+    { label: 'Leaderboard', to: '/matches/demo?tab=leaderboard', icon: BarChart3, active: isLeaderboard },
     { label: 'AI', to: '/matches/demo?tab=ai', icon: Sparkles, active: isAI }
   ];
 

@@ -50,7 +50,7 @@ export function AdminPage() {
               <Shield className="w-5 h-5 text-gold" aria-hidden="true" />
               Admin Simulator Console
             </h1>
-            <p className="text-xs text-slate-400 mt-1">
+            <p className="text-xs text-[#334155] mt-1">
               Server-enforced admin controls for{' '}
               <code className="px-1.5 py-0.5 rounded bg-arena-800 border border-arena-700 text-brand-400 font-mono">
                 POST /api/matches/demo/simulate
@@ -75,7 +75,7 @@ export function AdminPage() {
           >
             <ShieldAlert className="w-9 h-9 text-wicket mx-auto" aria-hidden="true" />
             <h2 className="font-display text-lg font-bold text-ivory">Admin access required</h2>
-            <p className="text-xs text-slate-400 max-w-md mx-auto">
+            <p className="text-xs text-[#334155] max-w-md mx-auto">
               {user
                 ? `You are signed in as "${user.role}". Only admin accounts can control the simulator.`
                 : 'Sign in with an admin account to access simulation controls.'}
@@ -83,7 +83,7 @@ export function AdminPage() {
             {!user ? (
               <Link
                 to="/login"
-                className="inline-block mt-2 px-5 py-2.5 rounded-xl bg-brand text-arena-950 text-xs font-bold hover:bg-brand-400"
+                className="inline-block mt-2 px-5 py-2.5 rounded-xl bg-brand text-white text-xs font-bold hover:bg-brand-600"
               >
                 Log in
               </Link>
@@ -129,7 +129,7 @@ export function AdminPage() {
                     type="button"
                     disabled={busy}
                     onClick={() => run({ action: 'pause' }, 'Pause Loop')}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-arena-800 border border-arena-700 text-xs font-semibold text-slate-300 hover:text-ivory disabled:opacity-50 transition"
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-arena-800 border border-arena-700 text-xs font-semibold text-[#111D48] hover:border-brand disabled:opacity-50 transition"
                   >
                     <Pause className="w-3.5 h-3.5" aria-hidden="true" />
                     Pause Loop
@@ -180,7 +180,7 @@ export function AdminPage() {
                       onClick={() =>
                         run({ action: 'ball', count: 1, delivery: item.delivery }, item.label)
                       }
-                      className="px-3.5 py-2 rounded-xl border border-arena-700 bg-arena-950 text-xs font-mono font-semibold text-slate-200 hover:border-boundary hover:text-boundary-300 disabled:opacity-50 transition"
+                      className="px-3.5 py-2 rounded-xl border border-arena-700 bg-arena-950 text-xs font-mono font-semibold text-[#111D48] hover:border-boundary hover:text-boundary disabled:opacity-50 transition"
                     >
                       {item.label}
                     </button>
