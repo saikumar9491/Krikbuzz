@@ -22,6 +22,7 @@ import { Navbar } from '../components/Navbar.jsx';
 import { Footer } from '../components/Footer.jsx';
 import { MobileBottomNav } from '../components/MobileBottomNav.jsx';
 import { ScoreHeader } from '../components/ScoreHeader.jsx';
+import { CurrentPlayStrip } from '../components/CurrentPlayStrip.jsx';
 import { MediaImage, PlayerPortrait } from '../components/CricketAssets.jsx';
 import { BallFeed } from '../components/BallFeed.jsx';
 import { ScorecardPanel } from '../components/ScorecardPanel.jsx';
@@ -508,6 +509,8 @@ export function MatchCentre() {
               wsStatus={wsStatus}
               replayedCount={replayedCount}
             />
+
+            <CurrentPlayStrip match={match} balls={balls} />
 
             {/* Match State Banners: Not Started / Innings Break / Match Finished */}
             {isNotStarted ? (
