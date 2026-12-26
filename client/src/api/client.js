@@ -69,11 +69,13 @@ async function request(path, options = {}) {
   });
 
   let data = null;
+  let parseFailed = false;
   const text = await res.text();
   if (text) {
     try {
       data = JSON.parse(text);
     } catch {
+      parseFailed = true;
       data = { error: text };
     }
   }
@@ -84,6 +86,14 @@ async function request(path, options = {}) {
       res.status,
       data?.code || 'REQUEST_FAILED',
       data?.details
+    );
+  }
+
+  if (parseFailed || data === null) {
+    throw new ApiError(
+      'Backend API returned an invalid response. Check VITE_API_BASE_URL configuration.',
+      res.status || 502,
+      'INVALID_API_RESPONSE'
     );
   }
 
