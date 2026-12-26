@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import {
   AlertCircle,
   ArrowRight,
@@ -199,12 +199,30 @@ const FILTERS = [
 
 export function NewsPage() {
   const matchId = 'demo';
+  const [searchParams, setSearchParams] = useSearchParams();
+  const filterParam = searchParams.get('filter');
+  const initialFilter = FILTERS.some((f) => f.id === filterParam) ? filterParam : 'all';
+
   const [match, setMatch] = useState(null);
   const [balls, setBalls] = useState([]);
   const [lastSeq, setLastSeq] = useState(0);
-  const [activeFilter, setActiveFilter] = useState('all');
+  const [activeFilter, setActiveFilter] = useState(initialFilter);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+
+  useEffect(() => {
+    if (filterParam && FILTERS.some((f) => f.id === filterParam) && filterParam !== activeFilter) {
+      setActiveFilter(filterParam);
+    }
+  }, [filterParam]);
+
+  const selectFilter = (id) => {
+    setActiveFilter(id);
+    const next = new URLSearchParams(searchParams);
+    if (id === 'all') next.delete('filter');
+    else next.set('filter', id);
+    setSearchParams(next, { replace: true });
+  };
 
   const loadData = useCallback(async () => {
     setError(null);
@@ -393,7 +411,7 @@ export function NewsPage() {
                 type="button"
                 role="tab"
                 aria-selected={selected}
-                onClick={() => setActiveFilter(f.id)}
+                onClick={() => selectFilter(f.id)}
                 className={`min-h-[44px] shrink-0 inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs sm:text-sm font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#007BFF] ${
                   selected
                     ? 'bg-[#111D48] text-white'
@@ -459,7 +477,7 @@ export function NewsPage() {
                   </h2>
                   <button
                     type="button"
-                    onClick={() => setActiveFilter('all')}
+                    onClick={() => selectFilter('all')}
                     className="min-h-[44px] inline-flex items-center gap-2 px-5 py-2 rounded-full bg-[#111D48] text-white text-xs font-bold"
                   >
                     Show all news ({allItems.length})

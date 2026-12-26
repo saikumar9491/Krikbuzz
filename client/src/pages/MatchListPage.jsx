@@ -910,7 +910,7 @@ export function MatchListPage() {
               </h2>
 
               <Link
-                to="/matches/demo?tab=commentary"
+                to="/news"
                 className="sm:hidden text-xs font-semibold text-[#111D48] inline-flex items-center gap-1"
               >
                 View All <ArrowRight className="w-3 h-3" aria-hidden="true" />
@@ -1020,12 +1020,20 @@ export function MatchListPage() {
                         (highlightFilter === 'Results' && c.isDualFlag)
                     );
 
+              const newsFilterFor = (category) => {
+                if (category === 'Wickets') return 'wickets';
+                if (category === 'Top Performances') return 'milestones';
+                if (category === 'Boundaries') return 'big_overs';
+                if (category === 'Innings Summary' || category === 'Results') return 'results';
+                return 'all';
+              };
+
               return (
                 <div className="grid grid-cols-3 lg:grid-cols-5 gap-2 sm:gap-3">
                   {visibleCards.map((card, idx) => (
                     <Link
                       key={`${card.badge}-${idx}`}
-                      to="/matches/demo?tab=commentary"
+                      to={`/news?filter=${newsFilterFor(card.category)}`}
                       className={`group rounded-xl border border-[#DCE4F2] overflow-hidden bg-white hover:border-[#007BFF] shadow-sm transition flex-col ${
                         idx >= 3 && highlightFilter === 'All' ? 'hidden lg:flex' : 'flex'
                       }`}
