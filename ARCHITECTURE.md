@@ -59,7 +59,16 @@ When a client connects to `/ws?matchId=demo&since=42`:
 ### 2.4 Deterministic Scorecard & Grounded AI (Walkthrough Topic #2)
 - All runs, extras, wickets, **legal-ball-only overs** (`Math.floor(legalBalls / 6).${legalBalls % 6}`), run rate (`(runs * 6) / legalBalls`), batter stats, bowler figures, partnerships, and fall-of-wickets are computed deterministically by backend pure functions.
 - **Ball commentary (M6a):** prompt receives *only* that single ball's structured JSON fields; outputs one crisp line with strict timeout and deterministic fallback commentary if the LLM fails.
-- **"Ask the match" (M6b):** backend builds a compact verified `matchFacts` snapshot from MongoDB (scorecard, top batters/bowlers, completed overs, recent deliveries, innings summaries, match cycle info). System prompt strictly forbids inventing numbers or external history and requires explicit refusal when the data cannot answer (e.g., player career stats, weather, future outcomes, toss details not recorded). A post-check validates/guards responses when the question asks for unavailable out-of-scope info or when AI is unavailable.
+- **"Ask the match" (M6b) & Innings Summary (G2):** backend builds verified facts directly from MongoDB (`cycleNumber` + `lastSeq`). System prompt strictly forbids inventing numbers or external history and requires explicit refusal when the data cannot answer (e.g., player career stats, weather, future outcomes, toss details not recorded). A post-check (`extractNumericTokens`) validates **every numeric claim as a whole token** (preventing substring false positives like `"42"` inside `"142"`) and checks player initials against the active roster; any unverified AI output falls back cleanly to the exact deterministic text.
+
+### 2.4.1 Key Design Trade-offs
+| Decision | Trade-off | Why Chosen |
+|---|---|---|
+| Native `ws` over Socket.IO | Manual reconnect/replay logic instead of built-in rooms | Smaller framing overhead, single `JSON.stringify` fan-out across sockets, exact contract URL `/ws?matchId=<id>&since=<seq>` |
+| Persist-before-broadcast | Slight extra DB write latency before WS emit (~1–5ms) | Guarantees no client ever sees an uncommitted ball that disappears on reconnect replay |
+| Fail-closed AI moderation (`503`) | Chat pauses briefly if Gemini quota/outage occurs | Safer than failing open and letting unmoderated abuse reach fans |
+| Whole-token numeric verifier + deterministic fallback | Rejects creative paraphrasing that introduces extra numbers | Eliminates hallucinated stats in "Ask the match" and innings highlights |
+| Single always-on writer instance for `demo` | Not serverless-compatible (cannot use Vercel Functions) | Required so the `2.5s` simulator loop and persistent WebSockets never drop or double-write |
 
 ### 2.5 Prediction Locking, Integrity & Scoring (M4)
 - Buckets: `"0-5"`, `"6-10"`, `"11+"` (ordered index `0, 1, 2`).

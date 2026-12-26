@@ -192,23 +192,58 @@ See [ARCHITECTURE.md §2.7](./ARCHITECTURE.md#27-what-breaks-first-at-100000-fan
 
 ---
 
+## Test Logins
+
+No secrets or default admin passwords are committed to the repository.
+
+- **Fan account:** Sign up directly at `/signup` (or `POST /api/auth/signup`). Any client-supplied `role` is ignored; new accounts are always assigned `role: "fan"`.
+- **Admin account:** Set `ADMIN_EMAIL` and `ADMIN_PASSWORD` (min 8 chars) in your local `.env` or hosting dashboard, then run `npm --prefix server run seed:admin` once to create/update the admin user for `/admin` and `POST /api/matches/:id/simulate`.
+
+---
+
+## Honest Feature Status
+
+| Item | Status | Notes |
+|---|---|---|
+| **M1 — Auth & Roles** | Working | JWT + bcrypt, `fan`/`admin` enforced server-side (`auth.test.js` 6/6 passed). |
+| **M2 — Live Feed & Scorecard** | Working | Sequenced balls, legal-ball overs, CRR/RRR, optimistic locking (`scoringEngine.test.js` 11/11 passed). |
+| **M3 — Realtime & Replay** | Working | 8-step ordered reconnect replay (`wsReplay.test.js` 5/5 passed). 50 WS clients verified: **p50 1ms, p95 6ms, p99 6ms, max 7ms**, spread `5.72ms`, `0` drops/dupes. |
+| **M4 — Predictions & Leaderboard** | Working | Atomic lock on over start, one per fan per over, `10`/`3`/`0` scoring, incomplete overs voided (`predictions.test.js` 5/5, `predictionConcurrency.test.js` 5/5). |
+| **M5 — Fan Chat, Rate Limit & Moderation** | Working | 5 msgs / 10s (`429`), abuse filter + AI moderation (`422`), fail-closed `503` on AI outage (`chat.test.js` 7/7 passed). |
+| **M6a — Non-Blocking AI Commentary** | Working | Broadcasts immediately before AI queue runs (`aiNonBlocking.test.js` 1/1, `aiSustainability.test.js` 3/3). |
+| **M6b — Grounded "Ask the Match"** | Working | Out-of-scope/injection guardrails, deterministic stats, whole-token numeric verifier (`aiPhase7.test.js` 5/5, `aiGrounding.test.js` 5/5). |
+| **M7 — Product Quality & Dark-Navy UI** | Working | Dark navy (`#070D1F`) + `#00E59B` accent, mobile-first (`380px+`), sticky scoreboard, last-6 strip, 5 accessible keyboard-navigable tabs (`Live`, `Predict`, `Leaderboard`, `Chat`, `Ask`), subtle 4/6/W animations, reduced motion respected, Wikimedia Commons credits in `ASSET_CREDITS.md`. |
+| **G1 — Multi-Instance WS (Redis Pub/Sub)** | Working | Verified via simulated Redis pub/sub broker (`g1MultiInstance.test.js` 4/4 passed). Live multi-node Redis deployment pending `REDIS_URL`. |
+| **G2 — AI Innings Summary (3 highlights)** | Working | Grounded whole-token numeric verifier added (`aiGrounding.test.js`). |
+| **Live Gemini API** | Quota blocked locally | `tests/aiLiveGemini.test.js` hit **HTTP 429 (quota exceeded)** on the local key; Ask and Summary safely fall back to `deterministic`, and Moderation fails closed (`503`). |
+| **Cloud Deployment** | Pending | `render.yaml`, `railway.json`, and `client/vercel.json` are ready; live URLs pending your hosting account setup. |
+
+---
+
 ## Test Commands & Actual Local Results
 
-See [TEST_REPORT.md](./TEST_REPORT.md) for the complete Requirement Traceability Matrix and security audit.
-
 ```bash
-npm --prefix server test          # 9/9 active files, 52/52 passed (1 live Gemini skipped)
+npm --prefix server test          # 13/14 files, 70/74 passed (4 failed in aiLiveGemini.test.js due to Gemini HTTP 429 quota)
 npm --prefix client test          # 2/2 files, 2/2 passed
-npm --prefix client run build     # PASS (269.04 kB JS / 80.15 kB gzip)
-npm run loadtest:ws               # 50/50 clients, p50=2ms p95=3ms p99=4ms max=4ms (spread 3.45ms)
-npm --prefix client run test:e2e  # 6/6 Playwright Chromium tests passed (320px–1440px)
+npm --prefix client run build     # PASS (315.36 kB JS / 91.24 kB gzip, 48.45 kB CSS / 9.07 kB gzip)
+node server/src/scripts/loadTestWs.js ws://127.0.0.1:<port> 50 6500
+                                  # 50/50 clients, 6 balls (300 samples), p50=1ms p95=6ms p99=6ms max=7ms, spread=5.72ms, 0 errors
 ```
 
 ---
 
+## AI Usage Log
+
+- **Audit & Gap Fixes (Phase 1–2):** Used an AI coding assistant (Antigravity) to audit `krikbuzz-live/` against M1–M7, G1–G2, and the API/WS contract; identified and fixed substring numeric matching in `askService.js` and added whole-token numeric verification in `summaryService.js`, plus unit tests in `server/tests/aiGrounding.test.js`.
+- **Frontend Redesign (Phase 3):** Redesigned the client theme (`tailwind.config.js`, `index.css`, `utils/format.js`), Home hero, sticky `ScoreHeader`, and 5-tab accessible `MatchCentre` into a mobile-first dark-navy layout. Reused existing Wikimedia Commons photographs already licensed and documented in `ASSET_CREDITS.md`.
+- **Testing & Docs (Phase 4–5):** Executed the full server suite, client tests, Vite production build, and 50-client WS load test, recording only real measured results and updating `README.md` / `ARCHITECTURE.md`.
+- **In-App Runtime AI:** Google Gemini REST provider (`server/src/ai/geminiProvider.js`) powers non-blocking commentary, nuanced chat moderation, "Ask the match" phrasing, and G2 innings summaries — strictly behind deterministic guardrails and whole-token factual checks.
+
+---
+
 ## Known Limitations
-- **Live Gemini API:** Not yet executed against Google's servers because `GEMINI_API_KEY` is unset locally (`aiLiveGemini.test.js` skips cleanly; grounded deterministic fallbacks run locally).
-- **Live Redis Pub/Sub (G1):** Implemented and ready (`REDIS_URL`), but 2-instance Redis test has not been run locally.
+- **Live Gemini API quota:** Local `GEMINI_API_KEY` returned HTTP `429` (`You exceeded your current quota`). Use an active-quota key (or set `AI_PROVIDER=none` for deterministic-only demos) before evaluation.
+- **Live Redis Pub/Sub (G1):** Tested with a simulated broker (`g1MultiInstance.test.js`); live multi-instance deployment requires provisioning `REDIS_URL`.
 - **Cloud deployment:** Live HTTPS/WSS URLs are pending account setup steps below.
 
 ---
