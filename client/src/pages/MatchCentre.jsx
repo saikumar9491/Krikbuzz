@@ -119,7 +119,18 @@ export function MatchCentre() {
 
       const m = matchRes.match;
       setMatch(m);
-      const initialBalls = [...(m.recentBalls || [])].sort((a, b) => b.seq - a.seq);
+      let initialBalls = [...(m.recentBalls || [])].sort((a, b) => b.seq - a.seq);
+      if ((m.lastSeq || 0) > initialBalls.length) {
+        try {
+          const since = Math.max(0, (m.lastSeq || 0) - 150);
+          const ballsRes = await api.getBalls(matchId, since);
+          if (Array.isArray(ballsRes?.balls) && ballsRes.balls.length > 0) {
+            initialBalls = [...ballsRes.balls].sort((a, b) => b.seq - a.seq);
+          }
+        } catch {
+          // keep m.recentBalls fallback
+        }
+      }
       setBalls(initialBalls);
       setLastSeq(m.lastSeq || initialBalls[0]?.seq || 0);
       setLeaderboard(lbRes.leaderboard || []);
