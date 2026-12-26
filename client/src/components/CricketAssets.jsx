@@ -160,15 +160,21 @@ export function PlayerPortrait({ name = '', team = '', size = 'sm', className = 
     return <UserAvatar name={name} size={size} className={className} />;
   }
 
+  const facePosition =
+    media.objectPosition === 'object-left' ? 'object-[25%_18%]' : 'object-[50%_18%]';
+
   return (
-    <MediaImage
-      src={media.src}
-      alt={`Archival photograph of ${media.fullName} (${media.credit})`}
-      width={480}
-      height={480}
-      fallback={<UserAvatar name={name} size={size} className={className} />}
-      className={`${sz} rounded-full shrink-0 object-cover ${media.objectPosition} ring-2 ${ringTone} bg-arena-800 ${className}`}
-    />
+    <span className={`${sz} rounded-full shrink-0 overflow-hidden ring-2 ${ringTone} bg-arena-800 inline-block ${className}`}>
+      <MediaImage
+        key={media.src}
+        src={media.src}
+        alt={`Archival photograph of ${media.fullName} (${media.credit})`}
+        width={480}
+        height={480}
+        fallback={<UserAvatar name={name} size={size} />}
+        className={`w-full h-full object-cover ${facePosition} scale-125`}
+      />
+    </span>
   );
 }
 

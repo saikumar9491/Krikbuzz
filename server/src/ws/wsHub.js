@@ -141,7 +141,7 @@ export function createWsHub({ server, env, redis = null }) {
     pubSub.publish(matchId, payload);
   }
 
-  function broadcastBall({ matchId, ball, scorecard, predictionWindow }) {
+  function broadcastBall({ matchId, ball, scorecard, predictionWindow, activeInnings }) {
     broadcast(matchId, {
       type: 'ball',
       seq: ball.seq,
@@ -149,7 +149,8 @@ export function createWsHub({ server, env, redis = null }) {
       broadcastAt: Date.now(),
       ball,
       scorecard: scorecard || ball.snapshot,
-      predictionWindow
+      predictionWindow,
+      ...(activeInnings ? { activeInnings } : {})
     });
   }
 

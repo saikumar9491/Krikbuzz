@@ -92,11 +92,14 @@ export async function createServerInstance(overrides = {}) {
     coordinator: matchCoordinator,
     onBallPersisted: ({ matchId, ball, match, predictionWindow, overJustLocked }) => {
       // Broadcast immediately after MongoDB commit — AI never blocks the live feed
+      const activeInnings =
+        match.inningsData?.find((i) => i.innings === ball.innings) || null;
       wsHubRef.current?.broadcastBall({
         matchId,
         ball,
         scorecard: match.scorecard,
-        predictionWindow
+        predictionWindow,
+        activeInnings
       });
 
       if (overJustLocked) {

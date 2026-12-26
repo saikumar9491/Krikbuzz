@@ -43,12 +43,124 @@ const TABS = [
   { id: 'leaderboard', label: 'Leaderboard', icon: Medal }
 ];
 
-function syncInningsDataWithScorecard(inningsData, activeInnings, sc) {
+function formatOversCount(legalBalls = 0) {
+  return `${Math.floor(legalBalls / 6)}.${legalBalls % 6}`;
+}
+
+function applyBallToInningsData(inningsData, activeInnings, sc, incoming, applyStats) {
   if (!Array.isArray(inningsData) || !sc || !activeInnings) return inningsData;
   let found = false;
   const next = inningsData.map((inn) => {
     if (inn.innings !== activeInnings) return inn;
     found = true;
+
+    let batters = Array.isArray(inn.batters) ? inn.batters.map((b) => ({ ...b })) : [];
+    let bowlers = Array.isArray(inn.bowlers) ? bowlersCopy(inn.bowlers) : [];
+
+    if (applyStats && incoming) {
+      const extrasType = incoming.extrasType || 'none';
+      const runsOffBat = incoming.batterRuns ?? 0;
+      const totalRuns = incoming.totalRuns ?? 0;
+      const isLegal = incoming.isLegal !== false;
+      const isWicket = Boolean(incoming.isWicket);
+      const wicketType = incoming.dismissalType || 'bowled';
+      const batterName = incoming.batter;
+      const bowlerName = incoming.bowler;
+
+      if (batterName) {
+        let b = batters.find((x) => x.name === batterName);
+        if (!b) {
+          b = {
+            name: batterName,
+            team: inn.battingTeam || '',
+            runs: 0,
+            balls: 0,
+            fours: 0,
+            sixes: 0,
+            strikeRate: 0,
+            isOut: false,
+            dismissal: 'not out'
+          };
+          batters.push(b);
+        }
+        if (extrasType !== 'wide') {
+          b.balls = (b.balls || 0) + 1;
+          b.runs = (b.runs || 0) + runsOffBat;
+          if (runsOffBat === 4) b.fours = (b.fours || 0) + 1;
+          if (runsOffBat === 6) b.sixes = (b.sixes || 0) + 1;
+          b.strikeRate = b.balls > 0 ? Number(((b.runs * 100) / b.balls).toFixed(2)) : 0;
+        }
+        if (isWicket) {
+          b.isOut = true;
+          b.dismissal = wicketType === 'runOut' ? 'run out' : `${wicketType} b ${bowlerName}`;
+        }
+      }
+
+      if (bowlerName) {
+        let bw = bowlers.find((x) => x.name === bowlerName);
+        if (!bw) {
+          bw = {
+            name: bowlerName,
+            team: inn.bowlingTeam || '',
+            overs: '0.0',
+            legalBalls: 0,
+            maidens: 0,
+            runsConceded: 0,
+            wickets: 0,
+            wides: 0,
+            noBalls: 0,
+            economy: 0
+          };
+          bowlers.push(bw);
+        }
+        if (extrasType !== 'bye' && extrasType !== 'legBye') {
+          bw.runsConceded = (bw.runsConceded || 0) + totalRuns;
+        }
+        if (extrasType === 'wide') bw.wides = (bw.wides || 0) + 1;
+        if (extrasType === 'noBall') bw.noBalls = (bw.noBalls || 0) + 1;
+        if (isLegal) {
+          bw.legalBalls = (bw.legalBalls || 0) + 1;
+        }
+        bw.overs = formatOversCount(bw.legalBalls || 0);
+        bw.economy =
+          bw.legalBalls > 0 ? Number(((bw.runsConceded * 6) / bw.legalBalls).toFixed(2)) : 0;
+        if (isWicket && wicketType !== 'runOut') {
+          bw.wickets = (bw.wickets || 0) + 1;
+        }
+      }
+    }
+
+    // Ensure new striker/nonStriker/bowler exist in arrays right after rotation or wicket
+    for (const name of [sc.striker, sc.nonStriker].filter(Boolean)) {
+      if (!batters.some((x) => x.name === name)) {
+        batters.push({
+          name,
+          team: inn.battingTeam || '',
+          runs: 0,
+          balls: 0,
+          fours: 0,
+          sixes: 0,
+          strikeRate: 0,
+          isOut: false,
+          dismissal: 'not out'
+        });
+      }
+    }
+    if (sc.currentBowler && !bowlers.some((x) => x.name === sc.currentBowler)) {
+      bowlers.push({
+        name: sc.currentBowler,
+        team: inn.bowlingTeam || '',
+        overs: '0.0',
+        legalBalls: 0,
+        maidens: 0,
+        runsConceded: 0,
+        wickets: 0,
+        wides: 0,
+        noBalls: 0,
+        economy: 0
+      });
+    }
+
     return {
       ...inn,
       runs: sc.runs ?? inn.runs,
@@ -58,10 +170,17 @@ function syncInningsDataWithScorecard(inningsData, activeInnings, sc) {
       runRate: sc.runRate ?? inn.runRate,
       extras: sc.extras ?? inn.extras,
       striker: sc.striker ?? inn.striker,
-      nonStriker: sc.nonStriker ?? inn.nonStriker
+      nonStriker: sc.nonStriker ?? inn.nonStriker,
+      currentBowler: sc.currentBowler ?? inn.currentBowler,
+      batters,
+      bowlers
     };
   });
   return found ? next : inningsData;
+}
+
+function bowlersCopy(list) {
+  return list.map((bw) => ({ ...bw }));
 }
 
 export function MatchCentre() {
@@ -219,12 +338,13 @@ export function MatchCentre() {
       setLastSeq((prev) => Math.max(prev, msg.seq));
       setBalls((prev) => {
         if (prev.some((b) => b.seq === msg.seq)) return prev;
-        return [incoming, ...prev].slice(0, 120);
+        return [incoming, ...prev].slice(0, 180);
       });
 
       let needsFullRefresh = false;
       setMatch((prev) => {
         if (!prev) return prev;
+        const alreadyApplied = msg.seq <= (prev.lastSeq || 0);
         const nextCycle =
           msg.predictionWindow?.cycleNumber ?? incoming.cycleNumber ?? prev.cycleNumber;
         const nextInnings = msg.predictionWindow?.innings ?? incoming.innings ?? prev.innings;
@@ -232,6 +352,31 @@ export function MatchCentre() {
 
         if (nextCycle !== prev.cycleNumber || nextInnings !== prev.innings) {
           needsFullRefresh = true;
+        }
+        if (alreadyApplied && !needsFullRefresh) return prev;
+
+        let nextInningsData;
+        if (msg.activeInnings) {
+          const baseList =
+            nextCycle !== prev.cycleNumber
+              ? []
+              : Array.isArray(prev.inningsData)
+              ? prev.inningsData
+              : [];
+          const exists = baseList.some((inn) => inn.innings === msg.activeInnings.innings);
+          nextInningsData = exists
+            ? baseList.map((inn) =>
+                inn.innings === msg.activeInnings.innings ? msg.activeInnings : inn
+              )
+            : [...baseList, msg.activeInnings];
+        } else {
+          nextInningsData = applyBallToInningsData(
+            prev.inningsData,
+            incoming.innings ?? prev.innings,
+            nextScorecard,
+            incoming,
+            !alreadyApplied && !needsFullRefresh
+          );
         }
 
         const updated = {
@@ -241,11 +386,7 @@ export function MatchCentre() {
           innings: nextInnings,
           startedOver: msg.predictionWindow?.lockedUpToOver ?? prev.startedOver,
           scorecard: nextScorecard,
-          inningsData: syncInningsDataWithScorecard(
-            prev.inningsData,
-            incoming.innings ?? prev.innings,
-            nextScorecard
-          ),
+          inningsData: nextInningsData,
           predictionWindow: msg.predictionWindow || prev.predictionWindow,
           lastResult: incoming.resultText || prev.lastResult
         };
@@ -396,14 +537,14 @@ export function MatchCentre() {
 
   // Compute deterministic Top Scorer & Leading Wicket-Taker from stored inningsData
   const allBatters = (match?.inningsData || []).flatMap((inn) =>
-    (inn.batters || []).map((b) => ({ ...b, team: inn.battingTeam }))
+    (inn.batters || []).map((b) => ({ ...b, team: inn.battingTeam, innings: inn.innings }))
   );
   const topScorer = allBatters.reduce(
     (best, b) => (!best || b.runs > best.runs ? b : best),
     null
   );
   const allBowlers = (match?.inningsData || []).flatMap((inn) =>
-    (inn.bowlers || []).map((bw) => ({ ...bw, team: inn.bowlingTeam }))
+    (inn.bowlers || []).map((bw) => ({ ...bw, team: inn.bowlingTeam, innings: inn.innings }))
   );
   const topBowler = allBowlers.reduce(
     (best, bw) =>
@@ -595,93 +736,6 @@ export function MatchCentre() {
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
                 {/* Main Content (8 cols) */}
                 <div className="lg:col-span-8 space-y-5 min-w-0">
-                  {/* Current Batters, Bowler & Active Partnership */}
-                  <section
-                    aria-label="Current batters, bowler and partnership"
-                    className="rounded-[16px] border border-[#DCE4F2] bg-white shadow-surface p-4 sm:p-5 space-y-4"
-                  >
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <h2 className="font-display font-bold text-base text-[#111D48]">
-                        At the Crease &amp; Partnership
-                      </h2>
-                      <span className="text-xs font-semibold text-[#475569] tabular-nums">
-                        Pair total:{' '}
-                        <strong className="text-[#111D48]">
-                          {(strikerStats?.runs ?? 0) + (nonStrikerStats?.runs ?? 0)} runs
-                        </strong>{' '}
-                        ({(strikerStats?.balls ?? 0) + (nonStrikerStats?.balls ?? 0)} balls)
-                      </span>
-                    </div>
-
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                      <div className="rounded-xl border border-[#007BFF]/35 bg-blue-50/50 p-3 flex items-center gap-3">
-                        <PlayerPortrait
-                          name={match?.scorecard?.striker}
-                          team={match?.scorecard?.battingTeam}
-                          size="md"
-                        />
-                        <div className="min-w-0">
-                          <span className="text-[10px] font-bold uppercase tracking-wider text-[#007BFF] block">
-                            Striker
-                          </span>
-                          <p className="text-xs font-bold text-[#111D48] truncate">
-                            {match?.scorecard?.striker || '—'} *
-                          </p>
-                          <p className="text-xs font-mono tabular-nums text-[#475569]">
-                            <strong className="text-[#111D48]">{strikerStats?.runs ?? 0}</strong> ({strikerStats?.balls ?? 0})
-                          </p>
-                        </div>
-                      </div>
-
-                      <div className="rounded-xl border border-[#DCE4F2] bg-[#F8FAFF] p-3 flex items-center gap-3">
-                        <PlayerPortrait
-                          name={match?.scorecard?.nonStriker}
-                          team={match?.scorecard?.battingTeam}
-                          size="md"
-                        />
-                        <div className="min-w-0">
-                          <span className="text-[10px] font-bold uppercase tracking-wider text-[#64748B] block">
-                            Non-Striker
-                          </span>
-                          <p className="text-xs font-bold text-[#111D48] truncate">
-                            {match?.scorecard?.nonStriker || '—'}
-                          </p>
-                          <p className="text-xs font-mono tabular-nums text-[#475569]">
-                            <strong className="text-[#111D48]">{nonStrikerStats?.runs ?? 0}</strong> ({nonStrikerStats?.balls ?? 0})
-                          </p>
-                        </div>
-                      </div>
-
-                      <div className="rounded-xl border border-[#DCE4F2] bg-[#F8FAFF] p-3 flex items-center gap-3">
-                        <PlayerPortrait
-                          name={match?.scorecard?.currentBowler}
-                          team={
-                            String(match?.scorecard?.battingTeam || '').toLowerCase().includes('india')
-                              ? 'Australia'
-                              : 'India'
-                          }
-                          size="md"
-                        />
-                        <div className="min-w-0">
-                          <span className="text-[10px] font-bold uppercase tracking-wider text-[#EF4444] block">
-                            Bowler
-                          </span>
-                          <p className="text-xs font-bold text-[#111D48] truncate">
-                            {match?.scorecard?.currentBowler || '—'}
-                          </p>
-                          <p className="text-xs font-mono tabular-nums text-[#475569]">
-                            <strong className="text-[#111D48]">
-                              {bowlerStats
-                                ? `${bowlerStats.wickets}/${bowlerStats.runsConceded}`
-                                : '0/0'}
-                            </strong>{' '}
-                            ({bowlerStats?.overs || '0.0'})
-                          </p>
-                        </div>
-                      </div>
-                    </div>
-                  </section>
-
                   {latestSummary ? (
                     <section
                       aria-label="Latest innings highlights"
@@ -700,7 +754,7 @@ export function MatchCentre() {
                         <div className="flex flex-wrap items-center justify-between gap-2 mb-1.5">
                           <h2 className="text-[11px] font-display font-bold uppercase tracking-wider text-[#007BFF] flex items-center gap-1.5">
                             <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
-                            Latest Match Highlights
+                            Latest Match Highlights — Innings {latestSummary.innings}
                           </h2>
                           <span className="text-[10px] text-[#64748B]">Innings {latestSummary.innings}</span>
                         </div>
@@ -721,7 +775,7 @@ export function MatchCentre() {
                         <PlayerPortrait name={topScorer.name} team={topScorer.team} size="lg" />
                         <div className="min-w-0">
                           <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-700 block">
-                            Top Scorer
+                            Top Scorer (Inn {topScorer.innings})
                           </span>
                           <p className="font-display font-bold text-sm text-[#111D48] truncate">
                             {topScorer.name}
@@ -738,7 +792,7 @@ export function MatchCentre() {
                         <PlayerPortrait name={topBowler.name} team={topBowler.team} size="lg" />
                         <div className="min-w-0">
                           <span className="text-[10px] font-bold uppercase tracking-wider text-red-700 block">
-                            Leading Bowler
+                            Leading Bowler (Inn {topBowler.innings})
                           </span>
                           <p className="font-display font-bold text-sm text-[#111D48] truncate">
                             {topBowler.name}
