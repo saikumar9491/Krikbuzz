@@ -32,12 +32,15 @@ export function MobileBottomNav() {
             <Link
               key={item.label}
               to={item.to}
-              className={`flex flex-col items-center justify-center gap-1 text-[10px] font-semibold transition ${
-                item.active ? 'text-[#FF6B1A] font-bold' : 'text-slate-500 hover:text-slate-900'
+              className={`relative flex flex-col items-center justify-center gap-1 text-[10px] font-semibold transition ${
+                item.active ? 'text-[#FF6B1A] font-bold' : 'text-[#111D48] hover:text-[#FF6B1A]'
               }`}
             >
               <Icon className="w-5 h-5" aria-hidden="true" />
               <span>{item.label}</span>
+              {item.active ? (
+                <span className="absolute bottom-1 w-8 h-[3px] rounded-full bg-[#FF6B1A]" aria-hidden="true" />
+              ) : null}
             </Link>
           );
         })}
