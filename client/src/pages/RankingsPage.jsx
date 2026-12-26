@@ -28,12 +28,12 @@ function computeRankingsFromBalls(match, balls) {
   const teamMap = new Map();
 
   for (const b of cycleBalls) {
-    const extrasType = b.extrasType || 'none';
-    const runsOffBat = b.batterRuns ?? 0;
+    const extrasType = b.extras?.type || b.extrasType || 'none';
+    const runsOffBat = b.runsOffBat ?? b.batterRuns ?? 0;
     const totalRuns = b.totalRuns ?? 0;
     const isLegal = b.isLegal !== false;
     const isWicket = Boolean(b.isWicket);
-    const dismissalType = b.dismissalType || 'bowled';
+    const dismissalType = b.wicketType || b.dismissalType || 'bowled';
 
     // Team aggregation (per innings & battingTeam)
     const tKey = `${b.innings}-${b.battingTeam}`;

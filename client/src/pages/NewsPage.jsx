@@ -60,10 +60,13 @@ function buildMatchNews({ match, balls }) {
     overAgg.set(overKey, prevOver);
 
     // Batter 50 / 100 milestones
-    if (b.batter && (b.extrasType || 'none') !== 'wide') {
+    const extrasType = b.extras?.type || b.extrasType || 'none';
+    const runsOffBat = b.runsOffBat ?? b.batterRuns ?? 0;
+    const dismissalType = b.wicketType || b.dismissalType || 'out';
+    if (b.batter && extrasType !== 'wide') {
       const bKey = `${b.innings}-${b.batter}`;
       const prevRuns = batterTotals.get(bKey) || 0;
-      const nextRuns = prevRuns + (b.batterRuns ?? 0);
+      const nextRuns = prevRuns + runsOffBat;
       batterTotals.set(bKey, nextRuns);
 
       if (prevRuns < 50 && nextRuns >= 50) {
@@ -104,11 +107,11 @@ function buildMatchNews({ match, balls }) {
         badgeClass: 'bg-red-100 text-red-800 border-red-200',
         icon: Target,
         overText: `Inn ${b.innings} · ${overLabel}`,
-        headline: `${b.bowler} dismisses ${b.batter} (${b.dismissalType || 'out'})`,
+        headline: `${b.bowler} dismisses ${b.batter} (${dismissalType})`,
         detail: `${b.bowlingTeam} strike as ${b.battingTeam} move to ${b.snapshot?.runs ?? 0}/${b.snapshot?.wickets ?? 0} in ${b.snapshot?.overs || '0.0'} overs.`
       });
 
-      if (b.bowler && b.dismissalType !== 'runOut') {
+      if (b.bowler && dismissalType !== 'runOut') {
         const bwKey = `${b.innings}-${b.bowler}`;
         const prevW = bowlerWickets.get(bwKey) || 0;
         const nextW = prevW + 1;

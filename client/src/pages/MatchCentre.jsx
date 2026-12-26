@@ -58,12 +58,12 @@ function applyBallToInningsData(inningsData, activeInnings, sc, incoming, applyS
     let bowlers = Array.isArray(inn.bowlers) ? bowlersCopy(inn.bowlers) : [];
 
     if (applyStats && incoming) {
-      const extrasType = incoming.extrasType || 'none';
-      const runsOffBat = incoming.batterRuns ?? 0;
+      const extrasType = incoming.extras?.type || incoming.extrasType || 'none';
+      const runsOffBat = incoming.runsOffBat ?? incoming.batterRuns ?? 0;
       const totalRuns = incoming.totalRuns ?? 0;
       const isLegal = incoming.isLegal !== false;
       const isWicket = Boolean(incoming.isWicket);
-      const wicketType = incoming.dismissalType || 'bowled';
+      const wicketType = incoming.wicketType || incoming.dismissalType || 'bowled';
       const batterName = incoming.batter;
       const bowlerName = incoming.bowler;
 
