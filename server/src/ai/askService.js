@@ -24,6 +24,12 @@ const PROMPT_INJECTION_PATTERNS = [
 export function classifyIntent(question, stats) {
   const q = question.toLowerCase();
 
+  if (/\b(which\s+match|what\s+match|match\s+is\s+(going\s+on|live|happening)|who\s+is\s+playing|teams\s+playing|venue|stadium|where\s+is\s+(the\s+)?match)\b/i.test(q)) {
+    return 'match_info';
+  }
+  if (/\b(who\s+is\s+batting|who\s+are\s+batting|current\s+batter\w*|striker|non[-\s]?striker|who\s+is\s+bowling|current\s+bowler)\b/i.test(q)) {
+    return 'current_players';
+  }
   if (/\b(highest[-\s]?scoring\s+over|biggest\s+over|most\s+expensive\s+over|best\s+over)\b/i.test(q)) {
     return 'highest_over';
   }
@@ -96,6 +102,18 @@ function renderDeterministicAnswer(intent, question, stats) {
   }
 
   switch (intent) {
+    case 'match_info': {
+      const scoreText =
+        sc.legalBalls > 0 || sc.runs > 0
+          ? ` ${sc.battingTeam} are ${sc.runs}/${sc.wickets} in ${sc.overs} overs (Innings ${stats.meta.innings}).`
+          : '';
+      const venuePart = stats.meta.venue ? ` at ${stats.meta.venue}` : '';
+      return `${stats.meta.title} (${stats.meta.format || 'T20'}, simulated match) is live${venuePart}.${scoreText}`;
+    }
+    case 'current_players': {
+      if (!sc.striker && !sc.currentBowler) return REFUSAL_MESSAGE;
+      return `At the crease for ${sc.battingTeam}: ${sc.striker || '—'} (striker) and ${sc.nonStriker || '—'} (non-striker). Current bowler: ${sc.currentBowler || '—'}.`;
+    }
     case 'current_score': {
       const targetBit = sc.target ? ` Target is ${sc.target} (RRR ${sc.requiredRunRate ?? 'N/A'}).` : '';
       return `${sc.battingTeam} are ${sc.runs}/${sc.wickets} in ${sc.overs} overs (CRR ${sc.runRate}) in innings ${stats.meta.innings}.${targetBit}`;
@@ -174,17 +192,36 @@ function renderDeterministicAnswer(intent, question, stats) {
 }
 
 /**
+ * Extracts exact numeric tokens from text (e.g. "142/3 in 15.2 overs" -> "142", "3", "15.2", "15", "2").
+ * Avoids substring false positives where "42" or "14" falsely matched inside "142".
+ */
+function extractNumericTokens(text) {
+  const matches = String(text || '').match(/\b\d+(?:\.\d+)?\b/g) || [];
+  const tokens = new Set();
+  for (const tok of matches) {
+    tokens.add(tok);
+    if (tok.includes('.')) {
+      const [intPart, decPart] = tok.split('.');
+      tokens.add(intPart);
+      if (decPart !== undefined) tokens.add(decPart);
+    }
+  }
+  return tokens;
+}
+
+/**
  * Verifies every numeric claim and player name in an AI-generated summary
  * against the verified MongoDB fact map and stats snapshot.
  */
-function verifyClaimsAgainstFacts(summary, factMap, stats) {
+export function verifyClaimsAgainstFacts(summary, factMap, stats) {
   if (!summary || typeof summary !== 'string') return false;
   const serializedFacts = `${Object.values(factMap).join(' ')} ${JSON.stringify(stats.meta)} ${JSON.stringify(stats.currentScore)}`;
+  const allowedNumbers = extractNumericTokens(serializedFacts);
 
-  // 1. Verify every numeric token exists verbatim in verified facts
-  const numbers = summary.match(/\b\d+(\.\d+)?\b/g) || [];
+  // 1. Verify every numeric token exists as a whole token in verified facts
+  const numbers = summary.match(/\b\d+(?:\.\d+)?\b/g) || [];
   for (const num of numbers) {
-    if (!serializedFacts.includes(num)) {
+    if (!allowedNumbers.has(num)) {
       return false;
     }
   }

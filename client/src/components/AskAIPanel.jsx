@@ -57,10 +57,12 @@ export function AskAIPanel({ matchId }) {
     setError(null);
 
     rec.onresult = (event) => {
-      const transcript = event.results?.[0]?.[0]?.transcript || '';
+      const transcript = String(event.results?.[0]?.[0]?.transcript || '').trim();
       if (transcript) {
         setQuestion(transcript);
-        submitQuestion(transcript);
+        if (transcript.split(/\s+/).length >= 3) {
+          submitQuestion(transcript);
+        }
       }
     };
     rec.onerror = () => {
