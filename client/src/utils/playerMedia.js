@@ -51,25 +51,25 @@ export const PLAYER_MEDIA = Object.freeze({
     id: 'hardik-pandya',
     fullName: 'Hardik Pandya',
     team: 'India',
-    src: '/images/players/hardik-pandya.webp',
+    src: '/images/players/hardik-pandya.jpg',
     objectPosition: 'object-top',
-    credit: 'Wikimedia Commons (CC BY 3.0)'
+    credit: 'User provided'
   },
   'R. Jadeja': {
     id: 'ravindra-jadeja',
     fullName: 'Ravindra Jadeja',
     team: 'India',
-    src: '/images/players/ravindra-jadeja.webp',
+    src: '/images/players/ravindra-jadeja.jpg',
     objectPosition: 'object-top',
-    credit: 'Wikimedia Commons (CC BY 3.0)'
+    credit: 'User provided'
   },
   'J. Bumrah': {
     id: 'jasprit-bumrah',
     fullName: 'Jasprit Bumrah',
     team: 'India',
-    src: '/images/players/jasprit-bumrah.webp',
+    src: '/images/players/jasprit-bumrah.jpg',
     objectPosition: 'object-top',
-    credit: 'Wikimedia Commons (CC BY 3.0)'
+    credit: 'User provided'
   },
   'A. Patel': {
     id: 'axar-patel',
@@ -77,7 +77,7 @@ export const PLAYER_MEDIA = Object.freeze({
     team: 'India',
     src: '/images/players/axar-patel.jpg',
     objectPosition: 'object-top',
-    credit: 'Wikimedia Commons — Dee03 (CC BY-SA 4.0)'
+    credit: 'User provided'
   },
   'A. Singh': {
     id: 'arshdeep-singh',
@@ -85,7 +85,7 @@ export const PLAYER_MEDIA = Object.freeze({
     team: 'India',
     src: '/images/players/arshdeep-singh.jpg',
     objectPosition: 'object-top',
-    credit: 'Wikimedia Commons — Storm machine (CC BY-SA 4.0)'
+    credit: 'User provided'
   },
   'K. Yadav': {
     id: 'kuldeep-yadav',
@@ -93,7 +93,7 @@ export const PLAYER_MEDIA = Object.freeze({
     team: 'India',
     src: '/images/players/kuldeep-yadav.jpg',
     objectPosition: 'object-top',
-    credit: 'Wikimedia Commons — Kolkata Knight Riders (CC BY 3.0)'
+    credit: 'User provided'
   },
   'T. Head': {
     id: 'travis-head',
@@ -107,25 +107,25 @@ export const PLAYER_MEDIA = Object.freeze({
     id: 'mitchell-marsh',
     fullName: 'Mitchell Marsh',
     team: 'Australia',
-    src: '/images/players/mitchell-marsh.webp',
+    src: '/images/players/mitchell-marsh.png',
     objectPosition: 'object-top',
-    credit: 'Wikimedia Commons (CC BY 2.0)'
+    credit: 'User provided'
   },
   'S. Smith': {
     id: 'steve-smith',
     fullName: 'Steve Smith',
     team: 'Australia',
-    src: '/images/players/steve-smith.webp',
+    src: '/images/players/steve-smith.jpg',
     objectPosition: 'object-top',
-    credit: 'Wikimedia Commons (CC BY-SA 2.0)'
+    credit: 'User provided'
   },
   'G. Maxwell': {
     id: 'glenn-maxwell',
     fullName: 'Glenn Maxwell',
     team: 'Australia',
-    src: '/images/players/glenn-maxwell.webp',
+    src: '/images/players/glenn-maxwell.jpg',
     objectPosition: 'object-top',
-    credit: 'Wikimedia Commons (CC0)'
+    credit: 'User provided'
   },
   'M. Stoinis': {
     id: 'marcus-stoinis',
