@@ -124,7 +124,7 @@ export function Footer() {
             <div className="grid grid-cols-2 gap-x-3 gap-y-1 text-[11px] text-slate-100">
               <Link to="/" className="hover:text-white transition">Home</Link>
               <Link to="/matches" className="hover:text-white transition">Live Matches</Link>
-              <Link to="/matches/demo?tab=predictions" className="hover:text-white transition">Predictions</Link>
+              <Link to="/predictions" className="hover:text-white transition">Predictions</Link>
               <Link to="/matches/demo?tab=leaderboard" className="hover:text-white transition">Leaderboard</Link>
               <Link to="/matches/demo?tab=ai" className="hover:text-white transition">AI Insights</Link>
               <Link to="/matches/demo?tab=chat" className="hover:text-white transition">Fan Chat</Link>
