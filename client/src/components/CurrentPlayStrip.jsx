@@ -5,7 +5,7 @@ function BatIcon() {
   return (
     <svg
       viewBox="0 0 24 24"
-      className="w-5 h-5 text-[#007BFF] shrink-0"
+      className="w-6 h-6 text-[#007BFF] shrink-0"
       fill="currentColor"
       aria-label="On strike"
     >
