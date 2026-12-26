@@ -9,8 +9,7 @@ const NAV_LINKS = [
   { label: 'Home', to: '/', icon: Home },
   { label: 'Live Matches', to: '/matches' },
   { label: 'Predictions', to: '/predictions' },
-  { label: 'Leaderboard', to: '/leaderboard' },
-  { label: 'AI Insights', to: '/ai-insights' }
+  { label: 'Leaderboard', to: '/leaderboard' }
 ];
 
 const MORE_LINKS = [
