@@ -163,9 +163,9 @@ export function CurrentPlayStrip({ match, balls = [] }) {
       className="rounded-[16px] border border-[#DCE4F2] bg-white shadow-surface overflow-hidden"
     >
       {/* TOP ROW: Two batters side by side + vertical divider + current bowler */}
-      <div className="px-5 py-4 flex flex-col md:flex-row md:items-center md:justify-between gap-4 border-b border-[#DCE4F2]">
+      <div className="px-5 py-4 flex flex-col md:flex-row md:items-center md:justify-start md:gap-8 gap-4 border-b border-[#DCE4F2]">
         {/* Batters side by side (1 row on mobile & desktop) */}
-        <div className="grid grid-cols-2 gap-3 md:flex md:items-center md:gap-5 flex-1 min-w-0">
+        <div className="grid grid-cols-2 gap-3 md:flex md:items-center md:gap-6 min-w-0">
           {/* Striker */}
           <div className="flex items-center gap-3 min-w-0">
             <PlayerPortrait name={sc.striker} team={battingTeam} size="lg" />
