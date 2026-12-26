@@ -3,16 +3,18 @@ import { Link } from 'react-router-dom';
 import {
   AlertCircle,
   ArrowRight,
-  Award,
   CheckCircle2,
   Clock,
+  Flame,
   Lock,
   Medal,
   RefreshCw,
+  Shield,
   Sparkles,
   Trophy,
   WifiOff,
-  XCircle
+  XCircle,
+  Zap
 } from 'lucide-react';
 import { api } from '../api/client.js';
 import { useAuth } from '../context/AuthContext.jsx';
@@ -31,21 +33,24 @@ const BUCKET_OPTIONS = [
     title: '0–5',
     unit: 'Runs',
     subtitle: 'Tight bowling / wickets',
-    badge: 'Low Scoring'
+    badge: 'Low Scoring',
+    icon: Shield
   },
   {
     value: '6-10',
     title: '6–10',
     unit: 'Runs',
     subtitle: 'Balanced run rate',
-    badge: 'Steady Over'
+    badge: 'Steady Over',
+    icon: Zap
   },
   {
     value: '11+',
     title: '11+',
     unit: 'Runs',
     subtitle: 'Boundaries & big hits',
-    badge: 'Power Over'
+    badge: 'Power Over',
+    icon: Flame
   }
 ];
 
@@ -222,7 +227,13 @@ export function PredictionsPage() {
   const sc = match?.scorecard || {};
   const [teamA, teamB] = match ? parseTeams(match.title) : ['India', 'Australia'];
   const battingTeam = sc.battingTeam || teamA;
-  const battingMeta = getTeamMeta(battingTeam);
+  const bowlingTeam =
+    String(battingTeam).toLowerCase() === String(teamA).toLowerCase() ? teamB : teamA;
+  const bowlingMeta = getTeamMeta(bowlingTeam);
+  const legalBallsInCurrentOver = Number(match?.legalBallsInOver ?? 0);
+  const overProgressRatio = Math.min(1, Math.max(0, legalBallsInCurrentOver / 6));
+  const ringCircumference = 2 * Math.PI * 18;
+  const ringOffset = ringCircumference * (1 - overProgressRatio);
 
   const window = match?.predictionWindow || {
     cycleNumber: match?.cycleNumber || 1,
@@ -317,18 +328,20 @@ export function PredictionsPage() {
         className="sticky top-14 z-30 bg-[#111D48] text-white border-b border-[#1E2E6B] shadow-md"
       >
         <div className="max-w-6xl mx-auto px-3 sm:px-5 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
-          <div className="flex items-center gap-2.5 min-w-0">
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
             <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#EF233C] text-white text-[10px] font-bold uppercase tracking-wider shrink-0">
               <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse motion-reduce:animate-none" aria-hidden="true" />
               LIVE
             </span>
             <TeamFlag teamName={battingTeam} size="sm" />
             <span className="font-display font-bold text-sm sm:text-base tabular-nums truncate">
-              {battingMeta.code} {sc.runs ?? 0}/{sc.wickets ?? 0}{' '}
+              {getTeamMeta(battingTeam).code} {sc.runs ?? 0}/{sc.wickets ?? 0}{' '}
               <span className="text-slate-200 font-normal text-xs">({sc.overs ?? '0.0'} ov)</span>
             </span>
-            <span className="hidden sm:inline text-[11px] text-slate-300">
-              • {teamA} vs {teamB} (Simulated)
+            <span className="text-slate-400 hidden sm:inline" aria-hidden="true">vs</span>
+            <span className="hidden sm:inline-flex items-center gap-1.5 text-xs text-slate-200">
+              <TeamFlag teamName={bowlingTeam} size="sm" />
+              {bowlingMeta.code}
             </span>
           </div>
 
@@ -363,7 +376,7 @@ export function PredictionsPage() {
         </div>
       </div>
 
-      <main id="main-content" className="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-5 py-5 pb-24 md:pb-10 space-y-4">
+      <main id="main-content" className="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-5 py-5 pb-36 md:pb-10 space-y-5">
         {/* Disconnected Banner */}
         {isDisconnected && !loading && !error ? (
           <div
@@ -404,6 +417,46 @@ export function PredictionsPage() {
           </div>
         ) : (
           <>
+            {/* 2. HERO STRIP WITH LICENSED STADIUM PHOTO & DARK OVERLAY */}
+            <section className="relative rounded-[16px] overflow-hidden bg-[#0B1220] text-white shadow-broadcast border border-[#1E2E6B]">
+              <MediaImage
+                src="/images/stadiums/wankhede-night.webp"
+                alt="Archival night photograph of Wankhede Stadium, Mumbai"
+                width={1400}
+                height={1050}
+                priority
+                className="absolute inset-0 w-full h-full object-cover opacity-35"
+              />
+              <div className="absolute inset-0 bg-gradient-to-r from-[#0B1220]/95 via-[#111D48]/85 to-[#0047D9]/75" />
+
+              <div className="relative p-5 sm:p-6 flex flex-wrap items-center justify-between gap-4">
+                <div className="space-y-1">
+                  <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-[#FFD600]">
+                    <Trophy className="w-3.5 h-3.5" aria-hidden="true" />
+                    Simulated T20 · Match-Day Game
+                  </span>
+                  <h1 className="font-display font-extrabold text-2xl sm:text-4xl tracking-tight text-white">
+                    Call the next moment
+                  </h1>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <div className="px-3.5 py-2 rounded-xl bg-white/10 border border-white/20 backdrop-blur-sm">
+                    <span className="block text-[10px] uppercase tracking-wider text-slate-200">My Points</span>
+                    <span className="font-display font-bold text-xl text-[#FFD600] tabular-nums">
+                      {user ? `${computedPoints} pts` : '—'}
+                    </span>
+                  </div>
+                  <div className="px-3.5 py-2 rounded-xl bg-white/10 border border-white/20 backdrop-blur-sm">
+                    <span className="block text-[10px] uppercase tracking-wider text-slate-200">My Rank</span>
+                    <span className="font-display font-bold text-xl text-white tabular-nums">
+                      {user ? (myLbEntry ? `#${myLbEntry.rank}` : 'Unranked') : '—'}
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </section>
+
             {/* Match Finished Notice */}
             {matchFinishedMsg ? (
               <div
@@ -425,11 +478,11 @@ export function PredictionsPage() {
               <section
                 aria-label="Latest prediction result"
                 role="status"
-                className={`rounded-[14px] border p-4 shadow-surface flex flex-wrap items-center justify-between gap-3 ${
+                className={`rounded-[16px] border p-4 shadow-surface flex flex-wrap items-center justify-between gap-3 ${
                   latestReveal.status === 'void'
                     ? 'bg-slate-50 border-slate-300 text-[#111D48]'
                     : latestReveal.pointsAwarded > 0
-                    ? 'bg-emerald-50 border-emerald-300 text-emerald-950'
+                    ? 'bg-emerald-50 border-emerald-300 text-emerald-950 animate-score-pop motion-reduce:animate-none'
                     : 'bg-red-50 border-red-200 text-red-950'
                 }`}
               >
@@ -465,318 +518,301 @@ export function PredictionsPage() {
               </section>
             ) : null}
 
-            {/* 2 & 3. OPEN PREDICTION GAME CARD (Electric Blue + Trophy) */}
-            <section
-              aria-label="Open over prediction"
-              className="relative rounded-[18px] overflow-hidden text-white shadow-broadcast border border-[#0047D9]/40"
-              style={{ background: 'linear-gradient(135deg, #009DFF 0%, #0047D9 55%, #111D48 100%)' }}
-            >
-              <MediaImage
-                src="/images/trophies/cricket-trophy-banner.jpg"
-                alt="Cricket Championship Trophy"
-                width={800}
-                height={600}
-                className="pointer-events-none select-none hidden md:block absolute right-0 bottom-0 w-72 h-full object-cover opacity-35 [mask-image:linear-gradient(to_left,black_45%,transparent_100%)]"
-              />
-
-              <div className="relative p-5 sm:p-7 space-y-5">
-                <div className="flex flex-wrap items-start justify-between gap-3">
-                  <div className="space-y-1">
-                    <div className="flex items-center gap-2 flex-wrap">
-                      <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/15 border border-white/25 text-[11px] font-bold uppercase tracking-wider text-[#FFD600]">
-                        <Trophy className="w-3.5 h-3.5" aria-hidden="true" />
-                        Over {targetOver} Prediction
-                      </span>
-                      <span className="px-2.5 py-0.5 rounded-full bg-white/15 text-white text-[11px] font-semibold">
-                        Innings {window.innings} · Free-to-play points
-                      </span>
-                    </div>
-                    <h1 className="font-display font-extrabold text-2xl sm:text-4xl tracking-tight">
-                      How many runs will be scored in Over {targetOver}?
-                    </h1>
-                    <p className="text-xs sm:text-sm text-blue-100 flex items-center gap-1.5">
-                      <Clock className="w-3.5 h-3.5 text-[#FFD600] shrink-0" aria-hidden="true" />
-                      {noOpenPrediction
-                        ? 'All overs have started in this innings. Next window opens next innings.'
-                        : `Closes automatically when the 1st ball of Over ${targetOver} is bowled · +10 exact / +3 adjacent`}
-                    </p>
-                  </div>
-
-                  <span
-                    className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider border ${
-                      noOpenPrediction
-                        ? 'bg-slate-900/60 border-white/25 text-slate-200'
-                        : 'bg-[#00BFA6]/25 border-[#00BFA6] text-white'
-                    }`}
-                  >
-                    {noOpenPrediction ? (
-                      <>
-                        <Lock className="w-3.5 h-3.5" aria-hidden="true" /> Locked
-                      </>
-                    ) : (
-                      <>
-                        <span className="w-2 h-2 rounded-full bg-[#FFD600] animate-pulse motion-reduce:animate-none" aria-hidden="true" />
-                        Open
-                      </>
-                    )}
-                  </span>
-                </div>
-
-                {noOpenPrediction ? (
-                  <div className="rounded-xl bg-white/15 border border-white/25 p-5 text-center space-y-1">
-                    <Lock className="w-6 h-6 text-[#FFD600] mx-auto" aria-hidden="true" />
-                    <p className="font-display font-bold text-lg">No Open Prediction Right Now</p>
-                    <p className="text-xs text-blue-100">
-                      Every over in this innings has started. The next prediction window opens automatically at the start of the next innings.
-                    </p>
-                  </div>
-                ) : !user ? (
-                  <div className="rounded-xl bg-white/15 border border-white/25 p-5 flex flex-wrap items-center justify-between gap-4">
-                    <div>
-                      <p className="font-display font-bold text-lg">Sign in to lock your Over {targetOver} pick</p>
-                      <p className="text-xs text-blue-100">
-                        Earn +10 points for the exact bucket or +3 for an adjacent bucket on the live leaderboard.
-                      </p>
-                    </div>
-                    <div className="flex items-center gap-2.5">
-                      <Link
-                        to="/login"
-                        className="px-5 py-2 rounded-full border border-white/75 text-white font-semibold text-xs hover:bg-white/15 transition"
-                      >
-                        Login
-                      </Link>
-                      <Link
-                        to="/signup"
-                        className="px-5 py-2 rounded-full bg-[#FFD600] text-[#111D48] font-bold text-xs hover:bg-amber-300 transition"
-                      >
-                        Sign Up Free
-                      </Link>
-                    </div>
-                  </div>
-                ) : existingForOpenOver ? (
-                  /* 3. "YOUR PICK IS LOCKED" STATE */
-                  <div className="rounded-2xl bg-white/15 border-2 border-[#FFD600] p-5 flex flex-wrap items-center justify-between gap-4">
-                    <div className="flex items-center gap-3.5">
-                      <span className="w-12 h-12 rounded-xl bg-[#FFD600] text-[#111D48] flex items-center justify-center shrink-0">
-                        <Lock className="w-6 h-6" aria-hidden="true" />
-                      </span>
-                      <div>
-                        <p className="text-[11px] font-bold uppercase tracking-wider text-[#FFD600]">
-                          Your pick is locked
-                        </p>
-                        <p className="font-display font-extrabold text-2xl text-white">
-                          {existingForOpenOver.bucket} Runs · Over {targetOver}
-                        </p>
-                        <p className="text-xs text-blue-100">
-                          Waiting for Over {targetOver} to finish for automatic settlement (+10 exact / +3 adjacent).
-                        </p>
-                      </div>
-                    </div>
-                    <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#111D48]/60 border border-white/25 text-xs font-semibold">
-                      <CheckCircle2 className="w-4 h-4 text-[#00BFA6]" aria-hidden="true" />
-                      Saved on server
-                    </span>
-                  </div>
-                ) : (
-                  /* Large Tappable Option Cards + Confirm Button */
-                  <div className="space-y-4">
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                      {BUCKET_OPTIONS.map((opt) => {
-                        const selected = selectedBucket === opt.value;
-                        return (
-                          <button
-                            key={opt.value}
-                            type="button"
-                            aria-pressed={selected}
-                            disabled={submitting}
-                            onClick={() => setSelectedBucket(opt.value)}
-                            className={`text-left rounded-2xl p-4 transition border-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFD600] ${
-                              selected
-                                ? 'bg-[#FFD600] text-[#111D48] border-white shadow-lg scale-[1.01]'
-                                : 'bg-white/95 text-[#111D48] border-transparent hover:border-[#FFD600]'
-                            }`}
-                          >
-                            <div className="flex items-center justify-between gap-2">
-                              <span className="px-2 py-0.5 rounded-full bg-[#111D48]/10 text-[10px] font-bold uppercase tracking-wider">
-                                {opt.badge}
-                              </span>
-                              {selected ? (
-                                <CheckCircle2 className="w-5 h-5 text-[#111D48]" aria-hidden="true" />
-                              ) : null}
-                            </div>
-                            <div className="mt-2 flex items-baseline gap-1.5">
-                              <span className="font-display font-extrabold text-3xl tabular-nums">
-                                {opt.title}
-                              </span>
-                              <span className="text-sm font-bold">{opt.unit}</span>
-                            </div>
-                            <p className="text-xs text-[#334155] mt-0.5">{opt.subtitle}</p>
-                            <p className="text-[11px] font-bold text-[#0047D9] mt-2">
-                              +10 exact · +3 adjacent
-                            </p>
-                          </button>
-                        );
-                      })}
-                    </div>
-
-                    {submitFeedback ? (
-                      <p
-                        role="alert"
-                        className={`rounded-xl px-4 py-2.5 text-xs font-semibold flex items-center gap-2 ${
-                          submitFeedback.type === 'success'
-                            ? 'bg-emerald-500/25 border border-emerald-300 text-white'
-                            : 'bg-red-500/25 border border-red-300 text-white'
-                        }`}
-                      >
-                        <AlertCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
-                        {submitFeedback.text}
-                      </p>
-                    ) : null}
-
-                    <div className="flex flex-wrap items-center justify-between gap-3">
-                      <span className="text-xs text-blue-100">
-                        One prediction per fan per over · Server-locked on first ball
-                      </span>
-                      <button
-                        type="button"
-                        disabled={!selectedBucket || submitting}
-                        onClick={handleConfirmPick}
-                        style={{ background: 'linear-gradient(135deg, #FFD600, #FF9800)' }}
-                        className="w-full sm:w-auto px-7 py-3 rounded-full text-[#111D48] font-display font-bold text-base shadow-lg hover:brightness-105 disabled:opacity-45 disabled:cursor-not-allowed transition"
-                      >
-                        {submitting
-                          ? 'Locking Pick…'
-                          : selectedBucket
-                          ? `Confirm ${selectedBucket} Runs for Over ${targetOver} →`
-                          : 'Select a Runs Bucket Above'}
-                      </button>
-                    </div>
-                  </div>
-                )}
-              </div>
-            </section>
-
-            {/* 5 & 6. MY PREDICTION HISTORY + STATS | COMPACT LEADERBOARD PREVIEW */}
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-              {/* Left 7 cols: My Stats & Prediction History */}
-              <section
-                aria-label="My prediction history"
-                className="lg:col-span-7 rounded-[14px] bg-white border border-[#DCE4F2] shadow-surface overflow-hidden"
-              >
-                <div className="px-4 py-3 bg-[#111D48] text-white flex items-center justify-between gap-2">
-                  <h2 className="font-display font-bold text-base flex items-center gap-2">
-                    <Sparkles className="w-4 h-4 text-[#FFD600]" aria-hidden="true" />
-                    My Predictions &amp; Points
-                  </h2>
-                  {user ? (
-                    <span className="text-xs text-slate-200">{user.name}</span>
-                  ) : null}
-                </div>
-
-                {/* Real User Totals */}
-                <div className="grid grid-cols-2 sm:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-[#DCE4F2] border-b border-[#DCE4F2] bg-[#F8FAFF]">
-                  <div className="p-3 text-center">
-                    <p className="text-[11px] text-[#334155] font-medium">Total Points</p>
-                    <p className="font-display font-bold text-2xl text-[#007BFF] tabular-nums">
-                      {user ? computedPoints : '—'}
-                    </p>
-                  </div>
-                  <div className="p-3 text-center">
-                    <p className="text-[11px] text-[#334155] font-medium">Current Rank</p>
-                    <p className="font-display font-bold text-2xl text-[#111D48] tabular-nums">
-                      {user ? (myLbEntry ? `#${myLbEntry.rank}` : 'Unranked') : '—'}
-                    </p>
-                  </div>
-                  <div className="p-3 text-center">
-                    <p className="text-[11px] text-[#334155] font-medium">Exact (+10)</p>
-                    <p className="font-display font-bold text-2xl text-[#00BFA6] tabular-nums">
-                      {user ? myExactHits : '—'}
-                    </p>
-                  </div>
-                  <div className="p-3 text-center">
-                    <p className="text-[11px] text-[#334155] font-medium">Adjacent (+3)</p>
-                    <p className="font-display font-bold text-2xl text-[#FF9800] tabular-nums">
-                      {user ? myAdjHits : '—'}
-                    </p>
-                  </div>
-                </div>
-
-                {!user ? (
-                  <div className="p-6 text-center text-xs text-[#334155]">
-                    <Link to="/login" className="text-[#007BFF] font-bold hover:underline">
-                      Log in
-                    </Link>{' '}
-                    to view your prediction history, points, and rank.
-                  </div>
-                ) : myPredictions.length === 0 ? (
-                  <div className="p-6 text-center text-xs text-[#334155]">
-                    No predictions submitted yet. Pick a runs bucket above before the next over begins!
-                  </div>
-                ) : (
-                  <ul className="divide-y divide-[#DCE4F2] max-h-80 overflow-y-auto">
-                    {myPredictions.slice(0, 15).map((p) => {
-                      const isScored = p.status === 'scored';
-                      const isVoid = p.status === 'void';
-                      return (
-                        <li key={p.id || `${p.cycleNumber}-${p.innings}-${p.over}`} className="px-4 py-3 flex items-center justify-between gap-3 text-xs">
-                          <div className="flex items-center gap-2.5 min-w-0">
-                            <span className="px-2 py-0.5 rounded bg-[#F1F5FF] border border-[#DCE4F2] font-mono text-[11px] font-bold text-[#111D48] shrink-0">
-                              Inn {p.innings} · Ov {p.over}
-                            </span>
-                            <div className="min-w-0">
-                              <p className="font-semibold text-[#111D48] truncate">
-                                Picked <strong>{p.bucket}</strong> runs
-                              </p>
-                              {isScored && p.actualRuns !== null && p.actualRuns !== undefined ? (
-                                <p className="text-[11px] text-[#334155]">
-                                  Actual: {p.actualRuns} runs ({p.actualBucket})
-                                </p>
-                              ) : isVoid ? (
-                                <p className="text-[11px] text-[#334155]">Innings ended early · Voided</p>
-                              ) : (
-                                <p className="text-[11px] text-[#007BFF] font-medium">Awaiting over completion…</p>
-                              )}
-                            </div>
-                          </div>
-
+            {/* DESKTOP 2-COLUMN LAYOUT (Prediction + History Left | Leaderboard Right) */}
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+              {/* Left 7 cols: Main Prediction Card + My Predictions Timeline */}
+              <div className="lg:col-span-7 space-y-5 min-w-0">
+                {/* 3. MAIN PREDICTION CARD */}
+                <section
+                  aria-label="Open over prediction"
+                  className="relative rounded-[16px] overflow-hidden text-white shadow-broadcast border border-[#0047D9]/40"
+                  style={{ background: 'linear-gradient(135deg, #009DFF 0%, #0047D9 55%, #111D48 100%)' }}
+                >
+                  <div className="relative p-5 sm:p-6 space-y-5">
+                    <div className="flex items-start justify-between gap-4">
+                      <div className="space-y-1 min-w-0">
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/15 border border-white/25 text-[11px] font-bold uppercase tracking-wider text-[#FFD600]">
+                            <Trophy className="w-3.5 h-3.5" aria-hidden="true" />
+                            Over {targetOver} · Innings {window.innings}
+                          </span>
                           <span
-                            className={`inline-flex items-center gap-1 font-mono font-bold shrink-0 ${
-                              isScored
-                                ? p.pointsAwarded > 0
-                                  ? 'text-emerald-700'
-                                  : 'text-[#334155]'
-                                : isVoid
-                                ? 'text-slate-500'
-                                : 'text-[#FF9800]'
+                            className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider border ${
+                              noOpenPrediction
+                                ? 'bg-slate-900/60 border-white/25 text-slate-200'
+                                : 'bg-[#00BFA6]/25 border-[#00BFA6] text-white'
                             }`}
                           >
-                            {isScored ? (
-                              p.pointsAwarded > 0 ? (
-                                <>
-                                  <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />+{p.pointsAwarded} pts
-                                </>
-                              ) : (
-                                <>
-                                  <XCircle className="w-3.5 h-3.5" aria-hidden="true" />0 pts
-                                </>
-                              )
-                            ) : isVoid ? (
-                              'Void'
+                            {noOpenPrediction ? (
+                              <>
+                                <Lock className="w-3 h-3" aria-hidden="true" /> Closed
+                              </>
                             ) : (
                               <>
-                                <Clock className="w-3.5 h-3.5" aria-hidden="true" />Pending
+                                <span className="w-1.5 h-1.5 rounded-full bg-[#FFD600] animate-pulse motion-reduce:animate-none" aria-hidden="true" />
+                                Open
                               </>
                             )}
                           </span>
-                        </li>
-                      );
-                    })}
-                  </ul>
-                )}
-              </section>
+                        </div>
+                        <h2 className="font-display font-extrabold text-2xl sm:text-3xl tracking-tight leading-tight">
+                          How many runs will be scored in Over {targetOver}?
+                        </h2>
+                        <p className="text-xs text-blue-100 flex items-center gap-1.5">
+                          <Clock className="w-3.5 h-3.5 text-[#FFD600] shrink-0" aria-hidden="true" />
+                          {noOpenPrediction
+                            ? 'Next prediction coming soon'
+                            : `Locks on 1st ball of Over ${targetOver} · +10 exact / +3 adjacent`}
+                        </p>
+                      </div>
 
-              {/* Right 5 cols: Compact Leaderboard Preview */}
-              <div className="lg:col-span-5 space-y-3">
+                      {/* Over Progress Countdown Ring (legal balls bowled in current over) */}
+                      <div className="shrink-0 flex flex-col items-center gap-1" aria-label={`Over progress: ${legalBallsInCurrentOver} of 6 balls`}>
+                        <svg width="48" height="48" viewBox="0 0 48 48" className="-rotate-90">
+                          <circle cx="24" cy="24" r="18" fill="none" stroke="rgba(255,255,255,0.2)" strokeWidth="4" />
+                          <circle
+                            cx="24"
+                            cy="24"
+                            r="18"
+                            fill="none"
+                            stroke="#FFD600"
+                            strokeWidth="4"
+                            strokeLinecap="round"
+                            strokeDasharray={ringCircumference}
+                            strokeDashoffset={ringOffset}
+                            className="transition-all duration-300 motion-reduce:transition-none"
+                          />
+                        </svg>
+                        <span className="text-[10px] font-mono font-bold text-[#FFD600] tabular-nums -mt-8 mb-3">
+                          {legalBallsInCurrentOver}/6
+                        </span>
+                      </div>
+                    </div>
+
+                    {noOpenPrediction ? (
+                      <div className="rounded-xl bg-white/15 border border-white/25 p-5 text-center space-y-1">
+                        <Clock className="w-6 h-6 text-[#FFD600] mx-auto" aria-hidden="true" />
+                        <p className="font-display font-bold text-lg">Next prediction coming soon</p>
+                        <p className="text-xs text-blue-100">
+                          All overs in this innings have started. The next window opens automatically next innings.
+                        </p>
+                      </div>
+                    ) : !user ? (
+                      <div className="rounded-xl bg-white/15 border border-white/25 p-5 flex flex-wrap items-center justify-between gap-4">
+                        <div>
+                          <p className="font-display font-bold text-lg">Sign in to lock your Over {targetOver} pick</p>
+                          <p className="text-xs text-blue-100">
+                            Earn +10 points for the exact bucket or +3 for an adjacent bucket.
+                          </p>
+                        </div>
+                        <div className="flex items-center gap-2.5">
+                          <Link
+                            to="/login"
+                            className="min-h-[44px] inline-flex items-center px-5 py-2 rounded-full border border-white/75 text-white font-semibold text-xs hover:bg-white/15 transition"
+                          >
+                            Login
+                          </Link>
+                          <Link
+                            to="/signup"
+                            className="min-h-[44px] inline-flex items-center px-5 py-2 rounded-full bg-[#FFD600] text-[#111D48] font-bold text-xs hover:bg-amber-300 transition"
+                          >
+                            Sign Up Free
+                          </Link>
+                        </div>
+                      </div>
+                    ) : existingForOpenOver ? (
+                      <div className="rounded-2xl bg-white/15 border-2 border-[#FFD600] p-5 flex flex-wrap items-center justify-between gap-4">
+                        <div className="flex items-center gap-3.5">
+                          <span className="w-12 h-12 rounded-xl bg-[#FFD600] text-[#111D48] flex items-center justify-center shrink-0">
+                            <Lock className="w-6 h-6" aria-hidden="true" />
+                          </span>
+                          <div>
+                            <p className="text-[11px] font-bold uppercase tracking-wider text-[#FFD600]">
+                              Your pick is locked
+                            </p>
+                            <p className="font-display font-extrabold text-2xl text-white">
+                              {existingForOpenOver.bucket} Runs · Over {targetOver}
+                            </p>
+                            <p className="text-xs text-blue-100">
+                              Waiting for Over {targetOver} to finish for automatic settlement.
+                            </p>
+                          </div>
+                        </div>
+                        <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#111D48]/60 border border-white/25 text-xs font-semibold">
+                          <CheckCircle2 className="w-4 h-4 text-[#00BFA6]" aria-hidden="true" />
+                          Saved on server
+                        </span>
+                      </div>
+                    ) : (
+                      <div className="space-y-4">
+                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                          {BUCKET_OPTIONS.map((opt) => {
+                            const selected = selectedBucket === opt.value;
+                            const OptionIcon = opt.icon;
+                            return (
+                              <button
+                                key={opt.value}
+                                type="button"
+                                aria-pressed={selected}
+                                disabled={submitting}
+                                onClick={() => setSelectedBucket(opt.value)}
+                                className={`min-h-[44px] text-left rounded-2xl p-4 transition border-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFD600] ${
+                                  selected
+                                    ? 'bg-[#FFD600] text-[#111D48] border-white shadow-[0_0_20px_rgba(255,214,0,0.45)] scale-[1.01] motion-reduce:transform-none'
+                                    : 'bg-white/95 text-[#111D48] border-transparent hover:border-[#FFD600]'
+                                }`}
+                              >
+                                <div className="flex items-center justify-between gap-2">
+                                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#111D48]/10 text-[10px] font-bold uppercase tracking-wider">
+                                    <OptionIcon className="w-3 h-3" aria-hidden="true" />
+                                    {opt.badge}
+                                  </span>
+                                  {selected ? (
+                                    <CheckCircle2 className="w-5 h-5 text-[#111D48]" aria-hidden="true" />
+                                  ) : null}
+                                </div>
+                                <div className="mt-2 flex items-baseline gap-1.5">
+                                  <span className="font-display font-extrabold text-3xl tabular-nums">
+                                    {opt.title}
+                                  </span>
+                                  <span className="text-sm font-bold">{opt.unit}</span>
+                                </div>
+                                <p className="text-xs text-[#334155] mt-0.5">{opt.subtitle}</p>
+                                <p className="text-[11px] font-bold text-[#0047D9] mt-2">
+                                  +10 exact · +3 adjacent
+                                </p>
+                              </button>
+                            );
+                          })}
+                        </div>
+
+                        {submitFeedback ? (
+                          <p
+                            role="alert"
+                            className={`rounded-xl px-4 py-2.5 text-xs font-semibold flex items-center gap-2 ${
+                              submitFeedback.type === 'success'
+                                ? 'bg-emerald-500/25 border border-emerald-300 text-white'
+                                : 'bg-red-500/25 border border-red-300 text-white'
+                            }`}
+                          >
+                            <AlertCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
+                            {submitFeedback.text}
+                          </p>
+                        ) : null}
+
+                        {/* Desktop full-width Lock my pick button */}
+                        <button
+                          type="button"
+                          disabled={!selectedBucket || submitting}
+                          onClick={handleConfirmPick}
+                          style={{ background: 'linear-gradient(135deg, #FFD600, #FF9800)' }}
+                          className="hidden md:block w-full min-h-[48px] py-3 rounded-full text-[#111D48] font-display font-bold text-base shadow-lg hover:brightness-105 disabled:opacity-45 disabled:cursor-not-allowed transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                        >
+                          {submitting
+                            ? 'Locking Pick…'
+                            : selectedBucket
+                            ? `Lock my pick (${selectedBucket} Runs · Over ${targetOver})`
+                            : 'Select a Runs Bucket Above'}
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                </section>
+
+                {/* 4. MY PREDICTIONS COMPACT TIMELINE */}
+                <section
+                  aria-label="My prediction history"
+                  className="rounded-[16px] bg-white border border-[#DCE4F2] shadow-surface overflow-hidden"
+                >
+                  <div className="px-4 py-3 bg-[#111D48] text-white flex items-center justify-between gap-2">
+                    <h2 className="font-display font-bold text-base flex items-center gap-2">
+                      <Sparkles className="w-4 h-4 text-[#FFD600]" aria-hidden="true" />
+                      My Predictions
+                    </h2>
+                    {user ? <span className="text-xs text-slate-200">{user.name}</span> : null}
+                  </div>
+
+                  {!user ? (
+                    <div className="p-6 text-center text-xs text-[#334155]">
+                      <Link to="/login" className="text-[#007BFF] font-bold hover:underline">
+                        Log in
+                      </Link>{' '}
+                      to view your prediction history, points, and rank.
+                    </div>
+                  ) : myPredictions.length === 0 ? (
+                    <div className="p-6 text-center text-xs text-[#334155]">
+                      No predictions submitted yet. Pick a runs bucket above before the next over begins!
+                    </div>
+                  ) : (
+                    <ul className="divide-y divide-[#DCE4F2] max-h-80 overflow-y-auto">
+                      {myPredictions.slice(0, 15).map((p) => {
+                        const isScored = p.status === 'scored';
+                        const isVoid = p.status === 'void';
+                        const isCorrect = isScored && p.pointsAwarded > 0;
+                        return (
+                          <li key={p.id || `${p.cycleNumber}-${p.innings}-${p.over}`} className="px-4 py-3 flex items-center justify-between gap-3 text-xs">
+                            <div className="flex items-center gap-2.5 min-w-0">
+                              <span className="px-2 py-0.5 rounded bg-[#F1F5FF] border border-[#DCE4F2] font-mono text-[11px] font-bold text-[#111D48] shrink-0">
+                                Inn {p.innings} · Ov {p.over}
+                              </span>
+                              <div className="min-w-0">
+                                <p className="font-semibold text-[#111D48] truncate">
+                                  Picked <strong>{p.bucket}</strong> runs
+                                </p>
+                                {isScored && p.actualRuns !== null && p.actualRuns !== undefined ? (
+                                  <p className="text-[11px] text-[#334155]">
+                                    Actual: {p.actualRuns} runs ({p.actualBucket})
+                                  </p>
+                                ) : isVoid ? (
+                                  <p className="text-[11px] text-[#334155]">Innings ended early · Voided</p>
+                                ) : (
+                                  <p className="text-[11px] text-[#007BFF] font-medium">Awaiting over completion…</p>
+                                )}
+                              </div>
+                            </div>
+
+                            <span
+                              className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold shrink-0 ${
+                                isScored
+                                  ? isCorrect
+                                    ? 'bg-emerald-50 border border-emerald-200 text-emerald-800'
+                                    : 'bg-red-50 border border-red-200 text-[#EF233C]'
+                                  : isVoid
+                                  ? 'bg-slate-100 border border-slate-200 text-slate-600'
+                                  : 'bg-amber-50 border border-amber-200 text-amber-800'
+                              }`}
+                            >
+                              {isScored ? (
+                                isCorrect ? (
+                                  <>
+                                    <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
+                                    Correct +{p.pointsAwarded}
+                                  </>
+                                ) : (
+                                  <>
+                                    <XCircle className="w-3.5 h-3.5" aria-hidden="true" />
+                                    Wrong (0)
+                                  </>
+                                )
+                              ) : isVoid ? (
+                                'Void'
+                              ) : (
+                                <>
+                                  <Clock className="w-3.5 h-3.5" aria-hidden="true" />
+                                  Pending
+                                </>
+                              )}
+                            </span>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  )}
+                </section>
+              </div>
+
+              {/* Right 5 cols: Leaderboard Preview (Top 5) */}
+              <div className="lg:col-span-5 space-y-3 min-w-0">
                 <LeaderboardPanel entries={leaderboard} maxEntries={5} title="Top Predictors" />
                 <div className="flex justify-end">
                   <Link
@@ -790,6 +826,25 @@ export function PredictionsPage() {
                 </div>
               </div>
             </div>
+
+            {/* Mobile Fixed Bottom "Lock my pick" CTA above MobileBottomNav */}
+            {user && !noOpenPrediction && !existingForOpenOver ? (
+              <div className="md:hidden fixed bottom-16 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-[#DCE4F2] px-3 py-2.5 shadow-lg">
+                <button
+                  type="button"
+                  disabled={!selectedBucket || submitting}
+                  onClick={handleConfirmPick}
+                  style={{ background: 'linear-gradient(135deg, #FFD600, #FF9800)' }}
+                  className="w-full min-h-[44px] py-2.5 rounded-full text-[#111D48] font-display font-bold text-base shadow-md hover:brightness-105 disabled:opacity-45 disabled:cursor-not-allowed transition"
+                >
+                  {submitting
+                    ? 'Locking Pick…'
+                    : selectedBucket
+                    ? `Lock my pick (${selectedBucket} Runs)`
+                    : 'Select a Runs Bucket Above'}
+                </button>
+              </div>
+            ) : null}
           </>
         )}
       </main>
