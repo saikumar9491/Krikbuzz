@@ -1,11 +1,9 @@
 import React, { useMemo } from 'react';
 import { ChevronDown, Sparkles } from 'lucide-react';
-import { outcomeAccentBar, outcomeBadgeStyle } from '../utils/format.js';
+import { formatBallOverLabel, outcomeAccentBar, outcomeBadgeStyle } from '../utils/format.js';
 
 const BallRow = React.memo(function BallRow({ ball, isLatest }) {
-  const overLabel = ball.isLegal
-    ? `${ball.over - 1}.${ball.legalBallNumberInOver}`
-    : `${ball.over - 1}.${Math.max(1, ball.legalBallNumberInOver || 1)}`;
+  const overLabel = formatBallOverLabel(ball);
   const isAi = ball.commentarySource === 'ai' && Boolean(ball.aiCommentary);
   const text = isAi ? ball.aiCommentary : ball.commentary;
 

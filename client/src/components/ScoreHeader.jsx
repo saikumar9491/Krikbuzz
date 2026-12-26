@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Award, ChevronDown, ChevronUp, MapPin, TrendingUp } from 'lucide-react';
-import { getTeamMeta, outcomeBadgeStyle, parseTeams } from '../utils/format.js';
-import { MediaImage, PlayerPortrait, TeamFlag } from './CricketAssets.jsx';
+import { getTeamMeta, parseTeams } from '../utils/format.js';
+import { MediaImage, TeamFlag } from './CricketAssets.jsx';
 
 export function ScoreHeader({ match, lastSeq, wsStatus, replayedCount = 0 }) {
   const [showTech, setShowTech] = useState(false);
@@ -23,10 +23,6 @@ export function ScoreHeader({ match, lastSeq, wsStatus, replayedCount = 0 }) {
 
   if (!match) return null;
 
-  const thisOver = Array.isArray(sc.thisOver) ? sc.thisOver : [];
-  const latestChip = thisOver.length > 0 ? String(thisOver[thisOver.length - 1]) : '';
-  const isEventHighlight = latestChip === '4' || latestChip === '6' || latestChip === 'W';
-
   const [teamA, teamB] = parseTeams(match.title);
   const battingTeam = sc.battingTeam || teamA;
   const bowlingTeam =
@@ -35,22 +31,18 @@ export function ScoreHeader({ match, lastSeq, wsStatus, replayedCount = 0 }) {
   const bowlingMeta = getTeamMeta(bowlingTeam);
 
   const inn1 = match.inningsData?.find((i) => i.innings === 1);
-  const activeInn = match.inningsData?.find((i) => i.innings === match.innings);
-  const strikerStats = activeInn?.batters?.find((b) => b.name === sc.striker);
-  const nonStrikerStats = activeInn?.batters?.find((b) => b.name === sc.nonStriker);
-  const bowlerStats = activeInn?.bowlers?.find((bw) => bw.name === sc.currentBowler);
   const runsNeeded = sc.target ? Math.max(0, sc.target - (sc.runs ?? 0)) : null;
 
   const matchStatus = String(match.status || 'live').toLowerCase();
   const isNotStarted = (match.lastSeq ?? 0) === 0 && (sc.runs ?? 0) === 0 && (sc.legalBalls ?? 0) === 0;
-  const statusLabel =
+  const badgeText =
     matchStatus === 'completed'
-      ? 'Completed'
+      ? 'COMPLETED'
       : matchStatus === 'innings_break'
-      ? 'Innings Break'
+      ? 'INNINGS BREAK'
       : isNotStarted
-      ? 'Not Started'
-      : `Innings ${match.innings} • Live`;
+      ? 'NOT STARTED'
+      : `LIVE • Innings ${match.innings}`;
 
   return (
     <section
@@ -119,9 +111,13 @@ export function ScoreHeader({ match, lastSeq, wsStatus, replayedCount = 0 }) {
           aria-hidden="true"
         />
 
-        <div className="relative z-10 px-4 sm:px-6 py-5 sm:py-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
-          {/* Left: Flags + Batting Team Headline Score */}
-          <div className="lg:col-span-7 space-y-4" aria-live="polite" aria-atomic="true">
+        <div
+          className="relative z-10 px-4 sm:px-6 py-5 sm:py-6 flex flex-col md:flex-row md:items-center md:justify-between gap-5"
+          aria-live="polite"
+          aria-atomic="true"
+        >
+          {/* Left: Status, Flags & Headline Score */}
+          <div className="space-y-3.5">
             <div className="flex flex-wrap items-center gap-3">
               <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-[#EF4444] text-white shadow-sm">
                 <span
@@ -129,7 +125,7 @@ export function ScoreHeader({ match, lastSeq, wsStatus, replayedCount = 0 }) {
                   aria-hidden="true"
                 />
                 <span className="text-[10px] font-bold uppercase tracking-[0.14em]">
-                  LIVE • {statusLabel}
+                  {badgeText}
                 </span>
               </div>
               {match.innings === 2 && inn1 ? (
@@ -166,7 +162,7 @@ export function ScoreHeader({ match, lastSeq, wsStatus, replayedCount = 0 }) {
                 </div>
               </div>
 
-              <div className="hidden xl:flex items-center gap-2 pl-4 border-l border-white/15">
+              <div className="hidden sm:flex items-center gap-2 pl-4 border-l border-white/15">
                 <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">vs</span>
                 <TeamFlag teamName={bowlingTeam} size="md" className="ring-1 ring-white/20" />
                 <span className="font-display text-sm font-semibold text-slate-200">
@@ -174,124 +170,36 @@ export function ScoreHeader({ match, lastSeq, wsStatus, replayedCount = 0 }) {
                 </span>
               </div>
             </div>
-
-            {/* Key Broadcast Metric Chips */}
-            <div className="flex flex-wrap items-center gap-2 text-xs">
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/10 border border-white/15 font-mono tabular-nums text-slate-200">
-                <TrendingUp className="w-3.5 h-3.5 text-[#10B981]" aria-hidden="true" />
-                CRR <strong className="text-white">{Number(sc.runRate ?? 0).toFixed(2)}</strong>
-              </span>
-
-              {sc.target ? (
-                <>
-                  <span className="px-2.5 py-1 rounded-lg bg-blue-500/20 border border-blue-400/35 font-mono tabular-nums text-blue-200 font-semibold">
-                    Target {sc.target}
-                  </span>
-                  <span className="px-2.5 py-1 rounded-lg bg-emerald-500/20 border border-emerald-400/35 font-mono tabular-nums text-emerald-200 font-semibold">
-                    Need {runsNeeded} • RRR {sc.requiredRunRate ?? '—'}
-                  </span>
-                </>
-              ) : (
-                <span className="px-2.5 py-1 rounded-lg bg-white/10 border border-white/15 font-mono tabular-nums text-slate-200">
-                  Extras <strong className="text-white">{sc.extras?.total ?? 0}</strong>
-                </span>
-              )}
-
-              {match.lastResult ? (
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-400/20 border border-amber-300/40 text-amber-200 font-semibold">
-                  <Award className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                  <span>{match.lastResult}</span>
-                </span>
-              ) : null}
-            </div>
           </div>
 
-          {/* Right: Active Batters, Bowler & This Over Strip */}
-          <div className="lg:col-span-5 lg:border-l lg:border-white/15 lg:pl-6 space-y-3.5">
-            <div className="rounded-xl bg-white/10 backdrop-blur-sm border border-white/15 p-3.5 space-y-2.5">
-              {/* Batters */}
-              <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-300 border-b border-white/15 pb-1.5">
-                <span>At the Crease</span>
-                <span className="font-mono">R (B) • SR</span>
-              </div>
+          {/* Right: Key Broadcast Metric Chips */}
+          <div className="flex flex-wrap items-center md:justify-end gap-2 text-xs">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/10 border border-white/15 font-mono tabular-nums text-slate-200">
+              <TrendingUp className="w-3.5 h-3.5 text-[#10B981]" aria-hidden="true" />
+              CRR <strong className="text-white">{Number(sc.runRate ?? 0).toFixed(2)}</strong>
+            </span>
 
-              <div className="space-y-2 text-xs">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="font-semibold text-white truncate flex items-center gap-2">
-                    <PlayerPortrait name={sc.striker} team={battingTeam} size="sm" />
-                    <span className="truncate">
-                      {sc.striker || '—'}
-                      <span className="text-[#FBBF24] font-bold"> *</span>
-                    </span>
-                  </span>
-                  <span className="font-mono tabular-nums text-slate-200 shrink-0">
-                    <strong className="text-white">{strikerStats?.runs ?? 0}</strong> ({strikerStats?.balls ?? 0})
-                    <span className="text-slate-400 ml-2 hidden sm:inline">
-                      {Number(strikerStats?.strikeRate ?? 0).toFixed(0)}
-                    </span>
-                  </span>
-                </div>
-
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-slate-200 truncate flex items-center gap-2">
-                    <PlayerPortrait name={sc.nonStriker} team={battingTeam} size="sm" />
-                    <span className="truncate">{sc.nonStriker || '—'}</span>
-                  </span>
-                  <span className="font-mono tabular-nums text-slate-300 shrink-0">
-                    <strong className="text-white">{nonStrikerStats?.runs ?? 0}</strong> ({nonStrikerStats?.balls ?? 0})
-                    <span className="text-slate-400 ml-2 hidden sm:inline">
-                      {Number(nonStrikerStats?.strikeRate ?? 0).toFixed(0)}
-                    </span>
-                  </span>
-                </div>
-              </div>
-
-              {/* Bowler */}
-              <div className="pt-2 border-t border-white/15 flex items-center justify-between gap-2 text-xs">
-                <span className="inline-flex items-center gap-2 text-slate-200 truncate">
-                  <PlayerPortrait name={sc.currentBowler} team={bowlingTeam} size="sm" />
-                  <span className="font-semibold text-white truncate">{sc.currentBowler || '—'}</span>
+            {sc.target ? (
+              <>
+                <span className="px-3 py-1.5 rounded-lg bg-blue-500/20 border border-blue-400/35 font-mono tabular-nums text-blue-200 font-semibold">
+                  Target {sc.target}
                 </span>
-                <span className="font-mono tabular-nums text-slate-200 shrink-0">
-                  {bowlerStats
-                    ? `${bowlerStats.overs}-${bowlerStats.runsConceded}-${bowlerStats.wickets}`
-                    : '—'}
-                  {bowlerStats ? (
-                    <span className="text-slate-400 ml-2 hidden sm:inline">
-                      ECO {Number(bowlerStats.economy ?? 0).toFixed(2)}
-                    </span>
-                  ) : null}
+                <span className="px-3 py-1.5 rounded-lg bg-emerald-500/20 border border-emerald-400/35 font-mono tabular-nums text-emerald-200 font-semibold">
+                  Need {runsNeeded} • RRR {sc.requiredRunRate ?? '—'}
                 </span>
-              </div>
-            </div>
-
-            {/* Recent Deliveries / This Over */}
-            <div className="flex items-center gap-2 flex-wrap">
-              <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-slate-300 mr-0.5">
-                This Over
+              </>
+            ) : (
+              <span className="px-3 py-1.5 rounded-lg bg-white/10 border border-white/15 font-mono tabular-nums text-slate-200">
+                Extras <strong className="text-white">{sc.extras?.total ?? 0}</strong>
               </span>
-              {thisOver.length === 0 ? (
-                <span className="text-xs text-slate-300 italic">New over starting…</span>
-              ) : (
-                thisOver.map((item, idx) => {
-                  const isLast = idx === thisOver.length - 1;
-                  return (
-                    <span
-                      key={`${idx}-${item}`}
-                      className={`min-w-[28px] h-7 px-1.5 inline-flex items-center justify-center rounded-full border font-mono text-[11px] tabular-nums ${outcomeBadgeStyle(
-                        item
-                      )} ${
-                        isLast && isEventHighlight
-                          ? 'ring-2 ring-[#FBBF24] animate-pulse motion-reduce:animate-none'
-                          : ''
-                      }`}
-                    >
-                      {item}
-                    </span>
-                  );
-                })
-              )}
-            </div>
+            )}
+
+            {matchStatus === 'completed' && match.lastResult ? (
+              <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-400/20 border border-amber-300/40 text-amber-200 font-semibold">
+                <Award className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                <span>{match.lastResult}</span>
+              </span>
+            ) : null}
           </div>
         </div>
       </div>

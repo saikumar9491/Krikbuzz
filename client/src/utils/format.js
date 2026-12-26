@@ -1,3 +1,9 @@
+export function formatBallOverLabel(ball) {
+  const overIdx = Math.max(0, (ball?.over ?? 1) - 1);
+  const ballIdx = ball?.legalBallNumberInOver ?? 0;
+  return `${overIdx}.${ballIdx}`;
+}
+
 export function outcomeBadgeStyle(outcome) {
   const val = String(outcome || '');
   if (!val) return 'bg-slate-100 text-slate-500 border-slate-200';

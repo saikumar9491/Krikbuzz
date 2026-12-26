@@ -12,32 +12,33 @@ export const OverRunChart = React.memo(function OverRunChart({ overs = [] }) {
   }, [overs]);
 
   const active = hoveredIdx !== null ? chart.recent[hoveredIdx] : null;
+  const headerSubtitle = active
+    ? `Inn ${active.innings} Over ${active.over}: ${active.runs}r, ${active.wickets}w (${active.bowler})`
+    : overs.length > 12
+    ? 'Last 12 overs'
+    : `${chart.recent.length} completed ${chart.recent.length === 1 ? 'over' : 'overs'}`;
 
   return (
     <section
       aria-label="Over-by-over run chart"
-      className="rounded-xl border border-arena-700 bg-arena-850 p-4 shadow-surface"
+      className="rounded-[16px] border border-[#DCE4F2] bg-white p-4 shadow-surface"
     >
       <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-        <h2 className="text-xs font-display font-bold uppercase tracking-wider text-ivory flex items-center gap-1.5">
-          <BarChart3 className="w-4 h-4 text-brand" aria-hidden="true" />
+        <h2 className="text-xs font-display font-bold uppercase tracking-wider text-[#111D48] flex items-center gap-1.5">
+          <BarChart3 className="w-4 h-4 text-[#007BFF]" aria-hidden="true" />
           Over-by-Over Runs
         </h2>
-        <span className="text-[11px] font-mono text-slate-500">
-          {active
-            ? `Inn ${active.innings} Ov ${active.over}: ${active.runs}r, ${active.wickets}w (${active.bowler})`
-            : `${chart.recent.length} completed ${chart.recent.length === 1 ? 'over' : 'overs'}`}
-        </span>
+        <span className="text-[11px] font-mono text-[#475569]">{headerSubtitle}</span>
       </div>
 
       {chart.recent.length === 0 ? (
-        <p className="text-xs text-slate-400 py-10 text-center border border-dashed border-arena-700 rounded-lg">
+        <p className="text-xs text-[#64748B] py-10 text-center border border-dashed border-[#DCE4F2] rounded-lg">
           No completed overs yet in this cycle.
         </p>
       ) : (
         <div className="relative flex gap-2">
           {/* Y-axis labels */}
-          <div className="flex flex-col justify-between text-[10px] font-mono tabular-nums text-slate-500 h-44 pb-6 pt-2 text-right w-6 shrink-0">
+          <div className="flex flex-col justify-between text-[10px] font-mono tabular-nums text-[#64748B] h-44 pb-6 pt-2 text-right w-6 shrink-0">
             <span>{chart.ticks[2]}</span>
             <span>{chart.ticks[1]}</span>
             <span>{chart.ticks[0]}</span>
@@ -47,9 +48,9 @@ export const OverRunChart = React.memo(function OverRunChart({ overs = [] }) {
           <div className="flex-1 min-w-0 relative">
             {/* Horizontal gridlines */}
             <div className="absolute inset-x-0 top-2 bottom-6 flex flex-col justify-between pointer-events-none">
-              <div className="border-t border-dashed border-arena-700/70" />
-              <div className="border-t border-dashed border-arena-700/50" />
-              <div className="border-t border-arena-700" />
+              <div className="border-t border-dashed border-slate-200" />
+              <div className="border-t border-dashed border-slate-200/80" />
+              <div className="border-t border-slate-300" />
             </div>
 
             <div
@@ -63,12 +64,12 @@ export const OverRunChart = React.memo(function OverRunChart({ overs = [] }) {
                 const hasBoundary = (o.ballOutcomes || []).some((x) => x === '4' || x === '6');
                 const isSelected = hoveredIdx === idx;
                 const barClass = hasWicket
-                  ? 'bg-gradient-to-t from-wicket-600 to-wicket'
+                  ? 'bg-gradient-to-t from-red-600 to-[#EF4444]'
                   : o.runs >= 11
-                  ? 'bg-gradient-to-t from-gold-600 to-gold'
+                  ? 'bg-gradient-to-t from-amber-500 to-[#FFB800]'
                   : hasBoundary
-                  ? 'bg-gradient-to-t from-boundary-600 to-boundary'
-                  : 'bg-gradient-to-t from-brand-700 to-brand';
+                  ? 'bg-gradient-to-t from-blue-600 to-[#007BFF]'
+                  : 'bg-gradient-to-t from-emerald-600 to-emerald-400';
 
                 return (
                   <button
@@ -79,20 +80,20 @@ export const OverRunChart = React.memo(function OverRunChart({ overs = [] }) {
                     onFocus={() => setHoveredIdx(idx)}
                     onBlur={() => setHoveredIdx(null)}
                     aria-label={`Innings ${o.innings} Over ${o.over}: ${o.runs} runs, ${o.wickets} wickets`}
-                    className="group flex-1 min-w-0 h-full flex flex-col items-center justify-end relative focus:outline-none"
+                    className="group flex-1 min-w-0 h-full flex flex-col items-center justify-end relative focus:outline-none focus-visible:ring-2 focus-visible:ring-[#007BFF] rounded"
                   >
                     {/* Wicket marker dot */}
                     {hasWicket ? (
                       <span
-                        className="w-2 h-2 rounded-full bg-wicket ring-2 ring-arena-850 mb-0.5 shrink-0"
+                        className="w-2 h-2 rounded-full bg-[#EF4444] ring-2 ring-white mb-0.5 shrink-0"
                         title={`${o.wickets} wicket(s)`}
                       />
                     ) : null}
 
-                    {/* Value label */}
+                    {/* Value label just above the bar */}
                     <span
                       className={`text-[10px] font-mono tabular-nums font-bold mb-0.5 transition-colors ${
-                        isSelected ? 'text-ivory' : 'text-slate-400'
+                        isSelected ? 'text-[#007BFF]' : 'text-[#111D48]'
                       }`}
                     >
                       {o.runs}
@@ -101,16 +102,16 @@ export const OverRunChart = React.memo(function OverRunChart({ overs = [] }) {
                     {/* Bar */}
                     <div className="w-full flex-1 flex items-end justify-center">
                       <div
-                        className={`w-full max-w-[30px] rounded-t-md transition-all duration-300 ${barClass} ${
-                          isSelected ? 'ring-2 ring-ivory/60 brightness-110' : 'opacity-90'
+                        className={`w-full max-w-[30px] rounded-t-md transition-all duration-300 motion-reduce:transition-none ${barClass} ${
+                          isSelected ? 'ring-2 ring-[#111D48]/30 brightness-105' : 'opacity-95'
                         }`}
                         style={{ height: `${pct}%` }}
                       />
                     </div>
 
-                    {/* X-axis label */}
-                    <span className="absolute -bottom-5 text-[10px] font-mono tabular-nums text-slate-400">
-                      {o.innings}.{o.over}
+                    {/* X-axis label: Over N */}
+                    <span className="absolute -bottom-5 text-[9px] sm:text-[10px] font-mono tabular-nums text-[#475569] whitespace-nowrap">
+                      Over {o.over}
                     </span>
                   </button>
                 );
@@ -120,22 +121,22 @@ export const OverRunChart = React.memo(function OverRunChart({ overs = [] }) {
         </div>
       )}
 
-      {/* Legend */}
-      <div className="mt-3 pt-2.5 border-t border-arena-700/60 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[11px] text-slate-400">
+      {/* Legend with distinct colours */}
+      <div className="mt-3 pt-2.5 border-t border-[#DCE4F2] flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[11px] text-[#475569]">
         <span className="inline-flex items-center gap-1.5">
-          <span className="w-2.5 h-2.5 rounded-sm bg-brand" aria-hidden="true" />
+          <span className="w-2.5 h-2.5 rounded-sm bg-emerald-500" aria-hidden="true" />
           Steady (0–10)
         </span>
         <span className="inline-flex items-center gap-1.5">
-          <span className="w-2.5 h-2.5 rounded-sm bg-boundary" aria-hidden="true" />
+          <span className="w-2.5 h-2.5 rounded-sm bg-[#007BFF]" aria-hidden="true" />
           Boundary over
         </span>
         <span className="inline-flex items-center gap-1.5">
-          <span className="w-2.5 h-2.5 rounded-sm bg-gold" aria-hidden="true" />
+          <span className="w-2.5 h-2.5 rounded-sm bg-[#FFB800]" aria-hidden="true" />
           Big over (11+)
         </span>
         <span className="inline-flex items-center gap-1.5">
-          <span className="w-2.5 h-2.5 rounded-full bg-wicket" aria-hidden="true" />
+          <span className="w-2.5 h-2.5 rounded-full bg-[#EF4444]" aria-hidden="true" />
           Wicket over
         </span>
       </div>

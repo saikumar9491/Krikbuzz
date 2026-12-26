@@ -488,6 +488,7 @@ export function applyDelivery(matchDoc, rawDelivery = null, options = {}) {
       state.cycleNumber = nextCycle;
       state.innings = 1;
       state.target = null;
+      state.lastResult = null;
       state.currentOver = 1;
       state.startedOver = 0;
       state.legalBallsInOver = 0;

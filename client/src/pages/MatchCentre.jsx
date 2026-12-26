@@ -388,7 +388,11 @@ export function MatchCentre() {
           scorecard: nextScorecard,
           inningsData: nextInningsData,
           predictionWindow: msg.predictionWindow || prev.predictionWindow,
-          lastResult: incoming.resultText || prev.lastResult
+          lastResult: incoming.matchEnded
+            ? incoming.resultText || null
+            : nextCycle !== prev.cycleNumber
+            ? null
+            : prev.lastResult
         };
         cacheOfflineSnapshot(matchId, updated);
         return updated;
