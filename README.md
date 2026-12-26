@@ -6,12 +6,11 @@ A mobile-first, real-time cricket match centre engineered for **sub-second WebSo
 
 ## Deployment URLs
 
-> **Status:** All production deployment configs (`client/vercel.json`, `render.yaml`, `railway.json`, `server/Dockerfile`, `server/.dockerignore`) are prepared and tested locally. Live cloud URLs will be added here **only after** you connect your cloud accounts and verify the deployed services.
-
-- **Live Frontend URL (Vercel):** *(Pending deployment — requires Vercel login + production backend URL)*
-- **Live Backend URL (Railway / Render):** *(Pending deployment — requires GitHub remote + MongoDB Atlas URI + Gemini API key + Railway/Render account)*
-- **Live WebSocket URL:** `wss://<your-backend-domain>/ws?matchId=demo&since=0` *(Pending deployment)*
-- **Note on Origin Separation:** Vercel hosts static/SPA builds and **cannot** proxy persistent WebSockets (`/ws`) or run a continuous 2.5s simulator. Always point automated API & WebSocket contract tests directly to the Railway HTTPS/WSS backend URL, and set `VITE_API_BASE_URL` + `VITE_WS_BASE_URL` on Vercel. *(REST-only `/api/:path*` can optionally be rewritten in `client/vercel.json`, while `/ws` must connect directly to `wss://<your-backend-domain>`.)*
+- **Live Frontend URL (Render Static Site):** https://krikbuzz-live-web-359r.onrender.com
+- **Live Backend URL (Render Web Service):** https://krikbuzz-live-api-kh82.onrender.com
+- **Live Health Endpoint:** https://krikbuzz-live-api-kh82.onrender.com/api/health
+- **Live WebSocket URL:** `wss://krikbuzz-live-api-kh82.onrender.com/ws?matchId=demo&since=0`
+- **Note on Origin Separation:** Static hosts (Render Static Site / Vercel) **cannot** proxy persistent WebSockets (`/ws`) or run a continuous 2.5s simulator. Always point automated API & WebSocket contract tests directly to `https://krikbuzz-live-api-kh82.onrender.com` / `wss://krikbuzz-live-api-kh82.onrender.com`, and configure `VITE_API_BASE_URL`, `VITE_WS_BASE_URL`, and `CORS_ORIGIN`.
 
 ---
 
@@ -216,7 +215,7 @@ No secrets or default admin passwords are committed to the repository.
 | **G1 — Multi-Instance WS (Redis Pub/Sub)** | Working | Verified via simulated Redis pub/sub broker (`g1MultiInstance.test.js` 4/4 passed). Live multi-node Redis deployment pending `REDIS_URL`. |
 | **G2 — AI Innings Summary (3 highlights)** | Working | Grounded whole-token numeric verifier added (`aiGrounding.test.js`). |
 | **Live Gemini API** | Quota blocked locally | `tests/aiLiveGemini.test.js` hit **HTTP 429 (quota exceeded)** on the local key; Ask and Summary safely fall back to `deterministic`, and Moderation fails closed (`503`). |
-| **Cloud Deployment** | Pending | `render.yaml`, `railway.json`, and `client/vercel.json` are ready; live URLs pending your hosting account setup. |
+| **Cloud Deployment** | Working (Render) | Frontend live at `https://krikbuzz-live-web-359r.onrender.com` and backend API/WS live at `https://krikbuzz-live-api-kh82.onrender.com` (`/api/health` → `{"status":"ok"}`, live WebSocket verified). |
 
 ---
 
