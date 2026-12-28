@@ -46,6 +46,15 @@ export function createApp({
   app.use(express.json({ limit: '64kb' }));
   app.use(createRequestLogger({ enabled: env.nodeEnv !== 'test' && !env.isTest }));
 
+  // Public lightweight health check for Render & external cron wake-up (no auth, no DB)
+  app.get('/health', (_req, res) => {
+    res.status(200).json({
+      status: 'ok',
+      timestamp: new Date().toISOString(),
+      uptime: Math.round(process.uptime() * 1000) / 1000
+    });
+  });
+
   // Required exact contract: GET /api/health -> { "status": "ok" }
   app.use('/api/health', createHealthRouter());
 

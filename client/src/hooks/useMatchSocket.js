@@ -92,6 +92,13 @@ export function useMatchSocket({
         setStatus('offline');
         return;
       }
+      if (ws && (ws.readyState === WebSocket.CONNECTING || ws.readyState === WebSocket.OPEN)) {
+        return;
+      }
+      if (retryTimer) {
+        clearTimeout(retryTimer);
+        retryTimer = null;
+      }
 
       setStatus(attempt === 0 ? 'connecting' : 'reconnecting');
       const url = `${getWsBaseUrl()}/ws?matchId=${encodeURIComponent(matchId)}&since=${encodeURIComponent(
@@ -181,8 +188,21 @@ export function useMatchSocket({
       }
     };
 
+    const handleVisibilityChange = () => {
+      if (
+        document.visibilityState === 'visible' &&
+        navigator.onLine &&
+        (!ws || ws.readyState === WebSocket.CLOSED)
+      ) {
+        if (retryTimer) clearTimeout(retryTimer);
+        attempt = 1;
+        connect();
+      }
+    };
+
     window.addEventListener('online', handleOnline);
     window.addEventListener('offline', handleOffline);
+    document.addEventListener('visibilitychange', handleVisibilityChange);
 
     connect();
 
@@ -190,6 +210,7 @@ export function useMatchSocket({
       closedByUser = true;
       window.removeEventListener('online', handleOnline);
       window.removeEventListener('offline', handleOffline);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
       if (retryTimer) clearTimeout(retryTimer);
       if (ws) ws.close();
     };

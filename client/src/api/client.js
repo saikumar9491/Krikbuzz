@@ -102,6 +102,7 @@ async function request(path, options = {}) {
 
 export const api = {
   health: () => request('/api/health'),
+  wakeupHealth: ({ signal } = {}) => request('/health', { signal, cache: 'no-store' }),
   signup: (payload) =>
     request('/api/auth/signup', { method: 'POST', body: JSON.stringify(payload) }),
   login: (payload) =>

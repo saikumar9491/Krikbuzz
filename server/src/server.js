@@ -206,9 +206,24 @@ async function main() {
   validateProdEnv(env);
 
   await connectDB(env.mongoUri);
-  await ensureIndexes(models);
 
   const instance = await createServerInstance(env);
+
+  // Bind Render's assigned PORT immediately so /health responds right away
+  await new Promise((resolve) => {
+    instance.server.listen(env.port, env.host, () => {
+      console.log(
+        `[krikbuzz-live] ${env.instanceId} listening on http://${env.host}:${env.port} (AI: ${instance.aiProvider.name}, Redis: ${instance.redis.enabled})`
+      );
+      resolve();
+    });
+  });
+
+  // Ensure indexes without blocking HTTP port binding
+  ensureIndexes(models).catch((err) => {
+    console.warn('[krikbuzz-live] background index sync warning:', err?.message || err);
+  });
+
   await ensureDemoMatch(env);
 
   if (env.simulatorAutostart) {
@@ -219,12 +234,6 @@ async function main() {
     // Recover any pending commentary jobs from before server restart (non-blocking)
     instance.commentaryService?.recoverPendingJobs(env.demoMatchId).catch(() => {});
   }
-
-  instance.server.listen(env.port, env.host, () => {
-    console.log(
-      `[krikbuzz-live] ${env.instanceId} listening on http://${env.host}:${env.port} (AI: ${instance.aiProvider.name}, Redis: ${instance.redis.enabled})`
-    );
-  });
 
   const shutdown = async (signal) => {
     console.log(`[krikbuzz-live] ${signal} received, shutting down gracefully...`);
